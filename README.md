@@ -1,10 +1,16 @@
 # LifeBranch
 
+**[Open the interactive demo](https://slowladin.github.io/LifeBranch/)** · [Try the day 15 decision](https://slowladin.github.io/LifeBranch/#choice) · [Explore Agent lab](https://slowladin.github.io/LifeBranch/#agents)
+
 **What would your calendar look like if you had said no?**
 
 LifeBranch replays a fictional month across seven starting policies. OpenClaw proposes five more as the month unfolds. Watch a single timeline split into twelve paths, then revisit the decision that changed an evening.
 
 ![LifeBranch showing eight paths on day 15, when Prime accepted a pitch and Trial 2 passed](docs/home.png)
+
+## Try it in your browser
+
+The [web demo](https://slowladin.github.io/LifeBranch/) runs entirely in your browser after loading. It uses synthetic data and recorded OpenClaw sessions. In this version, **Live** runs local rule search. For fresh OpenClaw proposals and OpenShell checks, use the Windows setup below.
 
 ## Try it offline
 
@@ -47,6 +53,8 @@ In standalone Live, the browser searches local mutations. In server-backed Live,
 Run the following inside the source folder. The standard tests need Python 3.10 and Node.js 18 or newer. No packages are installed by these commands.
 
     python -I -B verify.py
+
+The build produces both `LifeBranch.html` and `docs/index.html`. GitHub Pages serves the `docs` folder on `main`. Rebuild and commit both files when changing the interface or recordings.
 
 This rebuilds LifeBranch.html, checks synthetic fixtures, replays both experiments, validates role menus and file-denial records, runs inconsistent-verdict tests and recomputes policy stress tests. The saved proof.json covers the first experiment and the stress study. The five council verdicts are in council-run.json. Replaying a recording checks the arithmetic and consistency of its recorded flags. It cannot certify how that recording was made.
 

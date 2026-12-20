@@ -29,4 +29,29 @@ if proof['experiment']!=report or proof['stress']!=verify():
 for slot,value in [('__SECURED__',secured),('__PROOF__',proof),('__BENCH__',json.loads((root/'bench.json').read_text())),('__TUNED__',json.loads((root/'refinement.json').read_text())),('__CATALOG__',[[name,*values] for name,values in zip(LABELS,OPTIONS)]),('__DATA__',result),('__FIELD__',field)]:
     page=page.replace(slot,json.dumps(value,separators=(',',':')).replace('<',r'\u003c'))
 (root/'LifeBranch.html').write_text(page,encoding='utf8')
+# GitHub Pages publishes only docs/. Keep the original file usable offline.
+public=root/'docs'
+public.mkdir(exist_ok=True)
+if "const accessKey=''" not in page or "connect-src" in page:
+    raise ValueError('Expected the standalone build without a local service.')
+sharing="""<title>LifeBranch — One life. Many paths.</title>
+<meta name="description" content="Replay a month of decisions with OpenClaw. Watch one timeline split into twelve paths and try a different choice for yourself.">
+<meta property="og:title" content="LifeBranch — One life. Many paths.">
+<meta property="og:description" content="Follow seven versions of Alex through the same month. Revisit any fork and see what changes.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://slowladin.github.io/LifeBranch/home.png">
+<meta property="og:image:alt" content="Alex's timeline branching into eight distinct paths on day 15">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 36'%3E%3Crect width='34' height='36' rx='8' fill='%230071e3'/%3E%3Cpath d='M17 29V19C17 14 26 14 26 7M17 24C17 18 8 18 8 10' fill='none' stroke='white' stroke-linecap='round' stroke-width='4'/%3E%3C/svg%3E">"""
+footer="""<footer style="width:min(1060px,91%);margin:24px auto;text-align:center;font-size:14px">
+<a style="color:var(--blue)" href="https://github.com/slowladin/LifeBranch">Source on GitHub</a>
+ &nbsp;·&nbsp; <a style="color:var(--blue)" href="https://github.com/slowladin/LifeBranch/archive/refs/heads/main.zip">Download ZIP</a>
+</footer>"""
+site=page.replace('<title>LifeBranch · Alex</title>',sharing,1)
+site=site.replace("default-src 'none';","default-src 'none'; img-src data:;",1)
+site=site.replace('<script>',footer+'\n<script>',1)
+if sharing not in site or footer not in site:
+    raise ValueError('Missing metadata or source link in Pages build')
+(public/'index.html').write_text(site,encoding='utf8')
 print('Recomputed 7 baseline ledgers, 12 baseline experiment and 12 council ledgers and 15,000 stress pairs. Built LifeBranch.html.')
