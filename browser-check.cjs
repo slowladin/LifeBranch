@@ -1,0 +1,75 @@
+const pw=require('playwright-core'),path=require('path'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await pw.chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ try {
+ const url=process.argv[2]
+ if(url&&!/^http:\/\/127\.0\.0\.1:\d+\/$/.test(url))throw Error('Local test server required')
+ const p=await b.newPage({viewport:{width:1440,height:960},offline:!url})
+ p.setDefaultTimeout(4000)
+ const errors=[]
+ p.on('pageerror',err=>{console.log(err.message);errors.push(err.message)})
+ p.on('request',req=>{if(!req.url().startsWith(url||'file:'))errors.push(req.url())})
+ await p.goto(url||require('url').pathToFileURL(path.join(__dirname,'LifeBranch.html')).href)
+ assert.deepEqual(await p.evaluate(()=>sliders.map(x=>+x.value)),[30,30,20,20])
+ assert(await p.isVisible('#story'))
+ if(url){
+   await p.click('#liveBtn')
+   await p.click('#jump')
+   await p.waitForSelector('#blockedReview')
+   assert(await p.locator('#step').isDisabled())
+   assert(await p.locator('#jump').isDisabled())
+   await p.evaluate(()=>{arrive();stepCheckpoint();runLive()})
+   assert.deepEqual(await p.evaluate(()=>[E.length,B.length,!!timer]),[35,7,false])
+   await p.waitForTimeout(2100)
+   await p.click('#retryReview')
+   await p.waitForFunction(()=>!pending,null,{timeout:448000})
+   const result=await p.evaluate(()=>[E.length,B.length,B.at(-1)?.council?.blocked,B.at(-1)?.council?.methods])
+   console.log('Retry after 503',result)
+   assert.deepEqual(result.slice(0,3),[35,8,[true,true,true]])
+ }else{
+   await p.emulateMedia({reducedMotion:'reduce'})
+   await p.click('#homeBtn')
+   assert.equal(await p.innerText('#storyCount'),'1 shared path')
+   for(let i=1;i<=11;i++){
+     await p.locator('#storyRange').fill(String(i))
+     assert.equal(await p.locator('#storyTree [data-split]').count(),i)
+     assert.equal(await p.innerText('#storyCount'),(i+1)+' paths')
+   }
+   await p.click('[data-split="7"]')
+   await p.click('#storyTry')
+   assert.equal(await p.inputValue('#casePick'),'99')
+   await p.click('#openLater'); await p.locator('#fee').fill('730')
+   await p.click('#fieldBtn')
+   assert.equal(await p.innerText('#winner'),'Trial 5')
+   await p.click('#reset')
+   assert.equal(await p.inputValue('#fee'),'730')
+   await p.click('#securedBtn')
+   assert.equal(await p.locator('#tree [data-i]').count(),12)
+   await p.waitForTimeout(500)
+   await p.click('#tree [data-i="10"]')
+   assert.match(await p.innerText('#adopt'),/Trial 4/)
+   await p.click('#layer')
+   await p.locator('#tree [data-event]').first().focus()
+   await p.keyboard.press('Space')
+   assert(await p.evaluate(()=>+$('day').value<210))
+   await p.click('#zoomIn')
+   await p.focus('#tree'); await p.keyboard.press('ArrowRight')
+   assert.equal(await p.innerText('#zoomLabel'),'135%')
+   await p.click('#zoomLabel')
+   await p.click('#securedBtn')
+   for(let j=0;j<5;j++){
+     await p.locator('[data-round]').nth(j).click()
+     assert.match(await p.innerText('#denials'),/3\/3/)
+     assert.equal(await p.locator('#candidates article.chosen').count(),1)
+   }
+   for(const width of [360,390,768,1024,1440]){
+     await p.setViewportSize({width,height:844})
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth===innerWidth))
+   }
+   await p.click('#choiceBtn');await p.selectOption('#casePick','6')
+   assert.doesNotMatch(await p.innerText('#trials'),/500/)
+ }
+ assert.deepEqual(errors,[])
+ console.log('Protected UI OK')
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

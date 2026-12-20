@@ -1,0 +1,86 @@
+{
+  "synthetic": true,
+  "checks": {
+    "readFixture": "allowed",
+    "appendFixture": "PermissionError",
+    "readOutside": "PermissionError",
+    "writeInputs": "PermissionError"
+  },
+  "experiment": {
+    "events": 210,
+    "ledgers": 12,
+    "verified": true,
+    "trials": [
+      {
+        "name": "Trial 1",
+        "source": "OpenClaw",
+        "parent": "Prime",
+        "day": 5,
+        "difference": [
+          -17,
+          -5,
+          0,
+          8
+        ],
+        "score": -0.481
+      },
+      {
+        "name": "Trial 2",
+        "source": "OpenClaw",
+        "parent": "Prime",
+        "day": 10,
+        "difference": [
+          176,
+          0,
+          -2,
+          3
+        ],
+        "score": 0.568
+      },
+      {
+        "name": "Trial 3",
+        "source": "OpenClaw",
+        "parent": "Trial 1",
+        "day": 15,
+        "difference": [
+          -32,
+          -4,
+          -7,
+          8
+        ],
+        "score": -0.656
+      },
+      {
+        "name": "Trial 4",
+        "source": "OpenClaw",
+        "parent": "Trial 2",
+        "day": 20,
+        "difference": [
+          128,
+          -3,
+          3,
+          -3
+        ],
+        "score": -0.066
+      },
+      {
+        "name": "Trial 5",
+        "source": "OpenClaw",
+        "parent": "Trial 2",
+        "day": 25,
+        "difference": [
+          -24,
+          -2,
+          0,
+          4
+        ],
+        "score": -0.212
+      }
+    ]
+  },
+  "stress": {
+    "verified": true,
+    "compared": 15000,
+    "ledgers": 20000
+  }
+}

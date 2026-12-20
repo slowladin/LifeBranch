@@ -1,0 +1,303 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>LifeBranch · Alex</title>
+<style>
+__SKIN__
+__STORY_CSS__
+__CHOICE_CSS__
+__CONDITIONS_CSS__
+</style>
+<body>
+<header><div class="topline">
+<button id="homeBtn" class="brand" aria-label="LifeBranch home"><svg viewBox="0 0 34 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.15" stroke-linecap="round"><path d="M17 31V19c0-5.5 9-5.5 9-11V6M17 24c0-6-10-6-10-12v-2"/></g><g fill="currentColor"><circle cx="7" cy="8" r="3.65"/><circle cx="26" cy="5" r="3.65"/><circle cx="17" cy="30" r="3.65"/></g></svg>LifeBranch</button>
+<nav id="mode"><button id="choiceBtn">What if?</button><button id="securedBtn"><span class="long">Agent lab</span><span class="short">Lab</span></button><button id="fieldBtn"><span class="long">First experiment</span><span class="short">Original</span></button><button id="labBtn"><span class="long">Stress test</span><span class="short">Stress</span></button><button id="liveBtn">Live</button><button id="replayBtn">Replay</button></nav><small class="safety"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2.5"/><path d="M6.5 8V5.8a3.5 3.5 0 1 1 7 0V8"/></svg>Synthetic data only</small></div></header>
+__STORY_HTML__
+__CHOICE_HTML__
+__CONDITIONS_HTML__
+<div id="dashboard"><small id="caseBadge"></small><h1 id="title">One month. Seven starting policies.</h1><p id="intro">Replay 210 events. Change what matters to you and see which choices paid off.</p>
+<div id="pulse" hidden>
+<div class="row"><div id="incoming" aria-live="polite"><small id="stamp"></small><strong id="headline"></strong><small id="impact"></small></div>
+<nav><button id="run">▶ Start live</button><button id="step">Next event →</button><button id="jump">Next review</button><button id="saveRun">Save run</button><button id="fresh">New month</button></nav></div>
+<div id="decisions"></div><p id="testNote" hidden></p>
+<nav><small id="injectLabel">Send an offer</small><button data-offer="0">Conference · −$140</button><button data-offer="1">Dinner · −$26</button><button data-offer="2">Client job · +$90</button><button data-offer="3">Workshop · −$51</button></nav>
+</div>
+<div id="blockedReview" hidden role="alert">Review stopped. No child was added. Check the local model and OpenShell, then retry this window. <button id="retryReview">Retry review</button></div>
+<div role="status" id="workStatus" hidden></div>
+<main><article><div class="row"><small id="mapTitle">Decision tree</small><small id="phase"></small></div><nav id="atlasTools"><button id="layer">Ancestry</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomLabel" aria-label="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button></nav><div class="map"><svg id="tree" tabindex="0" aria-label="Branch map. Use arrows to pan when zoomed." viewBox="0 0 790 342"></svg></div>
+<nav><button id="play">▶ Replay</button><input id="day" aria-label="Event number" type="range" min="1" max="210" value="1"><strong id="when"></strong><button id="speed">1×</button></nav>
+<p id="msg">Select a branch to compare it below. Dots mark days when its decisions differed from Prime.</p></article>
+<aside><small>Your priorities</small><h2 id="winner"></h2><p id="subtitle"></p><div id="weights"></div><div class="row"><button id="reset">Reset</button><button id="follow">Inspect leader ↓</button></div></aside></main>
+<section id="profile"><div><small>Branch profile</small><h3 id="profileName"></h3><p id="profileRule"></p><small id="profileWeight"></small></div><div><strong id="explain"></strong><details><summary>Five-day history</summary><div id="memory"></div></details></div></section>
+<section id="lab">
+<div class="row"><div><small id="coach"></small><h3>Evolution journal</h3></div><button id="advance"></button></div>
+<p id="learn"></p><div id="rounds"></div>
+<div id="analysis"><div class="row"><strong id="lineage"></strong><button id="difference"></button></div>
+<p id="source"></p><p id="reason"></p><p id="results"></p><small id="objective"></small>
+<div id="council" hidden><p id="exchange"></p><details><summary>Lessons from earlier trials</summary><div id="pastLessons"></div></details><p id="skipLesson"></p><div id="candidates"></div><small id="denials"></small></div>
+<div id="validation" hidden><div class="row"><div><small>100 alternative five-day tests</small><p id="robust"></p></div><nav><button id="stressLink">Stress test →</button><button id="adopt">Try in a new month →</button></nav></div>
+<div id="bar"><span></span><span></span><span></span></div>
+<details id="cause"><summary>Why did the result change?</summary><div id="trail"></div></details></div></div>
+</section>
+
+<section><div class="row"><small>Branch comparison</small><nav><select id="left" aria-label="First branch"></select>vs<select id="right" aria-label="Second branch"></select><button id="merge">Merge preview</button></nav></div>
+<div class="grid" id="metrics"></div><div class="row"><h3 id="log"></h3><button id="diff">Previous difference ←</button></div><div class="list"><table id="events"></table></div>
+<details><summary>How the simulation works</summary><p>Alex starts with $400 and has 5 discretionary hours on weekdays and 9 on weekends. Invitations are processed in order. Points represent fictional opportunities, not measures of wellbeing. Each branch has a separate ledger. Policy weights multiply cash in dollars, hours, career and social points. One point or hour is scaled to $20. An optional event needs positive weighted value, time and a sufficient cash reserve.</p><p>OpenClaw called local Qwen3 to propose five policies. Fusion and Orbit were proposed using day 20 summaries and replayed from day 1. In the saved replay only days 21–30 are unseen. Live uses the same seven policies on a fresh synthetic feed. It starts with payday and generates one new event per tick. The first event of each day is fixed. A manual offer replaces an optional slot. The offline page uses local policy search. The optional local server can request an OpenClaw proposal at each five-day boundary. Trial score is the weighted mean of cash / $100, free hours / 2, career / 5 and social / 5. All-zero priorities use equal weights for trials. Only the next five days count toward a trial. A policy can lead the month while losing to its parent over a shorter interval. The 100 paired tests start from the parent ledger at birth and draw a fresh set of identical offers for each pair. The fixed seed makes these estimates repeatable. They test this fictional generator only. They never influence selection. The journal and the cumulative leaderboard use different scales. First experiment shows a separate recorded synthetic run. Pausing or hiding the tab stops the feed. Closing the page discards the live run. Lines split at the first different choice. Early events are expanded for clarity. Dots mark splits. Click a dot to revisit the decision. The leader uses weighted min–max scores across available branches for cumulative totals to date. Sliders never rewrite the trace. Merge combines numeric rules only in this tab.</p><div id="rules"></div></details></section>
+</div><dialog id="modal"><h3>Try a hybrid policy</h3><p id="preview"></p><button id="apply">Replay in this tab</button> <button id="cancel">Cancel</button></dialog>
+<details id="verification"><summary>Verification &amp; privacy</summary>
+ <p>This page uses synthetic offers. The offline file makes no network requests. Live AI sends numeric summaries to the local service. OpenClaw and the local model run outside the sandbox. The service keeps temporary session files until normal shutdown. The local gateway trusts other processes on this computer. Save run creates a read-only HTML file containing only the synthetic log. It pauses the feed.</p>
+ <p id="evidenceLine"></p><p>The recorded audit used a read-only fixture folder and writable scratch space. It tested individual file permissions. It does not establish full system isolation. The browser and local model run outside that sandbox.</p></details>
+<script>
+__EVOLUTION__
+__RECEIPT__
+__FORK_CORE__
+__FOLLOWUP__
+const data=__DATA__
+const proof=__PROOF__
+
+let B=data.branches,E=data.events,live=false,session=null,replayPos=1
+const $=id=>document.getElementById(id),labels=['Cash','Free hours','Career','Social'],defaults=[30,30,20,20]
+$('evidenceLine').textContent='Recorded OpenShell check · '+proof.experiment.ledgers+' histories and '+proof.stress.compared.toLocaleString('en-US')+' paired comparisons verified independently. The sandbox could read its fixture. '+Object.values(proof.checks).filter(v=>v==='PermissionError').length+' denied file operations: appending to the source, creating an input file and reading the outside test file.'
+let timer,rate=1,leader=0,proposed
+$('weights').innerHTML=labels.map((n,i)=>'<label>'+n+'<span></span><input aria-label="'+n+'" min="0" max="100" type="range" value="'+defaults[i]+'"></label>').join('')
+const sliders=[...document.querySelectorAll('#weights input')]
+function options(a,b){for(const id of ['left','right'])$(id).innerHTML=B.map((x,i)=>'<option value="'+i+'">'+x.name+'</option>').join('');$('left').value=a;$('right').value=b}
+function syncRange(el){
+ const min=Number(el.min)||0,span=(Number(el.max)||0)-min
+ el.style.setProperty('--pos',(span>0?100*(Number(el.value)-min)/span:0)+'%')
+}
+document.addEventListener('input',e=>{if(e.target.type==='range')syncRange(e.target)},true)
+__PANEL__
+const fmt=(n,j)=>j===0?'$'+n.toLocaleString('en-US'):n+(j===1?' h':' pts')
+function draw(){
+ syncRange($('day'))
+ sliders.forEach(syncRange)
+ const t=+$('day').value-1,d=E[t][0],A=+$('left').value,C=+$('right').value,values=B.map(b=>b.trace[t].slice(1,5)),w=sliders.map(x=>+x.value)
+ sliders.forEach((s,j)=>s.previousElementSibling.textContent=w[j])
+ const active=B.map((_,i)=>i).filter(i=>!B[i].born||B[i].born<=t+1)
+ for(const id of ['left','right'])for(const opt of $(id).options)opt.disabled=opt.hidden=!active.includes(+opt.value)
+ if(!active.includes(A)||!active.includes(C)){options(active.includes(A)?A:2,active.includes(C)?C:0);return draw()}
+ if(B[A].born)selectedTrial=B[A].name
+ const focus=document.activeElement,token=focus?.closest('[data-i],[data-event],[data-round]')
+ renderLab(t+1)
+ $('title').textContent=isProtected?'Which lessons survived the next five days?':reviewMode?'Five trials. Which ideas survived?':live?'One month. Evolving policies.':'One month. Seven versions of Alex.'
+ const scores=values.map(v=>v.reduce((sum,n,j)=>{const a=active.map(i=>values[i][j]),lo=Math.min(...a),hi=Math.max(...a);return sum+w[j]*(hi===lo?0:(n-lo)/(hi-lo))},0))
+ scores.forEach((_,i)=>{if(!active.includes(i))scores[i]=-Infinity})
+ leader=scores.indexOf(Math.max(...scores))
+ const ties=scores.filter(x=>Math.abs(x-scores[leader])<1e-8).length
+ $('winner').textContent=ties>1?ties+' branches tied':B[leader].name
+ $('subtitle').textContent='Cumulative match through day '+d+' · all policies'
+ if(live)renderFeed(t)
+ toggleControls()
+ $('phase').textContent=live?(timer?'Running':E.length===210?'Complete':'Paused'):reviewMode?'Recorded trials':d<=20?'Training':'Unseen events'
+ $('when').textContent='Day '+d
+ let svg='<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".75" fill="#bfc4cd"/></pattern></defs><rect width="100%" height="100%" fill="url(#dots)" opacity=".55"/>'
+
+ const x=i=>i<7?85+22*i:i<35?239+2.5*(i-7):309+(i-35)*1.84
+ const y=i=>22+275*i/(active.length-1)
+ const end=x(t)+15
+ let count=0,nodes='',latest=-1
+ const path=(p,c,width=2)=>'<path d="'+p+'" stroke="'+c+'" stroke-width="'+width+'" fill="none" stroke-linecap="round"/>'
+ svg+='<rect x="'+x(140)+'" width="127" height="310" fill="#007aff" opacity=".05"/>'
+ function fork(ids,from,sx,sy,offset){
+   let i=from,yes,no
+   for(;i<=t;i++){
+     yes=ids.filter(j=>B[j].trace[i][0]==='Accepted')
+     no=ids.filter(j=>!yes.includes(j))
+     if(yes.length&&no.length)break
+   }
+   const terminal=i>t, ex=terminal?end:x(i),ey=y(offset+(ids.length-1)/2)
+   const bend=Math.min(36,(ex-sx)*.75),c=ids.includes(A)?'#0066cc':ids.includes(C)?'#08775f':'#71717a'
+   svg+=path('M'+sx+' '+sy+' C'+(sx+bend*.48)+' '+sy+' '+(sx+bend*.52)+' '+ey+' '+(sx+bend)+' '+ey+' H'+ex,c,ids.includes(A)?3:2)
+   if(terminal){
+     count++
+     const name=ids.length===1?B[ids[0]].name:ids.length+' policies'
+     const j=ids[0],tx=Math.max(210,ex+20)
+     svg+='<g role="button" tabindex="0" aria-label="'+name+'" data-i="'+j+'"><circle cx="'+ex+'" cy="'+ey+'" r="10" fill="'+c+'" opacity=".15"/><circle cx="'+ex+'" cy="'+ey+'" r="5" fill="'+c+'"/><text x="'+tx+'" y="'+(ey+5)+'" font-size="16" fill="'+c+'">'+name+(ids.includes(leader)&&ties===1?' ★':'')+(ids.includes(A)?' ◀':'')+'</text></g>'
+   }else{
+     latest=Math.max(latest,i)
+     nodes+='<circle style="cursor:pointer" role="button" tabindex="0" aria-label="Show split at event '+(i+1)+'" data-event="'+(i+1)+'" cx="'+ex+'" cy="'+ey+'" r="5" stroke="#0071e3" stroke-width="2" fill="#ffffff"><title>Day '+E[i][0]+' · '+E[i][1]+'</title></circle>'
+     fork(no,i+1,ex,ey,offset)
+     fork(yes,i+1,ex,ey,offset+no.length)
+   }
+ }
+ fork(active,0,34,159.5,0)
+ $('tree').innerHTML=svg+nodes+'<circle cx="34" cy="159.5" r="7" fill="#1d1d1f"/><g fill="#65656b" font-size="13"><text x="12" y="140">Alex</text><text x="72" y="330">Day 1 · expanded</text><text x="288" y="330">Day 5</text><text x="481" y="330">Day 20</text><text x="605" y="330">Day 30</text></g>'
+ $('msg').textContent=count+(count===1?' shared timeline':' timelines')+'  ·  '+(latest<0?'All policies have made the same choices.':'Latest split: Day '+E[latest][0]+' / '+E[latest][1])+'  ·  Event '+(t+1)+' of 210'
+ chartFinish(active,t,A)
+ $('metrics').innerHTML=labels.map((n,j)=>'<div><small>'+n+'</small><strong>'+fmt(values[A][j],j)+'</strong>vs '+fmt(values[C][j],j)+'</div>').join('')
+ $('log').textContent='Day '+d+' · decisions'
+ $('events').innerHTML='<tr><th>Event</th><th>Cash</th><th>Hours</th><th>Career / Social</th><th>'+B[A].name+'</th><th>'+B[C].name+'</th></tr>'+E.slice((d-1)*7,t+1).map((e,k)=>{let a=B[A].trace[(d-1)*7+k][0],b=B[C].trace[(d-1)*7+k][0];return '<tr'+(a!==b?' style="color:#0066c2"':'')+'><td>'+e[1]+'</td><td>'+e[2]+'</td><td>'+e[3]+'</td><td>'+e[4]+' / '+e[5]+'</td><td>'+a+'</td><td>'+b+'</td></tr>'}).join('')
+ attachForks(t,A)
+ if(token){
+   const key=['i','event','round'].find(k=>token.dataset[k]!=null)
+   document.querySelector('[data-'+key+'="'+token.dataset[key]+'"]')?.focus({preventScroll:true})
+ }
+ $('rules').textContent='Cash / time / career / social / reserve ($100 units) — '+active.map(i=>B[i]).map(b=>b.name+' ['+b.policy.join(', ')+'] · '+explainGuard(b.guard)).join(' · ')
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent=live?'Latest':'▶ Replay'}
+function start(){if(+$('day').value===210){$('day').value=1;selectedTrial=null}draw();$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{let v=+$('day').value;$('day').stepUp(v<7?1:v<35?2:7);draw();if(+$('day').value===210)stop()},680/rate)}
+$('play').onclick=()=>live?seekEnd():timer?stop():start()
+$('speed').onclick=()=>{rate=rate===4?1:rate*2;$('speed').textContent=rate+'×';if(timer){stop();live?runLive():start()}else draw()}
+$('day').oninput=()=>{stop();selectedTrial=null;draw()}
+sliders.forEach(s=>s.oninput=draw)
+$('reset').onclick=()=>{sliders.forEach((s,i)=>s.value=defaults[i]);draw()}
+$('left').onchange=$('right').onchange=draw
+$('follow').onclick=()=>{$('left').value=leader;draw();$('metrics').scrollIntoView({block:'center'})}
+$('tree').onclick=e=>{if(pending)return;if(e.target.dataset.event){stop();$('day').value=e.target.dataset.event;draw();return}let g=e.target.closest('[data-i]');if(g){$('left').value=g.dataset.i;draw()}}
+$('tree').onkeydown=e=>{
+ if(['Enter',' '].includes(e.key)&&e.target!==$('tree')){e.preventDefault();$('tree').onclick(e)}
+ if(atlas.scale>1&&e.key.startsWith('Arrow')){
+   e.preventDefault();atlas.x+=60*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));atlas.y+=50*((e.key==='ArrowDown')-(e.key==='ArrowUp'));applyPan()
+ }
+}
+$('diff').onclick=()=>{
+ stop()
+ const a=B[$('left').value],b=B[$('right').value]
+ for(let i=+$('day').value-2;i>=Math.max(a.born||0,b.born||0);i--){
+   if((a.trace[i][0]==='Accepted')!==(b.trace[i][0]==='Accepted')){
+     $('day').value=i+1;draw();return
+   }
+ }
+ draw();$('log').textContent='No earlier split while both policies were active'
+}
+$('merge').onclick=()=>{stop();draw();let a=B[$('left').value],b=B[$('right').value];proposed=a.policy.map((v,j)=>Math.round((v+b.policy[j])/2));$('preview').textContent=a.name+' + '+b.name+' · averaged weights rounded up: '+proposed.join(', ')+'. Replaces only the temporary Mix branch. Nothing is sent or saved.';$('modal').showModal()}
+$('cancel').onclick=()=>$('modal').close()
+$('apply').onclick=()=>{
+ const trace=[]
+ for(const event of E)trace.push(decide(proposed,trace.at(-1),event))
+ const mix={name:'Mix',policy:proposed,trace,manual:true}
+ const pos=B.findIndex(b=>b.manual===true)
+ if(pos<0)B.push(mix);else B[pos]=mix
+ options(B.indexOf(mix),0);$('modal').close();draw()
+}
+
+const offers=[['Conference pass',-140,3,6,3],['Dinner with Sam',-26,3,0,6],['Client job',90,3,1,0],['Design workshop',-51,3,6,0]]
+const fixedDays={1:['Payday',1800],2:['Rent',-900],12:['Repair',-180],21:['Insurance',-110]}
+const catalog=__CATALOG__
+function nextEvent(index){
+ const day=Math.floor(E.length/7)+1
+ if(E.length%7===0)return [day,...(fixedDays[day]||['Daily essentials',-14]),0,0,0,true]
+ if(index!==undefined)return [day,...offers[index],false]
+ const rand=n=>Math.floor(Math.random()*n)
+ let [title,cash,hours,career,social]=catalog[rand(catalog.length)]
+ if(cash>0)cash+=rand(41)
+ else if(cash<0)cash+=Math.trunc(-cash*(rand(81)-40)/100)
+ if(hours>1)hours+=rand(3)-1
+ if(career)career=Math.max(1,career+rand(5)-2)
+ if(social)social=Math.max(1,social+rand(5)-2)
+ return [day,title,cash,hours,career,social,false]
+}
+function seekEnd(){
+ $('day').max=E.length
+ $('day').value=E.length
+ draw()
+}
+function arrive(index){
+ if(!live||pending||session.pausedReview||E.length>=210)return
+ record(session,nextEvent(index))
+ if(checkpoints.includes(E.length)){
+   const review=diagnose(session,sliders.map(el=>+el.value))
+   if(accessKey){requestTrial(review);return}
+   finishTrial(review,null,'Local search')
+ }
+ if(E.length===210)stop()
+ seekEnd()
+}
+function renderFeed(t){
+ const imported=B.find(b=>b.name==='Test rule'||b.name==='Adopted')
+ $('testNote').hidden=!imported
+ if(imported){
+  const d=delta(imported.trace[t],B[0].trace[t])
+  $('testNote').textContent=imported.name+' · '+explainGuard(imported.guard)+' / vs Prime: '+signed(d[0])+' USD, '+signed(d[1])+' h, '+signed(d[2])+' career, '+signed(d[3])+' social.'
+ }
+ const [day,title,cash,hours,career,social]=E[t],end=E.length===210,boundary=E.length%7===0
+ $('stamp').textContent='Day '+day+' · '+(t+1)+' / '+E.length
+ $('headline').textContent=title
+ $('impact').textContent=(cash<0?'−':'+')+'$'+Math.abs(cash)+' · '+hours+'h · Career +'+career+' · Social +'+social
+ $('decisions').innerHTML=B.map((b,j)=>{
+  if(b.born>t+1)return ''
+  const reason=b.trace[t][0]
+  return '<div>'+b.name+'<span class="'+(reason==='Accepted'?'yes':'')+'">'+reason+'</span></div>'
+ }).join('')
+ $('run').textContent=end?'Complete':timer?'Ⅱ Pause':E.length===1?'▶ Start live':'▶ Resume'
+ $('run').disabled=end
+ $('step').disabled=end
+ $('play').disabled=t===E.length-1
+ $('injectLabel').textContent=end?'Month complete':boundary?'Next event starts a new day':'Send an offer'
+ for(const el of document.querySelectorAll('[data-offer]'))el.disabled=end||boundary
+ $('intro').textContent='New synthetic event every '+(6/rate)+' seconds. Send an offer to test all policies now. '+(accessKey?'Local sessions store numeric summaries during this run.':'Live history stays in this tab.')+''
+}
+function runLive(){
+ if(!live||timer||pending||session.pausedReview||E.length>=210)return
+ timer=setInterval(()=>arrive(),6000/rate)
+ seekEnd()
+}
+function switchMode(next,fresh=false,fieldMode=false,secure=false){
+ if(lens)leaveChoice()
+ hideConditions()
+ if(pending)return
+ stop()
+ if(!live&&!reviewMode)replayPos=+$('day').value
+ window.scrollTo(0,0)
+ live=next;reviewMode=fieldMode;selectedTrial=null;isProtected=secure
+ atlas.layer=secure?'family':'choices';atlas.last=-1;atlas.lastCount=0;zoom(0)
+ $('layer').textContent=secure?'Decisions':'Ancestry'
+ $('securedBtn').setAttribute('aria-pressed',String(secure))
+ $('fieldBtn').setAttribute('aria-pressed',String(reviewMode&&!secure))
+ $('pulse').hidden=!live
+ $('liveBtn').setAttribute('aria-pressed',String(live))
+ $('replayBtn').setAttribute('aria-pressed',String(!live&&!reviewMode))
+ $('play').disabled=false
+ $('play').textContent=live?'Latest':'▶ Replay'
+ if(live){
+  if(!session||fresh)session={run:Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join(''),events:[],branches:data.branches.slice(0,7).map(({name,policy})=>({name,policy,trace:[]}))}
+  B=session.branches;E=session.events;options(B.findIndex(b=>b.name==='Adopted')<0?2:B.findIndex(b=>b.name==='Adopted'),0)
+  if(!E.length)arrive();else seekEnd()
+ }else{
+  if(reviewMode){
+   const recording=secure?protectedRun:field;B=recording.branches;E=recording.events;options(8,0);selectedTrial='Trial 2'
+   const [cash,free,career,social]=evaluate(B[8],B,210).differences
+   $('intro').textContent=secure?'Recorded run · Trial 2 vs '+B[8].parent+' on days 11–15   /   '+amount(cash)+' · '+signed(free)+' h · '+signed(career)+' career · '+signed(social)+' social. Inspect both agents’ responses below.':'Recorded synthetic month · seven starting policies and five OpenClaw proposals. Select a trial to inspect its five-day test.'
+   $('day').max=210;$('day').value=210;draw();return
+  }
+  B=data.branches;E=data.events;options(2,0)
+  $('intro').textContent='Replay 210 events. Change what matters to you and see which choices paid off.'
+  $('day').max=210;$('day').value=replayPos;draw()
+ }
+}
+$('run').onclick=()=>{if(timer){stop();draw()}else runLive()}
+$('step').onclick=()=>{stop();arrive()}
+$('saveRun').onclick=()=>{
+ if(!live||pending)return
+ stop();draw()
+ const url=URL.createObjectURL(new Blob([runLog(session)],{type:'text/html;charset=utf-8'}))
+ const a=document.createElement('a')
+ a.href=url
+ a.download='LifeBranch-log-'+E.length+'-events.html'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+$('fresh').onclick=()=>{stop();draw();if(E.length===1||confirm('Discard this live history and start a fresh month?'))switchMode(true,true)}
+for(const el of document.querySelectorAll('[data-offer]'))el.onclick=()=>{
+ const running=!!timer
+ stop();arrive(+el.dataset.offer);if(running)runLive()
+}
+$('liveBtn').onclick=()=>{if(!live||lens||!$('conditions').hidden)switchMode(true)}
+$('replayBtn').onclick=()=>{if(live||reviewMode||lens||!$('conditions').hidden)switchMode(false)}
+const navObserver=new MutationObserver(()=>{
+ const selected=$('mode').querySelector('[aria-pressed=true]')
+ const nav=$('mode')
+ if(!selected||nav.scrollWidth<=nav.clientWidth)return
+ const offset=selected.getBoundingClientRect().left-nav.getBoundingClientRect().left
+ if(offset<0||offset+selected.offsetWidth>nav.clientWidth)nav.scrollLeft+=offset+(selected.offsetWidth-nav.clientWidth)/2
+})
+navObserver.observe($('mode'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){stop();draw()}})
+__CHOICE_JS__
+__RESILIENCE__
+__CONDITIONS_JS__
+__ATLAS__
+__STORY_JS__
+switchMode(location.hash==='#live',false,location.hash==='#experiment'||location.hash==='#agents'||(!accessKey&&!location.hash),location.hash==='#agents')
+if(!location.hash)story.show()
+if(location.hash==='#choice')openChoice()
+if(location.hash==='#stress')enterConditions()
+</script></body></html>

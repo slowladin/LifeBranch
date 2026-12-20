@@ -1,0 +1,98 @@
+#choice{max-width:1060px;padding-top:27px}
+.choiceNav nav{gap:26px;max-width:100%}
+.picker{display:flex;align-items:center;color:var(--blue);gap:8px;max-width:100%}
+.picker svg{width:19px;height:19px;flex-shrink:0}
+#casePick{background-color:transparent;padding:7px 25px 7px 0;color:var(--blue);background-position:right 7px center,right 2px center}
+#casePick option{color:var(--ink);background:white}
+#caseIntro{text-align:center;padding:clamp(24px,3vw,48px) 0 0}
+#at{font-weight:550;font-size:15px}
+#question{font-size:clamp(40px,4.6vw,68px);max-width:10.4em;line-height:1.04;margin:14px auto 18px;font-weight:650;letter-spacing:-.052em}
+#facts{font-size:clamp(17px,1.55vw,21px);line-height:1.35;letter-spacing:-.022em;margin:0 auto 17px}
+#offerChips,.guessRow{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+#offerChips span{font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#414146;font-weight:480}
+#offerChips svg{width:17px;height:17px;stroke:var(--sub);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#guess{margin:36px auto 70px;max-width:640px}
+#guess p{margin:20px auto 0}
+.guessRow button{min-width:110px;font-size:17px;padding:12px 22px}
+.forkStem{position:relative;height:clamp(70px,6.6vw,100px);margin-top:24px}
+.forkStem svg{height:100%;width:100%;display:block}
+.forkStem i{position:absolute;width:10px;height:10px;background:#848ef2;left:50%;top:2%;transform:translate(-50%,-50%);border-radius:100%;box-shadow:0 0 0 4px #e6e8fe}
+.forkStem i+i{left:24.5%;background:#0071e3;top:100%;box-shadow:0 0 0 4px #deeeff}
+.forkStem i:last-child{left:75.5%;background:#099d78;box-shadow:0 0 0 4px #d9f6ec}
+#forkCards,#paths,#trials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#forkCards article{padding:27px 32px 32px;--branch:var(--action)}
+#forkCards article+article{--branch:#078467}
+#forkCards h2{display:flex;align-items:center;gap:11px;font-size:26px}
+#forkCards h2 svg{width:28px;height:28px;stroke:white;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;fill:none;background:var(--branch);border-radius:50%}
+.pick{font-size:14px;color:var(--sub)}
+.caseNumbers{display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr;gap:12px;margin:26px 0 0}
+.caseNumbers span{display:flex;flex-direction:column-reverse;color:var(--sub);font-size:14px}
+.caseNumbers strong{color:var(--ink);font-size:clamp(26px,2.4vw,36px);line-height:1.1;letter-spacing:-.045em;font-weight:600;margin-bottom:5px;font-variant-numeric:tabular-nums}
+.caseNumbers span:first-child strong{color:var(--branch)}
+#verdict{text-align:center;padding:32px 0 24px;font-size:21px;letter-spacing:-.025em}
+#verdict p{font-size:16px;margin:4px 0;letter-spacing:-.01em}
+#timeline h2{font-size:26px}
+#forkControls{margin:16px 0 18px}
+#forkControls input{width:115px;flex:auto}
+#order{max-width:218px}
+#paths{gap:0 32px}
+#paths button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:none;border-top:1px solid #e8e8ed;border-radius:0;color:var(--sub);gap:8px;padding:14px 10px;font-weight:400;font-size:15px}
+#paths button span{font-size:13px;flex-shrink:0}
+#paths .took{color:var(--blue);font-weight:550}
+#paths .took:nth-child(even){color:var(--green)}
+#paths .future{opacity:.55}
+#paths button:hover,#paths button.focus{background:var(--canvas)}
+#paths button.focus{box-shadow:inset 3px 0 0 #8484a0}
+#later h2{margin:12px 0}
+#assumptions{margin:28px 0}
+#assumptions input{margin-top:12px}
+#scoreTrack{height:7px;position:relative;border-radius:6px;margin:20px 6px}
+#scoreTrack i{position:absolute;width:18px;height:18px;top:-6px;margin-left:-9px;border-radius:50%;border:3px solid white;box-shadow:0 1px 5px #0004;background:var(--ink)}
+#qNav{padding:28px 0 20px}
+#qNav p{font-size:15px;margin:8px 0 0}
+#trials strong{display:block;font-size:24px;letter-spacing:-.035em;margin:6px 0 0}
+#trials p,#caseNotes{font-size:14px}
+#trials p{margin:0}
+#caseNotes{margin:16px 0 24px}
+#choice details{padding-top:10px}
+@media(max-width:900px){
+ #forkCards article{padding:24px}
+ #forkControls nav{width:100%}
+ #forkControls input{width:62px;flex:1}
+}
+@media(max-width:740px){
+ #choice{padding-top:16px}
+ .choiceNav{gap:3px}
+ .choiceNav nav{width:100%;justify-content:space-between;gap:10px}
+ #caseIntro{padding-top:24px}
+ #question{font-size:clamp(31px,8.35vw,46px);margin:10px auto 14px}
+ #at{font-size:13px}
+ #facts{font-size:16px;max-width:330px}
+ #offerChips{gap:10px 12px}
+ #offerChips span{font-size:13px;gap:4px}
+ #offerChips svg{width:14px;height:14px}
+ .forkStem{height:56px;margin-top:19px}
+ #forkCards,#paths{gap:0 10px}
+ #forkCards article{padding:20px 15px}
+ #forkCards .row{display:block}
+ #forkCards h2{font-size:21px;gap:6px}
+ #forkCards h2 svg{height:22px;width:22px}
+ .pick{display:block;margin:6px 0;font-size:13px}
+ .caseNumbers{grid-template-columns:1fr 1fr;gap:16px 7px;margin-top:18px}
+ .caseNumbers span{font-size:12px}
+ .caseNumbers strong{font-size:clamp(20px,5.1vw,25px)}
+ #verdict{font-size:18px;padding:23px 0 14px;text-wrap:balance}
+ #verdict p{font-size:14px}
+ #timeline h2{font-size:22px}
+ #forkControls nav{gap:9px}
+ #forkControls input{flex:1;min-width:85px}
+ #paths button{display:block;font-size:13px;padding:11px 6px}
+ #paths button span{display:block;margin-top:4px;font-size:12px}
+ #trials{grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:375px){
+ #forkCards article{padding:19px 10px}
+ #offerChips{gap:7px}
+ #offerChips span{font-size:12px}
+ .caseNumbers strong{font-size:18px}
+}

@@ -1,0 +1,43 @@
+.brand{background:none;padding:0;border-radius:4px;color:var(--ink)}
+.brand:enabled:hover{background:none}
+#story{width:min(1060px,91%);margin:clamp(28px,5vh,68px) auto 0;text-align:center;padding-bottom:38px;border-bottom:1px solid var(--line)}
+#storyTitle{letter-spacing:-.055em;font-size:clamp(44px,5vw,76px)}
+#storyTitle span{color:#006bd7}
+.storyLead{max-width:640px;margin:12px auto 26px;color:var(--sub);font-size:clamp(17px,1.56vw,21px);line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
+.storyView{background:white;border-radius:28px;box-shadow:var(--shadow);padding:22px 34px 20px;text-align:left}
+.storyStatus,.storyEvent,.storyNote{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.storyStatus{color:var(--sub);font-size:15px;font-weight:520;font-variant-numeric:tabular-nums}
+#storyCount{color:var(--blue)}
+#storyTree{display:block;width:100%;height:clamp(294px,36vh,405px);overflow:visible}
+#storyTree text{font:500 14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#storyTree g[role]{cursor:pointer}
+#storyTree g[role]:hover .junction,#storyTree g[role]:focus-visible .junction{fill:#0879df;stroke:#003b7b}
+#storyTree g:focus-visible{outline:none}
+.storyEvent{min-height:79px;border-top:1px solid #e8e8ed;padding:15px 0 10px}
+#storyOffer{font-size:22px;letter-spacing:-.03em}
+#storyResult,.storyNote p{font-size:15px;margin:4px 0 0;line-height:1.36}
+#storyTry,#storyLab{color:var(--blue);background:transparent;padding:6px 0;white-space:nowrap}
+#storyTry:hover,#storyLab:hover{text-decoration:underline}
+#storyControls{display:flex;gap:10px;flex-wrap:nowrap}
+#storyControls button{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;padding:0;background:#f2f2f5}
+#storyControls svg{width:18px;height:18px;stroke:currentColor;fill:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#storyControls #storyToggle{background:var(--action);color:white;margin-right:4px}
+#storyControls button:enabled:hover{filter:brightness(.94)}
+#storyRange{margin-inline:5px}
+.storyNote{margin:12px 12px 0;color:var(--sub)}
+.storyNote p{font-size:14px;margin:0}
+@media(max-width:680px){
+ #story{margin-top:24px;padding-bottom:24px}
+ #storyTitle{font-size:clamp(29px,8.35vw,46px)}
+ .storyLead{font-size:16px;margin:9px auto 18px;max-width:390px}
+ .storyView{border-radius:22px;padding:15px 16px}
+ .storyStatus{font-size:13px}
+ #storyTree{height:clamp(275px,37svh,352px)}
+ #storyTree text{font-size:12px}
+ #storyOffer{font-size:18px}
+ #storyResult,.storyNote p{font-size:13px}
+ .storyEvent{display:block;min-height:125px;padding:12px 0 5px}
+ #storyTry{font-size:14px;padding-top:7px}
+ .storyNote{display:block;margin:12px auto 0;max-width:305px}
+ #storyControls{gap:7px}
+}

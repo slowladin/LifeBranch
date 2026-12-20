@@ -1,0 +1,50 @@
+"""Run this offline in the source directory. No model or sandbox required."""
+from pathlib import Path
+import sys,subprocess,json
+from unittest.mock import patch
+ROOT=Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT))
+import coach,council,laboratory,copy
+from audit import audit
+def rejection(f):
+    try: f()
+    except (ValueError,TypeError,KeyError): return
+    raise AssertionError('Expected rejection')
+def test_adapter():
+    good={'goal':[30,30,20,20],'parent':[8,7,6,5,3,1],'result':[176,3,12,8],'missed':[4,0,9]}
+    for item in ({'text':'invented request'},{'result':[220,2,1.5,0]},{'goal':[True,1,1,2]},
+                 {'missed':[-1,0,0]},{'parent':[10,11,0,0,0,0]},{'goal':[1,1,1,1,1]}):
+        rejection(lambda:coach.check({**good,**item}))
+    for text in ['[1,2,3,4,5,4]','[11,0,0,1,2,3]','[1,2,3]','[false,0,0,1,2,3]',
+                 '{"weights":[1,2,3,4,5,"run"]}','call a tool','[1,1,1,1,1,1] and [2,2,2,2,2,2]']:
+        with patch.object(coach,'_local',return_value=text):rejection(lambda:coach.propose(good))
+    with patch.object(coach,'_local',return_value='{"weights":[2,1,4,6,0,1]}'):
+        assert coach.propose(good)==[2,1,4,6,0,1]
+    print('Numeric-only coach boundary passed.',flush=True)
+if __name__=='__main__':
+    if not __debug__: raise RuntimeError('Assertions required')
+    test_adapter()
+    for bad in ['[false,3,90,0]','[4,7,90,2]','[2,3,99,5]','[1,2,3,4] extra','{"numbers":[1,2,0,4],"note":42}']:
+        rejection(lambda:council.parse(bad))
+    run=json.loads((ROOT/'council-run.json').read_text())
+    altered=copy.deepcopy(run)
+    altered['branches'][7]['council']['ideas'][1][7]=109
+    rejection(lambda:audit(altered,protected=True))
+    for key in ('ratings','history','methods','blocked','routes','reasons','opportunity'):
+        altered=copy.deepcopy(run)
+        altered['branches'][-1]['council'][key]=[]
+        try:audit(altered,protected=True)
+        except (ValueError,TypeError,KeyError,AssertionError):pass
+        else:raise AssertionError(key)
+    for k in ('n','offers','start','lessons','weights'):
+        packet={key:[] for key in ('start','offers','weights','policies','history','lessons')}
+        packet.update(n=35,parent=0,donor=1,start=[400,0,0,0,0],weights=[30,30,20,20],offers=[[0,0,0,0]]*35,policies=[p['policy']+[0] for p in run['branches'][:7]])
+        laboratory.check(packet)
+        rejection(lambda:laboratory.check(dict(packet,**{k:'text'})))
+    print('PASS: Python journal, schema and numeric boundaries.')
+    subprocess.run([sys.executable,'-I','-B','build.py'],cwd=ROOT,check=True)
+    for name in ['verify-council.cjs','test.cjs','checks.cjs','benchmark.cjs']:
+        subprocess.run(['node',name],cwd=ROOT,check=True)
+    trace=ROOT/'live-sample.json'
+    if trace.exists():print('Verified live log:',audit(json.loads(trace.read_text()))['ledgers'],'ledgers')
+    print('PASS: offline checks completed.')

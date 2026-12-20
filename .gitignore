@@ -1,0 +1,22 @@
+# Private runtime state and dependencies
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.log
+*.sqlite*
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+work/
+os-state/
+lifebranch-coach/
+.openclaw/
+.openshell/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+LifeBranch-log-*.html

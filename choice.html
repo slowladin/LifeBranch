@@ -1,0 +1,55 @@
+<section id="choice" hidden>
+ <div class="row choiceNav">
+   <nav><label class="picker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7.5 2v6m9-6v6M3 10h18"/><rect x="7" y="13.5" width="3" height="3" rx=".7" fill="currentColor" stroke="none"/></svg><select id="casePick" aria-label="Select a fork"></select></label></nav>
+   <nav><button id="blind">Try a blind round</button><button id="return">View experiment →</button></nav>
+ </div>
+ <div id="caseIntro">
+  <small id="at"></small>
+  <h1 id="question"></h1>
+  <p id="facts"></p>
+  <div id="offerChips"></div>
+  <div id="guess" hidden><div class="guessRow"><button data-guess="yes">Accept</button><button data-guess="no">Pass</button></div><p>Choose before seeing the remaining offers. Your answer stays in this tab.</p></div>
+ </div>
+ <div id="unfold">
+ <div class="forkStem" aria-hidden="true">
+   <svg viewBox="0 0 1000 100" preserveAspectRatio="none">
+     <defs>
+       <linearGradient id="blueStream"><stop stop-color="#0068e0"/><stop offset=".54" stop-color="#62bcff"/><stop offset="1" stop-color="#868ffc"/></linearGradient>
+       <linearGradient id="greenStream"><stop stop-color="#868ffc"/><stop offset=".46" stop-color="#43cece"/><stop offset="1" stop-color="#03956e"/></linearGradient>
+     </defs>
+     <g id="strands" fill="none"></g>
+   </svg>
+   <i></i><i></i><i></i>
+ </div>
+ <div id="forkCards"></div>
+ <div id="verdict" aria-live="polite"></div>
+ <section id="timeline"><h2>How the day unfolds</h2><div class="row" id="forkControls">
+  <nav><button id="rewindCase">Start at the fork</button><button id="prevStep" aria-label="Previous offer">←</button><button id="nextStep">Next offer →</button>
+  <input id="inspectStep" type="range" min="0" aria-label="Follow the rest of the day"><small id="stepLabel"></small></nav>
+  <nav><small>Order</small><select id="order" aria-label="Reorder later offers">
+    <option value="actual">As received</option><option value="reverse">Reverse order</option><option value="low">Worst order for passing</option><option value="high">Best order for passing</option><option value="cancel">Paid jobs canceled</option>
+  </select></nav>
+ </div>
+ <div id="paths"></div></section>
+ <section id="later" hidden>
+   <div class="row"><small>Days 15–17 · Follow-up</small><button id="openLater" aria-expanded="false">Look two days ahead →</button></div>
+   <h2>What if the pitch leads to a contract?</h2>
+   <p>Try a fee and a chance of winning the work. This uses the original order of offers on day 15.</p>
+   <div id="future" hidden>
+    <div id="assumptions"><label>Contract fee <span id="feeOut"></span><input id="fee" type="range" min="0" max="1000" step="10" value="400"></label>
+    <label>Chance of winning <span id="chanceOut"></span><input id="chance" type="range" min="0" max="100" step="1" value="60"></label></div>
+    <div class="row"><small>Expected change from accepting instead of passing</small><select id="futureGoal" aria-label="Contract scoring"></select></div>
+    <div id="expected" class="grid"></div>
+    <div id="scoreTrack"></div><p id="crossing"></p>
+    <div class="list"><table id="branches17"></table></div>
+    <details><summary>How the follow-up works</summary><p>This separate test starts from the original day 15 offer order. Only accepting the pitch creates a one-hour follow-up commitment on day 16. A win also reserves two hours on day 17 and pays the fee. Neither commitment awards career or social points. Daily costs and all the original offers still arrive. Having less time can displace an activity and leave more time unused at the end of the day.</p><p>We replay both outcomes and weight each by the probability you enter. This is a hypothetical assumption, independent of the recorded AI trial and the order tests. The score uses the priorities above. Cash break-even and the overall score can disagree.</p></details>
+   </div>
+ </section>
+ <div class="row" id="qNav"><div><h3>Would you choose the same way again?</h3><p id="scope"></p></div>
+ <select aria-label="What matters most" id="scoring"><option value="default">Balanced priorities</option><option value="cash">Cash only</option><option value="time">Free time only</option><option value="career">Career only</option><option value="social">Social only</option></select></div>
+ <div id="trials"></div>
+ <p id="caseNotes"></p>
+ <div class="row"><button id="seeRule">Inspect the OpenClaw rule →</button><button id="pickNext">Next decision →</button></div>
+ <details><summary>How this test works</summary><p>Each path starts with the same balance and available hours. Only this offer is forced. The same policy handles every later choice through the end of the day or the latest known event. Fixed costs, blocked events, cash reserves and time limits cannot be overridden. Canceled jobs leave empty slots. The balanced score assigns 30% to each $100, 30% to each two hours and 20% each to five career or social points. Points have no real-world value.</p><p>The order test enumerates every permutation of the remaining offer slots, including repeated slots. The fresh test draws from the synthetic catalogue with a fixed seed and no access to the actual subsequent offers. Both compare passing with accepting. Results only describe this simulated day. The rule journal tests whole policies over five days.</p></details>
+ </div>
+</section>

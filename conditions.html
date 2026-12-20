@@ -1,0 +1,24 @@
+<section id="conditions" hidden>
+ <div class="row"><small>Trial 2 · Policy tests</small><button id="ruleBack">View the original trial →</button></div>
+ <h1>What if the best offer comes first?</h1>
+ <p>Saving two hours worked for Alex. Then a client offered $240 for four hours at the start of every day. The old rule turned down every job.</p>
+ <div class="ruleKeys" id="ruleKeys"></div>
+ <div class="benchPanel">
+   <div class="row"><h3>Average score vs Prime</h3><small id="holdLabel"></small></div>
+   <div id="matrix"></div>
+   <p class="hint">Select a cell for the tradeoffs. A positive score beats Prime on average. Zero means no net advantage.</p>
+ </div>
+ <div class="benchPanel">
+  <div class="row"><h3 id="conditionTitle"></h3><button id="useRule">Try in a new month →</button></div>
+  <p id="scenarioDescription"></p>
+  <div id="winBar"></div><div class="row" id="winCount"></div>
+  <div class="grid" id="consequences"></div>
+  <div class="row"><small id="tailRisk"></small><button id="counterexample">Show a loss →</button></div>
+  <div id="evidence" hidden></div>
+ </div>
+ <details><summary>How the model and local search worked together</summary>
+ <p>The original guard reserves two hours until offer four. OpenClaw and local Qwen3 received aggregate results from 200 synthetic five-day windows in each of five conditions. The model chose how long to hold time, when to release it, and which payments should override the guard. We selected the proposal with the highest worst-condition mean, rounded to 0.001. Ties favor the earliest proposal.</p>
+ <div class="list"><table id="trainingTable"></table></div>
+ <p>Local search then tested $1 and $10–$240 in $10 steps for the exception, keeping the other two values fixed. $1 is a shorthand for any positive payment here. Several thresholds performed identically in training. Each final policy faced the same 1,000 new five-day windows per condition. Conditions reuse base offers, so these are paired comparisons. The scenarios are deliberately artificial and do not estimate how often urgent clients appear.</p>
+ <p>Prime uses its ordinary thresholds. The variants add a guard to Prime. They never override cash or time constraints. Scores use 30% per $100, 30% per two hours and 20% each per five career or social points. This test assumes five weekdays, a $1,700 opening balance and five available hours per day. A trial in Live starts from the standard month with weekends and different opening conditions.</p></details>
+</section>
