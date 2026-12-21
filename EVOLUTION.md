@@ -1,4 +1,4 @@
-# Natural selection for AI agents
+# Controlled Evolution for AI agents
 
 Open LifeBranch.html and select Evolution. The same view opens at #evolution on a static build. Choose an objective, a permission ceiling and a seed. Select Evolve to start a new local simulation. Play steps through the generations, while Final exam jumps to the final cohort. Choose any policy from the picker, including eliminated candidates. Parent buttons trace inheritance. Export experiment under How selection works saves a JSON file.
 

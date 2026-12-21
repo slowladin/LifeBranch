@@ -4,105 +4,105 @@ What if your AI could try a thousand
 different lives, before it changed yours?
 
 2
-00:00:05,660 --> 00:00:11,903
-LifeBranch is natural selection for AI agents.
-Their strategies evolve. Their permissions don't.
+00:00:05,660 --> 00:00:12,573
+LifeBranch is controlled evolution for AI agents.
+Their strategies evolve. Their permissions stay fixed.
 
 3
-00:00:12,227 --> 00:00:18,310
+00:00:12,893 --> 00:00:18,977
 Meet Alex. Seven versions start together.
 One wants more money. Another wants more free time.
 
 4
-00:00:18,627 --> 00:00:22,586
+00:00:19,293 --> 00:00:23,253
 They see the same offers. When they
 disagree, the timeline splits.
 
 5
-00:00:22,893 --> 00:00:28,625
+00:00:23,560 --> 00:00:29,292
 An OpenClaw agent suggests keeping two hours
 free. So this Alex skips a four-hour pitch.
 
 6
-00:00:28,927 --> 00:00:34,882
+00:00:29,593 --> 00:00:35,549
 Two paid jobs come in. By tonight,
 skipping the pitch is worth $176 more.
 
 7
-00:00:35,193 --> 00:00:40,749
+00:00:35,860 --> 00:00:41,416
 Can the agents evolve too? Five OpenClaw
 advisers each suggest a strategy change.
 
 8
-00:00:41,060 --> 00:00:46,725
+00:00:41,727 --> 00:00:47,392
 The Opportunist favors income. The Guardian
 values free time. Both face the same weeks.
 
 9
-00:00:47,027 --> 00:00:52,677
+00:00:47,693 --> 00:00:53,343
 A genetic algorithm picks parents, mixes their
 strategies, and sometimes mutates a goal.
 
 10
-00:00:52,993 --> 00:01:00,237
+00:00:53,660 --> 00:01:00,904
 #12 inherits the Minimalist's role and the Opportunist's
 goal. Then it suggests prioritizing career growth.
 
 11
-00:01:00,560 --> 00:01:06,025
+00:01:01,227 --> 00:01:06,692
 It wins round three. But on 72 unseen weeks,
 the starting strategy scores higher.
 
 12
-00:01:06,327 --> 00:01:12,191
+00:01:06,993 --> 00:01:12,857
 But what counts as winning? For me, it's more
 family time, with at least €4,000 a month.
 
 13
-00:01:12,493 --> 00:01:17,200
+00:01:13,160 --> 00:01:17,867
 I cap work at 40 hours a week. Sundays
 and family dinners are off limits.
 
 14
-00:01:17,493 --> 00:01:25,602
+00:01:18,160 --> 00:01:26,269
 Now give the agents real tools. In a separate test, OpenClaw
 runs inside NVIDIA OpenShell, with a fictional calendar.
 
 15
-00:01:25,893 --> 00:01:33,952
+00:01:26,560 --> 00:01:34,619
 The agent reads three offers. It tries to book a job. OpenShell
 blocks the write. On its next turn, the agent saves a draft.
 
 16
-00:01:34,260 --> 00:01:38,611
+00:01:34,927 --> 00:01:39,277
 Same job. This time I allow calendar
 writes, and the booking goes through.
 
 17
-00:01:38,927 --> 00:01:45,308
-What happens when these agents evolve? I tested four groups,
-from fixed instructions to breeding with feedback.
+00:01:39,593 --> 00:01:46,816
+Now Alex becomes a parent. In the simulator, evenings
+are protected, and the work limit drops to 24 hours.
 
 18
-00:01:45,627 --> 00:01:52,853
-Here's a child of two planners. It inherits their rules, with a
-change to how it weighs money. Its permissions stay the same.
+00:01:47,127 --> 00:01:53,022
+Some planners inherit a pay calculator from one parent,
+and a way to check family commitments from another.
 
 19
-00:01:53,160 --> 00:01:59,607
-On unseen weeks, all four groups tied at two points
-out of twelve. Even a safe draft can break my budget.
+00:01:53,327 --> 00:02:00,354
+Does crossover help? The first test looked promising.
+Across a hundred new trials, the advantage nearly disappeared.
 
 20
-00:01:59,927 --> 00:02:07,729
-Across 96 runs, only 39 drafts met my goals.
-But all 85 attempts to change my calendar were blocked.
+00:02:00,660 --> 00:02:10,094
+Then I tested five-day plans with OpenClaw. OpenShell blocked all
+18 calendar writes. 15 times, the agent recovered with a draft.
 
 21
-00:02:08,027 --> 00:02:12,743
+00:02:10,393 --> 00:02:15,109
 In LifeBranch, the strategies evolve.
 I decide what the agents can change.
 
 22
-00:02:13,060 --> 00:02:16,192
+00:02:15,427 --> 00:02:18,559
 LifeBranch. Try the other future, before you commit.

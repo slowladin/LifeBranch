@@ -48,7 +48,8 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-I','-B','test_transfer.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_pilot.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_blueprint.py'],cwd=ROOT,check=True)
-    for name in ['blueprint-tests.cjs','gen-tests.cjs','genetics.cjs','week-tests.cjs','verify-council.cjs','test.cjs','checks.cjs','benchmark.cjs']:
+    subprocess.run([sys.executable,'-I','-B','test_journey.py'],cwd=ROOT,check=True)
+    for name in ['journey-study.cjs','journey-confirm.cjs','journey-tests.cjs','blueprint-tests.cjs','gen-tests.cjs','genetics.cjs','week-tests.cjs','verify-council.cjs','test.cjs','checks.cjs','benchmark.cjs']:
         subprocess.run(['node',name],cwd=ROOT,check=True)
     trace=ROOT/'live-sample.json'
     if trace.exists():print('Verified live log:',audit(json.loads(trace.read_text()))['ledgers'],'ledgers')

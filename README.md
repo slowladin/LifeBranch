@@ -1,8 +1,10 @@
 # LifeBranch
 
-**Natural selection for AI agents.** [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
+**Controlled Evolution for AI agents.** [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
 
-Can a better planner earn the right to edit your calendar? In the [new pilot](PILOT.md), the OpenClaw Agent SDK and its tools run inside Windows MXC under NVIDIA OpenShell. Compare a blocked booking and a saved draft with the same task under a writable calendar. Follow three generations through four groups, then inspect the receipts for all 98 synthetic sessions. The browser replays recorded actions. A short local demo can run two fresh sandboxes.
+[Alex just became a parent](https://slowladin.github.io/LifeBranch/controlled.html). Compare 30 generations before and after the life event, change an offer yourself and trace planner #561 to its parents. The [study and replication](CONTROLLED.md) compare crossover against mutation alone. The apparent benefit shrank from +3.52 to +0.29 percentage points on 100 fresh seeds. The [five-day OpenClaw experiment](https://slowladin.github.io/LifeBranch/controlled.html#agents) records 49 unique sandboxes plus 36 follow-up sessions.
+
+Can a better planner earn the right to edit your calendar? In the [original pilot](PILOT.md), the OpenClaw Agent SDK and its tools run inside Windows MXC under NVIDIA OpenShell. Compare a blocked booking and a saved draft with the same task under a writable calendar. Follow three generations through four groups, then inspect the receipts for all 98 synthetic sessions. The browser replays recorded actions. A short local demo can run two fresh sandboxes.
 
 Open LifeBranch.html and choose **Life Blueprint** to set a monthly income floor, weekly time ranges and protected calendar rules. [See how the monthly simulation works](BLUEPRINT.md).
 
@@ -20,10 +22,12 @@ LifeBranch replays a fictional month across seven starting policies. OpenClaw pr
 
 **[Watch the English film](https://slowladin.github.io/LifeBranch/inside.html#film)** or open [docs/inside.html](docs/inside.html) and choose Film in the extracted ZIP.
 
-1. **0:12** · [Alex’s month](https://slowladin.github.io/LifeBranch/). Jump to day 15. Compare the pitch and the two paid jobs that arrive later.
-2. **0:35** · [Evolution](https://slowladin.github.io/LifeBranch/#evolution). Open the adviser league and expand #12 in round three. The role came from #9 and the goal from #5. See [the recorded choices](gen-league.json) and [selection code](adviser_league.cjs).
-3. **1:06** · [Life Blueprint](https://slowladin.github.io/LifeBranch/#blueprint). Select Example, keep seed 42 and both permissions. Confirm and evolve, then choose Final exam. Compare #608 and #615.
+1. **0:13** · [Alex’s month](https://slowladin.github.io/LifeBranch/). Jump to day 15. Compare the pitch and the two paid jobs that arrive later.
+2. **0:36** · [Evolution](https://slowladin.github.io/LifeBranch/#evolution). Open the adviser league and expand #12 in round three. The role came from #9 and the goal from #5. See [the recorded choices](gen-league.json) and [selection code](adviser_league.cjs).
+3. **1:07** · [Life Blueprint](https://slowladin.github.io/LifeBranch/#blueprint). Select Example, keep seed 42 and both permissions. Confirm and evolve, then choose Final exam. Compare #608 and #615.
 4. [Inside OpenShell](https://slowladin.github.io/LifeBranch/inside.html). Compare the two permissions, select any descendant, then change the week to inspect its decisions. [Method and reproduction](PILOT.md) · [Receipts](pilot.json).
+
+5. **1:39** · [Controlled Evolution](https://slowladin.github.io/LifeBranch/controlled.html). Follow the new family limits and the larger confirmation study. At **2:00** the film summarizes the separate five-day OpenClaw runs.
 
 The earlier [adviser #12 transfer](https://slowladin.github.io/LifeBranch/openshell.html#transfer) places the Python tool worker inside the sandbox and the model client on the host. [Method and reproduction](TRANSFER.md) · [Seven sandbox receipts](transfer.json).
 

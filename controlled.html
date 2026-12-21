@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LifeBranch · Controlled Evolution</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f7;color:#1d1d1f;font-variant-numeric:tabular-nums}
+nav,main,footer{width:min(1060px,92%);margin:auto}nav,header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0;font-size:15px}nav a:first-child{margin-right:auto;font-size:21px;color:#1d1d1f;font-weight:650;letter-spacing:-.7px}a{color:#0063bd;text-decoration:none}a:hover{text-decoration:underline}
+section{margin:52px 0 90px;scroll-margin-top:18px}h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.052em;line-height:1.04;font-weight:650;margin:10px 0 16px}
+h1{font-size:clamp(39px,5.25vw,68px)}h2{font-size:clamp(32px,4.2vw,52px)}h3{font-size:23px;line-height:1.27;letter-spacing:-.6px}
+p{color:#56565d;max-width:825px;margin:10px 0}section>p{font-size:19px}
+small,.small{font-size:14px;color:#56565e}.blue{color:#005ebe}.green{color:#00734e}.warning{color:#a34808}b{font-weight:620}
+.panel{padding:clamp(17px,3vw,34px);border-radius:26px;background:white;margin-top:24px;box-shadow:0 3px 16px #22223305}
+button,select{cursor:pointer;font:inherit;font-weight:500;color:inherit;background:#f0f0f4;border:none;border-radius:12px;padding:10px 14px;max-width:100%}
+button:hover{background:#e2ebf5}button[aria-pressed=true],button.primary{color:white;background:#0067cd}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #2284dd;outline-offset:3px}
+.controls{justify-content:flex-start;font-size:15px}.switch{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#f0f0f4;border-radius:16px;font-size:15px}
+figure{margin:10px 0}svg{display:block;width:100%;height:auto;overflow:visible}
+input[type=range]{accent-color:#0071e3;width:100%;cursor:pointer;margin:12px 0 0}
+#event{display:flex;gap:20px;align-items:center;padding:15px 20px;background:#f2f7ff;border-radius:16px}
+#event b{min-width:132px;color:#005ebe}#event span{font-size:16px}
+.rule{border-top:1px solid #e6e6ea;padding-top:18px;margin-top:20px}
+summary{cursor:pointer;color:#0064be}details p{font-size:16px}code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+#tree{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 0}
+#tree button{font-size:15px}#tree button:only-child{grid-column:span 2}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.tile{border-top:1px solid #d6d6da;padding-top:10px}.tile b,.tile small{display:block}.tile b{font-size:17px}
+.tile.edited{border-top:2px solid #0071e3;color:#005ebe}
+.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;font-size:14px;color:#56565d}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+table{width:100%;text-align:right;border-collapse:collapse;font-size:16px;margin-top:18px}
+th,td{font-weight:400;padding:10px 5px;border-bottom:1px solid #e6e6ea}
+th:first-child,td:first-child{text-align:left}th{font-weight:600}tr:last-child td{border-bottom:none}tr.selected{color:#005ebe;background:#eff6ff}
+.metric{font-size:clamp(34px,4vw,48px);letter-spacing:-.04em;font-weight:600;line-height:1.25}
+#contrast{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px}
+#contrast article{border-top:2px solid #0071e3;padding-top:12px}#contrast article+article{border-color:#00845d}
+.day{border-top:1px solid #e5e5ea;padding:13px 0;display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:16px}.day span,.day small{display:block}.day b{line-height:1.3}
+#settings label{flex:1;min-width:154px}#settings label:last-child{flex:0 0 164px}
+#days,#liveDays{margin-top:20px}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{font-size:14px;padding:8px 13px}
+footer{padding-bottom:54px}.center{margin:10px auto;text-align:center}
+@media(max-width:680px){
+ nav{gap:9px;font-size:14px}nav a:first-child{font-size:18px}section{margin:28px 0 52px}section>p{font-size:17px}
+ #event{display:block;padding:12px}#event span{display:block;font-size:14px}
+ .tiles{grid-template-columns:1fr 1fr}.tile b{font-size:15px}.day{grid-template-columns:1fr 1fr;font-size:15px;gap:10px}.day>div:last-child{grid-column:span 2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+ #contrast{grid-template-columns:1fr}table{font-size:14px}td,th{padding:9px 2px}.extra{display:none}.switch button{padding:8px 10px}.legend{gap:7px;font-size:12px}
+ .controls{gap:7px}button,select{font-size:15px}h3{font-size:21px}
+}
+@media(max-width:415px){nav{display:grid;grid-template-columns:repeat(4,auto);gap:9px}nav a:first-child{grid-column:span 4}}
+</style></head>
+<body><nav><a href="index.html">LifeBranch</a><a href="#try">Try a week</a><a href="#evidence">Results</a><a href="#agents">Agents</a><a href="inside.html#film">Film</a></nav>
+<main>
+<section id="evolution">
+<b class="blue">Controlled Evolution</b>
+<h1>Alex just became a parent.</h1>
+<p>What happens to 32 scheduling strategies when evenings become family time? Move through 30 generations. The owner sets the rules. The planners adapt.</p>
+<div class="panel">
+<header><h3 id="period">Generation 16</h3><div class="switch" id="era"><button>Before</button><button>New baby</button><button>Final</button></div></header>
+<figure><svg id="chart" role="img" aria-label="Weekly training success before and after the goal change"></svg></figure>
+<div class="legend"><span><i style="background:#0067cd"></i>Best in training</span><span><i style="background:#8c99aa"></i>Population average</span></div>
+<input id="gen" type="range" min="1" max="30" value="16" aria-label="Generation">
+<div id="event" aria-live="polite"></div>
+<div class="rule row"><label>Search <select id="search"></select></label><small id="diversity"></small></div>
+<details id="ancestry" class="rule"><summary>Explore all planners and their parents</summary>
+<div class="row rule"><label>Training slot <select id="slot"></select></label><button id="child">See child #561</button></div>
+<p id="pedigree"></p><div id="tree"></div><div class="tiles" id="traits"></div><button id="leader">Back to this generation’s leader</button></details>
+</div>
+<p class="small">Deterministic simulator · Seed 1973 · Same 24 training weeks within each phase. The new phase also changes the sample of weeks. The line shows training performance, not the held-out results.</p>
+</section>
+<section id="try">
+<h2>Try a week of your own.</h2><p>Change the limits or pick a different job. Later decisions respond to your new balance. All offers are fictional and stay in this tab.</p>
+<div class="panel">
+<div class="controls" id="settings">
+<label>Minimum <b id="money"></b><input type="range" id="floor" min="500" max="1500" step="20" value="1000"></label>
+<label>Work limit <b id="time"></b><input type="range" id="cap" min="16" max="40" value="24"></label>
+<label><input id="evening" type="checkbox" checked> Protect dinners</label>
+</div>
+<div class="row rule"><label>Week <select id="sample"></select></label><button id="reset">Reset choices</button></div>
+<div id="days"></div><div id="balance" aria-live="polite"></div>
+</div><p class="small">Uses the selected search method’s post-change finalist from seed 1973. Your edits never enter the study. Family time is a proxy, calculated as 48 discretionary hours minus work. A vetoed job earns nothing.</p>
+</section>
+<section id="evidence">
+<h2>Does crossover help?</h2>
+<p>Compare two searches with the same founders, selection and mutation budget. Only one can combine instructions from two parents.</p>
+<div class="panel">
+<h3>Genetic minus mutation only</h3>
+<div id="contrast"></div>
+<p class="rule" id="conclusion"></p>
+<details><summary>Inspect all 100 paired differences</summary><svg id="dots" role="img" aria-label="Paired differences in success rates across 100 new seeds"></svg><p id="pairCounts"></p></details>
+</div>
+<div class="panel">
+<header><h3>Original 12 seeds</h3><div class="switch" id="phase"><button>Before</button><button>After</button></div></header>
+<table><thead><tr><th>Method</th><th>Success</th><th>Income</th><th class="extra">Family</th><th class="extra">Vetoes</th></tr></thead><tbody id="results"></tbody></table>
+<p class="small">A successful week meets both limits. Each finalist faced 128 unseen weeks per seed and phase. A hand rule prioritizes hourly rate. The six searches each got 32 slots per generation. Identical policies on identical weeks were cached.</p>
+<details class="rule"><summary>How selection works</summary>
+<p>Fixed keeps the founders. Reflection retains edits only when an individual improves. Random search samples new planners while keeping the leader. Mutation only edits a selected parent. Genetic adds crossover. Controlled targets edits using the first parent’s observed failures.</p>
+<p>The same population crosses the life event before search resumes. No method regained its best pre-change training success rate in the remaining generations in this study. The after phase has stricter goals.</p></details>
+</div>
+</section>
+<section id="agents"><b class="blue">OpenClaw inside NVIDIA OpenShell</b>
+<h2>What did the agent actually do?</h2>
+<p>In a separate experiment the model could follow or override the planner, one day at a time. Compare its picks with the suggestions. Check which plans reached the private draft folder.</p>
+<div class="panel"><h3>Recorded agent sessions</h3><p id="overview"></p>
+<p>All seven finalists met both limits in two of three new weeks. On every recorded day the model followed the explicit recommendation. A separate prompt comparison below tests how much the wording mattered.</p>
+<div class="controls rule"><select id="run" aria-label="Agent or generation"></select><select id="case" aria-label="Test week or member"></select></div>
+<div id="liveDays"></div><div id="outcome"></div>
+<details class="rule"><summary>Inspect tools and permissions</summary><div id="receipt"></div></details>
+</div>
+<p class="small">Six agents × six generations and seven finalists × three test weeks. Identical requests share an execution. This small transfer check uses Qwen3 1.7B on the host. It cannot establish whether a search method improves the model. The browser replays recorded actions.</p>
+<div class="panel" id="wording"><h3>What if we remove the suggested action?</h3>
+<p>We repeated the same distinct finalist and week pairs. The first request named the job to pick unless the agent saw a better one. The second showed a suggestion without naming a default in the request. The third omitted it.</p>
+<table><thead><tr><th>Context</th><th>Job A</th><th>Agreed</th><th>Success</th></tr></thead><tbody id="sensitivity"></tbody></table>
+<p class="small">Job A is the first option each day. Agreement compares the agent with the planner at that day's state. Success requires a saved draft meeting both limits. This follow-up was designed after observing the main runs.</p></div>
+<p><a href="inside.html">Compare read-only and writable calendars</a> · <a href="https://github.com/slowladin/LifeBranch/blob/main/CONTROLLED.md">Read the protocol</a></p>
+</section></main>
+<footer><a href="index.html">Alex’s month</a> · <a href="index.html#blueprint">Life Blueprint</a> · <a href="index.html#mine">My life</a></footer>
+<script>
+__ENGINE__
+</script>
+<script>
+const study=__STUDY__,confirmation=__CONFIRM__,live=__WEEKS__,contexts=__ADVICE__
+__CONTROLS__
+</script>
+</body></html>
