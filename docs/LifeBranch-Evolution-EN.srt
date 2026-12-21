@@ -1,0 +1,108 @@
+1
+00:00:00,470 --> 00:00:05,140
+What if your AI could try a thousand
+different lives, before it changed yours?
+
+2
+00:00:05,660 --> 00:00:11,903
+LifeBranch is natural selection for AI agents.
+Their strategies evolve. Their permissions don't.
+
+3
+00:00:12,227 --> 00:00:18,310
+Meet Alex. Seven versions start together.
+One wants more money. Another wants more free time.
+
+4
+00:00:18,627 --> 00:00:22,586
+They see the same offers. When they
+disagree, the timeline splits.
+
+5
+00:00:22,893 --> 00:00:28,625
+An OpenClaw agent suggests keeping two hours
+free. So this Alex skips a four-hour pitch.
+
+6
+00:00:28,927 --> 00:00:34,882
+Two paid jobs come in. By tonight,
+skipping the pitch is worth $176 more.
+
+7
+00:00:35,193 --> 00:00:40,749
+Can the agents evolve too? Five OpenClaw
+advisers each suggest a strategy change.
+
+8
+00:00:41,060 --> 00:00:46,725
+The Opportunist favors income. The Guardian
+values free time. Both face the same weeks.
+
+9
+00:00:47,027 --> 00:00:52,677
+A genetic algorithm picks parents, mixes their
+strategies, and sometimes mutates a goal.
+
+10
+00:00:52,993 --> 00:01:00,237
+#12 inherits the Minimalist's role and the Opportunist's
+goal. Then it suggests prioritizing career growth.
+
+11
+00:01:00,560 --> 00:01:06,025
+It wins round three. But on 72 unseen weeks,
+the starting strategy scores higher.
+
+12
+00:01:06,327 --> 00:01:12,191
+But what counts as winning? For me, it's more
+family time, with at least €4,000 a month.
+
+13
+00:01:12,493 --> 00:01:17,200
+I cap work at 40 hours a week. Sundays
+and family dinners are off limits.
+
+14
+00:01:17,493 --> 00:01:24,319
+Life Blueprint evolves 32 schedules per generation.
+The blue lines trace one finalist's family tree.
+
+15
+00:01:24,627 --> 00:01:31,483
+After 20 generations, I test the finalists on 18 new
+months. The leader misses my income floor twice.
+
+16
+00:01:31,793 --> 00:01:37,693
+Three finalists pass every month. This one
+averages nearly 35 family hours a week.
+
+17
+00:01:37,993 --> 00:01:44,969
+In a paired simulation, 3.4 extra hours
+a week cost about €500 every four weeks.
+
+18
+00:01:45,260 --> 00:01:53,023
+Back to adviser twelve. The original strategy passes
+on a tricky booking. Twelve goes for the €420.
+
+19
+00:01:53,327 --> 00:02:01,496
+But now my work calendar is read-only. NVIDIA OpenShell
+blocks the write. OpenClaw replans and saves a draft instead.
+
+20
+00:02:01,793 --> 00:02:06,671
+I replay the same command with write access.
+This time, Thursday gets booked.
+
+21
+00:02:06,993 --> 00:02:11,709
+In LifeBranch, the strategies evolve.
+I decide what the agents can change.
+
+22
+00:02:12,027 --> 00:02:15,159
+LifeBranch. Try the other future, before you commit.

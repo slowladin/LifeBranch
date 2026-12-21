@@ -38,7 +38,7 @@ def stage_runtime(src,script,extras=()):
         shutil.copyfile(HERE/name,src/name)
     return [str(src/'python.exe'),'-I','-S','-B',str(src/script)]
 
-def launch(root,cmd,readonly,writable,on_created=None):
+def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None):
     out=root/'scratch'
     policy=root/'review.yaml'
     policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: '+json.dumps(list(map(str,readonly)))+'\n  read_write: '+json.dumps(list(map(str,writable)))+'\n')
@@ -77,6 +77,8 @@ def launch(root,cmd,readonly,writable,on_created=None):
                 path=out/'verdict.json'
                 if path.is_symlink() or path.stat().st_size>2048:raise ValueError('bad verdict')
                 result=json.loads(path.read_bytes())
+                if on_status is not None:
+                    on_status(name,cli('get',name).stdout.decode(errors='replace'))
                 return result
             finally:cli('delete',name)
         finally:

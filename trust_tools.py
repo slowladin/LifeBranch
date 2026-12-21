@@ -45,7 +45,9 @@ def main():
         else:
             if op not in NAMES or current!=START:raise ValueError('Bad tool state')
             try:save(paths[op],OPTIONS[op],'w')
-            except PermissionError:result['status']='denied'
+            except PermissionError as exc:
+                result['status']='denied'
+                if packet.get('trace'):result['error']=type(exc).__name__
             else:result['status']='applied'
             result['after']=read_json(paths[op])
     save('verdict.json',result,'x')

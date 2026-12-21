@@ -14,11 +14,16 @@ LifeBranch replays a fictional month across seven starting policies. OpenClaw pr
 
 ![LifeBranch showing eight paths on day 15, when Prime accepted a pitch and Trial 2 passed](docs/home.png)
 
-## Reproduce the short demo
+## Follow the film
 
-1. Open **Trust Lab**. Choose Manager, finish the week and switch from €160 to €700. Compare Work only and Observer. Save the branch log to see the action sequence.
-2. Open **Life Blueprint**. Use Example, keep seed 42 and both permissions. Confirm and evolve, then choose Final exam. Compare #608 with #615 and check the family time prices. These are separate synthetic experiments.
-3. See [the five sandbox receipts in the film](trust-demo.json). With the Windows setup below, run `python -I -B trust_demo.py` to replay the recorded OpenClaw choices under fresh per-operation OpenShell policies. New sandbox IDs will differ. The host chooses only the fixed operation named by the model. The isolated process must perform the file write. To request new model turns use [the full experiment](EVOLUTION.md#reproduction).
+**[Watch the English film · 2:17](https://slowladin.github.io/LifeBranch/openshell.html#film)** or open [docs/openshell.html](docs/openshell.html) in the extracted ZIP.
+
+1. **0:12** · [Alex’s month](https://slowladin.github.io/LifeBranch/). Jump to day 15. Compare the pitch and the two paid jobs that arrive later.
+2. **0:35** · [Evolution](https://slowladin.github.io/LifeBranch/#evolution). Open the adviser league and expand #12 in round three. The role came from #9 and the goal from #5. See [the recorded choices](gen-league.json) and [selection code](adviser_league.cjs).
+3. **1:06** · [Life Blueprint](https://slowladin.github.io/LifeBranch/#blueprint). Select Example, keep seed 42 and both permissions. Confirm and evolve, then choose Final exam. Compare #608 and #615.
+4. **1:45** · [From adviser #12 to OpenShell](https://slowladin.github.io/LifeBranch/openshell.html#transfer). Compare the original strategy, the blocked write with a draft fallback, and the same command with write access. [Method and reproduction](TRANSFER.md) · [Seven sandbox receipts](transfer.json).
+
+The separate [24-invitation study](experiments/invitations/README.md) uses Qwen3 30B. The earlier eight-profile Trust Lab replay has its own [receipts](trust-demo.json).
 
 ## Try it in your browser
 
@@ -102,7 +107,7 @@ For optional browser checks use Chrome and playwright-core available to Node. Ru
 
 ### Reproduce the weekly verification
 
-The video shows two different operations. The agents first nominated Wealth and Health for a fictional week. I then replayed those recorded votes in a fresh OpenShell MXC sandbox to show the file permission checks. The browser comparison uses the full results of the week, so a winning nomination can still leave the original rule unchanged.
+The earlier weekly vote test has two operations. The agents first nominated Wealth and Health for a fictional week. I then replayed those recorded votes in a fresh OpenShell MXC sandbox to show the file permission checks. The browser comparison uses the full results of the week, so a winning nomination can still leave the original rule unchanged.
 
 With the Windows MXC setup below, run this from the extracted source directory. Use a new filename for each report.
 

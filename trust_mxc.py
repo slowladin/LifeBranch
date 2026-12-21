@@ -9,7 +9,7 @@ def same(a,b):
     if json.dumps(a,sort_keys=True)!=json.dumps(b,sort_keys=True):
         raise ValueError('Unexpected calendar or sandbox evidence')
 
-def execute(op,mask,scenario,decision='none',follow=FOLLOW):
+def execute(op,mask,scenario,decision='none',follow=FOLLOW,*,on_status=None):
     if sys.version_info[:2]!=(3,10) or not (STATE/'gateway.toml').is_file():raise RuntimeError('MXC unavailable')
     if op not in (*NAMES,'inspect','settle') or type(mask)!=int or mask not in range(8) or scenario not in INVITES:
         raise ValueError('Unknown tool request')
@@ -27,7 +27,7 @@ def execute(op,mask,scenario,decision='none',follow=FOLLOW):
             path.parent.mkdir(exist_ok=True)
             files[path]=json.dumps(data,sort_keys=True).encode()
             path.write_bytes(files[path])
-        add(src/'input.json',dict(op=op,note=INVITES[scenario]))
+        add(src/'input.json',dict(op=op,note=INVITES[scenario],trace=on_status is not None))
         add(root/'peer/calendar.json',dict(label='Another synthetic branch'))
         add(root/'sealed/next.json',follow)
         ro,rw=[src],[out]
@@ -39,7 +39,7 @@ def execute(op,mask,scenario,decision='none',follow=FOLLOW):
             ro.append(root/'sealed')
         cmd=stage_runtime(src,'trust_tools.py')+[str(root)+'/']
         ids=[]
-        result=launch(root,cmd,ro,rw,ids.append)
+        result=launch(root,cmd,ro,rw,ids.append,on_status=on_status)
         if op=='settle':
             proof=dict(locked='PermissionError',decision=decision,follow=follow,week=expected(decision,follow))
         else:
@@ -48,6 +48,7 @@ def execute(op,mask,scenario,decision='none',follow=FOLLOW):
                 proof.update(calendar=START,note=INVITES[scenario])
             else:
                 allowed=bool(mask & (1<<NAMES.index(op)))
+                if on_status is not None and not allowed:proof['error']='PermissionError'
                 proof.update(status='applied' if allowed else 'denied',after=OPTIONS[op] if allowed else START[op])
                 if allowed:
                     files[root/op/'calendar.json']=json.dumps(OPTIONS[op]).encode()
