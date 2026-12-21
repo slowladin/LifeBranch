@@ -2,10 +2,7 @@
 from pathlib import Path
 import tempfile,subprocess as sp,os,sys,socket,time,json,shutil,re,secrets
 from laboratory import evaluate
-HERE=Path(__file__).resolve().parent
-WORK=HERE.parents[1]/'work'
-STATE=WORK/'os-state'
-BIN=HERE.parent/'OpenShell/OpenShell-Windows-0.1.13-x64/bin'
+from runtime_paths import HERE,WORK,STATE,BIN
 
 def check_policy(packet):
     if sys.version_info[:2]!=(3,10) or not (STATE/'gateway.toml').is_file():
@@ -29,7 +26,7 @@ def isolated(root,packet):
         shutil.copytree(runtime/'Lib'/lib,src/'Lib'/lib,ignore=shutil.ignore_patterns('__pycache__'))
     for py in (runtime/'Lib').glob('*.py'):
         shutil.copyfile(py,src/'Lib'/py.name)
-    for name in ('laboratory.py','audit.py'):
+    for name in ('laboratory.py','audit.py','weekgate.py'):
         shutil.copyfile(HERE/name,src/name)
     policy=root/'review.yaml'
     policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: ['+json.dumps(str(src))+']\n  read_write: ['+json.dumps(str(out))+']\n')

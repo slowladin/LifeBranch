@@ -10,17 +10,45 @@ LifeBranch replays a fictional month across seven starting policies. OpenClaw pr
 
 ## Try it in your browser
 
-The [web demo](https://slowladin.github.io/LifeBranch/) runs entirely in your browser after loading. It uses synthetic data and recorded OpenClaw sessions. In this version, **Live** runs local rule search. For fresh OpenClaw proposals and OpenShell checks, use the Windows setup below.
+The [web demo](https://slowladin.github.io/LifeBranch/) runs entirely in your browser after loading. The Alex demo uses synthetic data and recorded OpenClaw sessions. You can also [simulate your own week](https://slowladin.github.io/LifeBranch/#mine). In this version, **Live** runs local rule search. For fresh OpenClaw proposals and OpenShell checks, use the Windows setup below.
 
 ## Try it offline
 
 Choose **Code → Download ZIP**, extract the folder and open [LifeBranch.html](LifeBranch.html) in a browser. No sign-in, model or internet connection is needed. The page includes recorded OpenClaw experiments and a local simulator. Fresh OpenClaw decisions require the optional Windows setup below.
 
+## Simulate my life
+
+For a private offline copy, [download the ZIP](https://github.com/slowladin/LifeBranch/archive/refs/heads/main.zip), extract it and open **LifeBranch.html** in a recent browser. The single HTML file is portable. The same planner runs on [GitHub Pages](https://slowladin.github.io/LifeBranch/#mine). The static versions make the decisions locally with fixed rules. Fresh model reviews are an optional Windows feature.
+
+1. Choose **Simulate my life**. Set a first day, weekday and weekend availability, cash, regular weekly income and costs, reserve and approximate value of an hour. Adjust the five priorities. **Try a fictional week** fills six offers under the default schedule. For a reproducible calendar test set the first day to December 21, 2026 and use [busy.ics](fixtures/busy.ics) with the Prague time zone.
+2. Select a day to block time manually, or choose **Import .ics**. A new import replaces only the imported blocks in the current week. Add optional decisions separately so that the calendar and an accepted offer do not occupy the same interval. For a fixed appointment set its window equal to its length.
+3. Enter offers in the order received, with a window on one day, a duration, a payment or cost and your own benefit estimates. Use **I accepted** or **I passed**. Reality follows those choices. Other paths accept only a positive weighted change and protect the reserve on purchases. They book the earliest continuous slot. No path knows the next offer. Alternatives may miss an earlier decision even if enough total minutes are free.
+4. Choose a path to inspect the first disagreement. The report scores this week's changes using your weights. Each free hour and every five benefit points are worth one hour at the chosen rate before weighting. The best single change replays one different decision in hindsight and identifies any later accepted offers it displaces. This estimates a trade-off, never a future outcome. **Save report** includes dates and amounts but omits labels.
+5. Choose a rule to blend into **My rule** next week or keep your priorities. Your original weights count twice and the new rule once. Each path carries its own cash forward. Weekly income and costs apply at the beginning of each week. Enter each new week's commitments separately. History is read-only except for **Edit profile**, which recalculates the entire file after confirmation. The start date and currency stay fixed. A file holds up to 52 weeks and 80 decisions per week.
+
+**Privacy and recovery.** Use generic labels. The standalone planner works without accounts or background requests. Personal data stays in the tab by default. **Save file** exports an unencrypted JSON diary including labels, amounts and busy intervals. Check the download before closing. Use **Open file** to resume. Only the offline file has optional persistent browser storage, which can vary by browser and file location. The local service offers opt-in session storage for reloads in the same tab. GitHub Pages requires file export to resume. Avoid simultaneous editing. Reset removes the active profile and its matching browser copy. It cannot remove downloads, system backups or runtime logs.
+
+**Calendar limits.** Import is an offline snapshot of busy minutes for one week. There is no calendar login, polling or write-back. The importer discards titles, links, notes and participants. It supports a subset of iCalendar up to 1 MB and 2,000 events, with UTC, floating and IANA zone times, all-day events, daily and weekly repeats, limited BYDAY and EXDATE. Cancelled and transparent events are skipped. Expand monthly series, recurrence overrides or unsupported time zones before import, or block the hours manually. Review the displayed blocks. The scheduling grid counts civil minutes. Avoid using time windows that cross daylight-saving changes. Ambiguous repeated clock times can stop an import.
+
+### Optional personal review on Windows
+
+After the setup below, use **Send summary to local agents** in a non-empty current week. Inspect the exact numbers first. The browser sends five priority weights and 25 signs of changes against Reality. No dates, amounts, names or calendar blocks enter the prompt. Two tool-free OpenClaw roles nominate different alternatives where possible. One stateless retry is allowed per role. At least one valid nomination and a verified OpenShell verdict are required. The sandbox worker checks the directional ranking and file permissions. The browser replays the proposed blend using the full amounts and recommends it only if it beats both Reality and the user's original rule on that week. Applying it next week is always manual.
+
+The background task needs the local service running. It can take several minutes. Only one review runs at a time. Editing the week discards the recommendation in the UI and does not interrupt an active process. Results expire in memory after one hour or when the server stops. Role folders are temporary and cleaned up on a best-effort basis. Numeric inputs can appear in process arguments and local logs. OpenShell protects the verification worker. The model and OpenClaw run on the host.
+
+### Optional Telegram input
+
+This experimental adapter is off by default. It requires a dedicated bot. Telegram processes messages. The server polls getUpdates as soon as it starts with the flag and consumes the bot's queue, including updates it discards. Never share this bot with another integration. Use only synthetic or non-sensitive commands. Set LIFEBRANCH_BOT_TOKEN and LIFEBRANCH_OWNER_ID (the numeric private sender ID) in a private process environment. Never put secrets into files in the repository. Run `python -I -B serve.py --telegram` on a trusted single-user machine. Open the private link printed by that process. Keep it private.
+
+    /offer 2026-12-21 18:00 20:00 60 120 2 0 0 pass
+
+Fields are date, earliest start, finish by, minutes, signed payment, career, social, health and accept/pass. Only direct owner messages are eligible. The server keeps up to 50 valid rows in memory. **Check inbox** retrieves the displayed week. Select a row to preview and confirm manually. Repeated imports create separate decisions. The adapter sends no replies. **Clear server inbox** clears buffered offers. Stop the server with Ctrl+C to stop polling and discard the buffer. Closing a tab alone leaves the server running. Tests use mocked Telegram responses only.
+
 ## Five minutes with Alex
 
 The home screen automatically replays the first experiment. Watch one shared line become twelve paths. Each step represents a real split in the recorded choices. Spacing is by split, not by elapsed time. Click a junction or use the slider to pause at a particular event. **Try this choice** replays one accepting policy with a single override. It can differ from another policy that declined the same offer. Click the LifeBranch wordmark to restart. When reduced motion is enabled, press Play to begin.
 
-The recordings work offline. In the local server version choose **Live** to run new OpenClaw decisions. Direct links within the file use #choice, #experiment, #agents, #stress and #live.
+The recordings work offline. In the local server version choose **Live** to run new OpenClaw decisions. Direct links within the file use #mine, #choice, #experiment, #agents, #stress and #live.
 
 1. **What if?** Start at the fork on day 15. Move one offer at a time. Compare the $176 cost of taking the pitch with the possible value of a contract two days later. Try a blind round or choose a different offer. Day 4 has an example where reordering the same offers reverses the result.
 2. **Agent lab** opens on Trial 2 of the recorded two-role run. The ancestry view shows which policy had children. The decisions view starts with one path and splits on different choices. Use Replay, zoom, drag or the arrow keys on the focused map. Choose a child to inspect the profile and journal. Look at Trial 4 and its first split. Prior results, votes, file denials and the next five days are shown separately.
@@ -58,7 +86,7 @@ The build produces both `LifeBranch.html` and `docs/index.html`. GitHub Pages se
 
 This rebuilds LifeBranch.html, checks synthetic fixtures, replays both experiments, validates role menus and file-denial records, runs inconsistent-verdict tests and recomputes policy stress tests. The saved proof.json covers the first experiment and the stress study. The five council verdicts are in council-run.json. Replaying a recording checks the arithmetic and consistency of its recorded flags. It cannot certify how that recording was made.
 
-For optional browser checks use Chrome and playwright-core available to Node. Run `node browser-check.cjs` offline. With a configured local AI stack, `python -I -B check-live.py` deliberately refuses the first review and tests a real retry using a temporary local server. No user browser profile is used.
+For optional browser checks use Chrome and playwright-core available to Node. Run `node browser-check.cjs` and `node week-browser.cjs` offline. With a configured local AI stack, `python -I -B check-live.py` deliberately refuses the first review and tests a real retry using a temporary local server. No user browser profile is used.
 
 ## Optional Windows development setup
 
@@ -75,7 +103,7 @@ The original workspace includes the runtime kits separately. The source archive 
 
 Use CPython 3.10 for Windows with its standard library and runtime DLLs, Node.js on PATH, OpenSSL and an Ollama server at 127.0.0.1:11434 with qwen3:1.7b. Install the matching OpenClaw package under outputs/OpenClaw. Initialize a fresh gateway state once using the kit's scripts/Initialize-OpenShell.ps1 with absolute -WxcExecPath and -StateDirectory arguments pointing to the locations above. The Windows MXC backend is experimental. Use a trusted single-user machine. The development gateway is loopback-only and unauthenticated. Other local processes are trusted.
 
-Open **LifeBranch-AI.cmd** in its original folder. Choose **Next review** in Live. Ctrl+C stops the server. It serves one page and accepts limited numeric requests with same-origin checks and an ephemeral page key. The OpenClaw role workspaces live under a dedicated project home. Normal server shutdown cleans up the temporary session folder. Abrupt termination and direct command-line recordings can leave synthetic session state in work/lifebranch-coach. Ollama and OpenClaw run on the host. Do not put credentials or personal data in this setup.
+Set the optional LIFEBRANCH_KIT_ROOT environment variable to the absolute project directory containing outputs and work when running the source from a different location. Run `python -I -B doctor.py` to check the layout and local model. **LifeBranch-AI.cmd** runs the same check and starts the server. Choose **Next review** in Live. Ctrl+C stops the server. It serves one page and accepts limited numeric requests with same-origin checks and an ephemeral page key. The OpenClaw role workspaces live under a dedicated project home. Normal server shutdown cleans up the temporary session folder. Abrupt termination and direct command-line recordings can leave synthetic session state in work/lifebranch-coach. Ollama and OpenClaw run on the host. Keep the runtime folders free of personal files and credentials.
 
 At each server-backed checkpoint a fixed Python worker runs under an OpenShell MXC policy. Its inputs are read-only and its scratch directory is writable. It recomputes the window, compares candidate scores and tests denials of appending to the input, creating a neighboring file and reading an outside control file. The broker and browser validate the result. The test only addresses the stated file permissions. It makes no claim about full host or network isolation.
 
@@ -89,4 +117,4 @@ The Stress test uses 200 training windows and 1,000 validation windows per envir
 
 ## Credits
 
-Built for the [OpenClaw Challenge, Round 2](https://dev.to/challenges/openclaw-2026-12-16), with help from OpenAI Codex for implementation, testing and documentation. The recorded experiments used [OpenClaw](https://github.com/openclaw/openclaw), [Qwen3 1.7B](https://ollama.com/library/qwen3:1.7b) via [Ollama](https://ollama.com/), [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) and [Microsoft MXC](https://github.com/microsoft/mxc). Browser tests use [Playwright](https://playwright.dev/). The simulation data is synthetic.
+Built for the [OpenClaw Challenge, Round 2](https://dev.to/challenges/openclaw-2026-12-16), with help from OpenAI Codex for implementation, testing and documentation. The recorded experiments used [OpenClaw](https://github.com/openclaw/openclaw), [Qwen3 1.7B](https://ollama.com/library/qwen3:1.7b) via [Ollama](https://ollama.com/), [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) and [Microsoft MXC](https://github.com/microsoft/mxc). Browser tests use [Playwright](https://playwright.dev/). All recordings and tests use synthetic data.

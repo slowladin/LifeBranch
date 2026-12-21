@@ -11,7 +11,7 @@ for b in result['branches']:
     assert replay(b['policy'],list(stream())[:140])==b['trace'][:140]
 
 page=(root/'view.html').read_text(encoding='utf-8-sig')
-for slot,name in [('__STORY_JS__','story.js'),('__STORY_HTML__','story.html'),('__STORY_CSS__','story.css'),('__ATLAS__','atlas.js'),('__SKIN__','skin.css'),('__CHOICE_JS__','choice.js'),('__CHOICE_CSS__','choice.css'),('__CHOICE_HTML__','choice.html'),('__FORK_CORE__','counterfactual.js'),('__CONDITIONS_HTML__','conditions.html'),('__CONDITIONS_CSS__','conditions.css'),('__RESILIENCE__','resilience.js'),('__CONDITIONS_JS__','conditions.js'),('__RECEIPT__','receipt.js'),('__FOLLOWUP__','followup.js'),('__PANEL__','panel.js'),('__EVOLUTION__','evolution.js')]:
+for slot,name in [('__MINE_HTML__','mine.html'),('__MINE_CSS__','mine.css'),('__WEEKS_JS__','weeks.js'),('__MINE_JS__','mine.js'),('__CALENDAR_JS__','calendar.js'),('__STORY_JS__','story.js'),('__STORY_HTML__','story.html'),('__STORY_CSS__','story.css'),('__ATLAS__','atlas.js'),('__SKIN__','skin.css'),('__CHOICE_JS__','choice.js'),('__CHOICE_CSS__','choice.css'),('__CHOICE_HTML__','choice.html'),('__FORK_CORE__','counterfactual.js'),('__CONDITIONS_HTML__','conditions.html'),('__CONDITIONS_CSS__','conditions.css'),('__RESILIENCE__','resilience.js'),('__CONDITIONS_JS__','conditions.js'),('__RECEIPT__','receipt.js'),('__FOLLOWUP__','followup.js'),('__PANEL__','panel.js'),('__EVOLUTION__','evolution.js')]:
     page=page.replace(slot,(root/name).read_text(encoding='utf-8-sig'))
 field=json.loads((root/'field.json').read_text())
 from audit import audit

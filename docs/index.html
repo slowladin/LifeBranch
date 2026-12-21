@@ -364,14 +364,202 @@ dialog::backdrop{background:#0005;backdrop-filter:blur(8px)}
  #matrix .axis,#matrix small{font-size:12px;letter-spacing:0}
  #winCount{font-size:12px}
 }
+body.personal :is(#mode,#meOpen,#dashboard,#choice,#conditions,#story,#verification){display:none!important}
+#meOpen,.meLink,#meAlex{background:none;color:var(--blue)}
+#meOpen{padding-inline:6px;white-space:nowrap}
+#story .storyLead{margin-bottom:14px}
+.meSwitch{margin:0 auto 20px;justify-content:center;gap:6px}
+#meStart,#mine .primary{background:var(--action);color:white}
+#meStart:hover,#mine .primary:hover{background:#005fbf}
+#mine{width:min(1020px,91%);margin:18px auto 50px;overflow-wrap:anywhere}
+#mine .meLink{padding-inline:4px}
+#mine .meLink:hover,#meOpen:hover,#meAlex:hover{text-decoration:underline}
+.mineBar{margin-bottom:32px}
+#meTitle,.meLead{text-align:center}
+.meLead{font-size:clamp(17px,2vw,20px);max-width:620px;margin:12px auto 30px}
+#mine article{margin-bottom:18px}
+.meTwo,.mePair,.meThree,.meStats,#meWeights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.mePair,.meThree{gap:0 12px}
+.meThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+#meWeights{grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0}
+#mine label{margin-bottom:14px;min-width:0}
+#mine label :is(input:not([type=range],[type=checkbox]),select){
+ display:block;width:100%;margin-top:5px;border:1px solid #d5d6dc;background-color:white;color:var(--ink);
+ padding:10px 12px;height:46px;font-size:16px;border-radius:12px;font-weight:400;text-align:left
+}
+#mine label select{padding-right:30px}
+#mine input:not([type=range],[type=checkbox]){cursor:text}
+#meCashLabelText{float:none;color:inherit}
+#mine small{display:block}
+#mine h3{margin:18px 0 14px;font-size:19px}
+#mine details{margin:20px 0 6px}
+#mine summary{cursor:pointer;color:var(--blue);font-size:15px}
+.meStats{grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 30px;row-gap:14px}
+.meStats strong{display:block;font-size:clamp(21px,2vw,29px);letter-spacing:-.04em}
+#mine .slotDay{display:grid;width:100%;grid-template-columns:58px 1fr 64px;text-align:left;align-items:center;background:transparent;padding:10px 8px;gap:6px;border-radius:10px;font-variant-numeric:tabular-nums}
+.slotDay>span:last-child{text-align:right}
+#mine .slotDay[aria-pressed=true],#mine .slotDay:hover{background:#edf5ff;color:var(--blue)}
+.slotTrack{height:11px;overflow:hidden;border-radius:5px;position:relative;background:#b9bbc4}
+.slotTrack span{position:absolute;height:100%}
+.slotFree,.meLegend span:first-child:before{background:#89d3b6}
+.slotTaken,.meLegend span:last-child:before{background:var(--action)}
+.meLegend{display:flex;gap:14px;color:var(--sub);font-size:13px;margin:10px 7px}
+.meLegend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9bbc4;margin-right:5px}
+#meDayDetail{font-size:14px;min-height:44px}
+#meTree{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:14px}
+.mePlot{min-width:0}
+.mePlot svg{width:100%;height:100%}
+.meNames button{display:block;height:40px;padding:4px 8px;background:transparent}
+.meNames .meReal,#mine .baseline{color:var(--blue);opacity:1;font-weight:600}
+.meNames .meChosen{color:var(--green)}
+#meTree small{grid-column:1/-1}
+#mine .list{overflow:auto;max-height:430px;margin:14px 0}
+#mine table{width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse}
+#mine td,#mine th{padding:10px 12px;text-align:left}
+#mine .different{background:#edf7f3}
+#meLedger td:first-child{min-width:125px;max-width:240px;white-space:normal}
+#meError,#meFormError:not(:empty){border-radius:14px;padding:13px 15px;color:#982611;background:#fff0eb;margin:12px 0}
+#meHistory{color:var(--blue);margin-top:15px}
+#meBlend{max-width:380px}
+#mePayload{white-space:pre-wrap}
+.mePrivacy{font-size:14px;margin:24px auto;text-align:center;max-width:720px}
+#mine .meFinish label{margin:0}
+@media(max-width:800px){
+ .meTwo{grid-template-columns:100%}
+ .meStats,#meWeights{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mine nav,.meSwitch{gap:6px}
+ #mine button,.meSwitch button{padding-inline:12px}
+ #mine article{padding:21px 17px}
+ .mineBar{margin-bottom:20px}
+}
+@media(max-width:460px){
+ #mine .mineBar button,.meSwitch button{font-size:13px;padding:10px 8px}
+ .mineBar{gap:5px}
+ #mine label{font-size:14px}
+ #mine label input[type=time]{padding-inline:4px}
+ #mine .slotDay{font-size:13px;grid-template-columns:45px 1fr 53px}
+}
+
+#meStorageText{float:none;margin-left:6px;color:inherit}
+#meStorageNotice{color:#943100;text-align:center}
+#mine #meStorageNotice:empty{display:none}
+
 </style>
 <body>
 <header><div class="topline">
 <button id="homeBtn" class="brand" aria-label="LifeBranch home"><svg viewBox="0 0 34 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.15" stroke-linecap="round"><path d="M17 31V19c0-5.5 9-5.5 9-11V6M17 24c0-6-10-6-10-12v-2"/></g><g fill="currentColor"><circle cx="7" cy="8" r="3.65"/><circle cx="26" cy="5" r="3.65"/><circle cx="17" cy="30" r="3.65"/></g></svg>LifeBranch</button>
-<nav id="mode"><button id="choiceBtn">What if?</button><button id="securedBtn"><span class="long">Agent lab</span><span class="short">Lab</span></button><button id="fieldBtn"><span class="long">First experiment</span><span class="short">Original</span></button><button id="labBtn"><span class="long">Stress test</span><span class="short">Stress</span></button><button id="liveBtn">Live</button><button id="replayBtn">Replay</button></nav><small class="safety"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="8" width="12" height="10" rx="2.5"/><path d="M6.5 8V5.8a3.5 3.5 0 1 1 7 0V8"/></svg>Synthetic data only</small></div></header>
+<nav id="mode"><button id="choiceBtn">What if?</button><button id="securedBtn"><span class="long">Agent lab</span><span class="short">Lab</span></button><button id="fieldBtn"><span class="long">First experiment</span><span class="short">Original</span></button><button id="labBtn"><span class="long">Stress test</span><span class="short">Stress</span></button><button id="liveBtn">Live</button><button id="replayBtn">Replay</button></nav><button id="meOpen">My life</button></div></header>
+<section id="mine" hidden aria-labelledby="meTitle">
+ <div class="row mineBar">
+  <button class="meLink" id="meBack">‹ Back to Alex</button>
+  <nav><button id="meSettings">Edit profile</button><button id="meSave">Save file</button><button id="meLoad">Open file</button><button id="meForget">Reset</button></nav>
+ </div>
+ <input id="meOpenFile" type="file" accept=".json,application/json" hidden>
+ <div role="alert" id="meError" tabindex="-1" hidden></div>
+ <div id="meSetup">
+  <h1 id="meTitle">Your week. <em>Your rules.</em></h1>
+  <p class="meLead">How much of your week would you trade for a new opportunity? Compare your decisions with six other ways to spend the same time.</p>
+  <form id="meProfile" autocomplete="off">
+   <div class="meTwo">
+    <article>
+     <h2>Start with your time</h2>
+     <p>Set the hours you can actually use. Add commitments on the next screen.</p>
+     <label>First day<input name="start" type="date" min="2000-01-01" max="2099-12-31" required></label>
+     <div class="mePair"><label>Weekdays from<input name="from" type="time" value="17:00" required></label><label>Until<input name="to" type="time" value="22:00" required></label></div>
+     <div class="mePair"><label>Weekends from<input name="weekend" type="time" value="10:00" required></label><label>Until<input name="until" type="time" value="19:00" required></label></div>
+     <small id="meZone"></small>
+    </article>
+    <article>
+     <h2>Set your budget</h2>
+     <p>Use rounded estimates in whole units. No bank or account connection.</p>
+     <div class="mePair"><label>Currency<select name="currency"><option>EUR</option><option>USD</option><option>CZK</option><option>GBP</option><option>PLN</option><option>CAD</option><option>AUD</option><option>JPY</option><option>INR</option><option>CHF</option></select></label>
+     <label>Starting cash<input name="balance" type="number" min="0" max="100000000" value="400" required></label></div>
+     <div class="mePair"><label>Weekly income<input name="income" type="number" min="0" max="100000000" value="500" required></label>
+     <label>Weekly costs<input name="costs" type="number" min="0" max="100000000" value="300" required></label></div>
+     <div class="mePair"><label>Cash reserve<input name="reserve" type="number" min="0" max="100000000" value="100" required></label>
+     <label>Value of one hour<input name="rate" type="number" min="1" max="1000000" value="25" required></label></div>
+    </article>
+   </div>
+   <article><h2>What matters to you?</h2>
+    <p>Adjust the priorities for your own rule and for scoring every path. Zero means you don’t score that goal.</p>
+    <div id="meWeights"></div>
+    <div class="row"><button class="primary" id="meCreate" type="submit">Create my week →</button><button type="submit" id="meSample">Try a fictional week</button><button type="button" id="meDismiss" hidden>Cancel</button></div>
+   </article>
+  </form>
+ </div>
+ <div id="meDesk" hidden>
+  <div class="row"><div><small id="meDates"></small><h1 id="meHeading">Your week</h1></div><nav><select aria-label="View a week" id="meWeek"></select><button id="meNext">Next week →</button></nav></div>
+  <p id="meEnd" hidden>You have reached 52 weeks. Save this file before starting a new profile.</p><div id="meHistory" hidden>Past week · Read only</div>
+  <div class="meStats" id="meStats"></div>
+  <div class="meTwo" id="mePlan">
+   <article>
+    <div class="row"><h2>Availability</h2><button class="meLink" id="meImport">Import .ics</button></div>
+    <p id="meBusySummary"></p>
+    <input type="file" accept=".ics,text/calendar" id="meCalendar" hidden>
+    <div id="meDays"></div>
+    <div class="meLegend"><span>Free</span><span>Busy</span><span>Accepted</span></div>
+    <p id="meDayDetail"></p>
+    <div id="meBlocksPanel">
+     <form id="meBlock" autocomplete="off"><div class="mePair"><label>Busy from<input type="time" name="from" value="18:00" required></label><label>Until<input name="to" type="time" value="19:00" required></label></div>
+     <button type="submit">Block time</button> <button type="button" class="meLink" id="meClearICS">Remove import</button></form>
+     <div id="meBlocks"></div>
+     <details><summary>What happens to my calendar?</summary><p>Only busy intervals in the selected week are retained. Titles, invitations, links and attendees are discarded. Import replaces the previous calendar blocks. Export a calendar of fixed commitments only to avoid counting the same offer twice.</p><p>Use local, UTC or IANA time zones. Basic daily and weekly series and exclusions are supported. More complex files may need manual blocks. Times reflect local wall clocks.</p></details>
+    </div>
+   </article>
+   <article>
+    <form id="meOffer" autocomplete="off">
+     <h2 id="meFormTitle">A new decision</h2>
+     <p>Record an offer in the order you received it. Use a short label without identifying details.</p>
+     <label>Offer<input name="title" placeholder="Weekend project" required maxlength="60" autocomplete="off"></label>
+     <div class="mePair"><label>Day<select name="day"></select></label><label>Minutes needed<input name="length" type="number" min="1" max="1440" value="60" required></label></div>
+     <div class="mePair"><label>Earliest start<input type="time" name="start" required></label><label>Finish by<input type="time" name="end" required></label></div>
+     <small>One uninterrupted block. For a fixed appointment, set the exact start and finish.</small>
+     <label id="meCashLabel"><span id="meCashLabelText">Pay (+) or cost (−)</span><input name="cash" type="number" min="-1000000" max="1000000" value="0" required></label>
+     <div class="meThree"><label>Career<input name="career" type="number" min="0" max="10" value="0" required></label><label>Social<input name="social" type="number" min="0" max="10" value="0" required></label><label>Health<input name="health" type="number" min="0" max="10" value="0" required></label></div>
+     <small>Rate each benefit from 0 to 10. These are your estimates.</small>
+     <h3 id="meDecision">What did you decide?</h3>
+     <nav><button type="submit" class="primary" value="yes">I accepted</button><button type="submit" value="no">I passed</button><button type="button" class="meLink" id="meCancel" hidden>Cancel edit</button></nav>
+     <div id="meFormError" role="alert"></div>
+    </form>
+    <div id="meArchiveNote" hidden><h2>Week complete</h2><p>Switch to the latest week to record more decisions.</p></div>
+    <details id="meInbox" hidden><summary>Telegram inbox</summary><p>Telegram processes messages. The server polls a dedicated bot until you stop it, even with this tab closed. Up to 50 valid owner offers remain in server memory. Only the displayed week is requested. Preview before adding. No replies are sent.</p><button id="meCheckInbox">Check inbox</button> <button id="mePurge">Clear server inbox</button><div id="meMessages"></div></details>
+   </article>
+  </div>
+  <article>
+   <div class="row"><h2>Your parallel paths</h2><select aria-label="Compare with Reality" id="meCompare"></select></div>
+   <p id="meCompareText"></p>
+   <div id="meTree"></div>
+   <div class="list"><table id="meLedger"></table></div>
+   <details><summary>How the rules work</summary><p>Reality follows your decisions even below the reserve. Other paths accept only a positive weighted benefit and protect the cash reserve on purchases. Five points equal one hour of value before weighting. Each path takes the earliest continuous slot available, in entry order. There is no automatic rescheduling. Weekly income and costs apply at the start of each week.</p>
+   <div class="list"><table id="meRules"></table></div></details>
+  </article>
+  <article id="meReport">
+   <div class="row"><h2>Weekly report</h2><button id="meDownload">Save report</button></div>
+   <p id="meReportText"></p>
+   <div id="meInsight"></div>
+   <div class="list"><table id="meResults"></table></div>
+   <small>Comparisons use this week’s net change. Each path carries its own balance. Points and missed opportunities are estimates, not predictions.</small>
+  </article>
+  <article id="meCoach">
+   <h2>Next week’s rule</h2><p id="meGuide"></p>
+   <div id="meAgent" hidden>
+    <p>Optional background review. Numeric inputs may appear in local process arguments and runtime logs. Temporary role directories are cleaned up after the review on a best-effort basis. Results expire after an hour or when the server stops. Two tool-free OpenClaw roles see only the five priority weights and whether each result improved, tied or declined. OpenShell checks the vote. No amounts, dates, labels or calendar entries go to the agents.</p>
+    <details><summary>Preview the exact numbers sent</summary><pre id="mePayload"></pre></details>
+    <button id="meReview">Send summary to local agents</button>
+    <p id="meStatus" role="status"></p>
+   </div>
+   <label>Blend my priorities next week with<select id="meBlend"></select></label>
+   <small>Your own weights count twice. The selected rule counts once. Weeks already recorded stay unchanged.</small>
+  </article>
+  <div class="row meFinish"><label><input id="meRemember" type="checkbox" autocomplete="off"> <span id="meStorageText">Remember on this device</span></label><button class="primary" id="meAdvance">Finish week and continue →</button></div>
+ </div>
+ <p id="meStorageNotice" role="status"></p><p class="mePrivacy">Private by default. Check that downloads finished before closing or resetting. Your entries stay in this tab unless you save, enable device storage or request a local review. Files and browser storage are unencrypted. Use a private device and avoid sensitive details. Save a file before closing. Reports include dates and financial amounts. Only the offline file supports persistent storage.</p>
+</section>
+
 <section id="story" aria-labelledby="storyTitle" hidden>
  <h1 id="storyTitle">One life. <span>Many paths.</span></h1>
  <p class="storyLead">Seven versions of Alex start the same month. Each different decision creates a new path.</p>
+ <nav class="meSwitch"><button id="meAlex">Explore Alex’s life</button><button id="meStart">Simulate my life</button></nav>
  <div class="storyView">
    <div class="storyStatus"><span id="storyDay"></span><span id="storyCount"></span></div>
    <svg id="storyTree" role="group" aria-label="Recorded decision paths. Select a split to revisit the offer."></svg>
@@ -386,7 +574,7 @@ dialog::backdrop{background:#0005;backdrop-filter:blur(8px)}
      <button id="storyNext" aria-label="Next split"><svg viewBox="0 0 24 24"><path d="M17 5v14M6 5l9 7-9 7z"/></svg></button>
    </nav>
  </div>
- <div class="storyNote"><p>Recorded month · OpenClaw proposed new rules on days 5, 10, 15, 20 and 25.</p><button id="storyLab">Explore Agent lab →</button></div>
+ <div class="storyNote"><p>Synthetic month · OpenClaw proposed new rules on days 5, 10, 15, 20 and 25.</p><button id="storyLab">Explore Agent lab →</button></div>
 </section>
 <section id="choice" hidden>
  <div class="row choiceNav">
@@ -980,7 +1168,7 @@ $('fieldBtn').onclick=()=>{if(!pending)switchMode(false,false,true)}
 function toggleControls(){
  $('blockedReview').hidden=!live||pending||!session?.pausedReview
  $('workStatus').hidden=!pending
- for(const id of ['homeBtn','securedBtn','saveRun','labBtn','choiceBtn','liveBtn','fieldBtn','replayBtn','day','fresh','merge','speed','diff','jump','step','run','play'])$(id).disabled=pending
+ for(const id of ['meOpen','meStart','meAlex','homeBtn','securedBtn','saveRun','labBtn','choiceBtn','liveBtn','fieldBtn','replayBtn','day','fresh','merge','speed','diff','jump','step','run','play'])$(id).disabled=pending
  if(live){
    for(const id of ['step','run','jump'])$(id).disabled=pending||!!session?.pausedReview||E.length===210
    $('play').disabled=pending||+$('day').value===E.length
@@ -1943,4 +2131,834 @@ switchMode(location.hash==='#live',false,location.hash==='#experiment'||location
 if(!location.hash)story.show()
 if(location.hash==='#choice')openChoice()
 if(location.hash==='#stress')enterConditions()
+
+// Civil-minute scheduling. Offers arrive in entry order, independently of their deadlines.
+function weeklyModel(){
+ const names=['Reality','Wealth','Freedom','Ambition','Health','Balance','My rule']
+ const axes=['Cash','Free time','Career','Social','Health']
+ const rules=[[10,2,2,1,1],[4,10,2,2,2],[5,3,10,2,2],[3,4,1,3,10],[5,5,5,5,5]]
+ const need=(val,message='Invalid or unsupported week file.')=>{if(!val)throw Error(message)}
+ const number=(x,min,max)=>need(Number.isSafeInteger(x)&&x>=min&&x<=max)
+ function exact(o,keys){
+   need(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.split(' ').length&&keys.split(' ').every(k=>Object.hasOwn(o,k)))
+ }
+ const empty=(guide=-1)=>({busy:[],blocks:[],offers:[],guide})
+ const plus=(date,n)=>new Date(Date.parse(date+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)
+ const weekday=date=>new Date(date+'T00:00:00Z').getUTCDay()
+ const span=(p,i)=>p.windows[[0,6].includes(weekday(plus(p.start,i)))?1:0]
+ function intervals(list,max){
+   need(Array.isArray(list)&&list.length<=max)
+   for(const a of list){
+     need(Array.isArray(a)&&a.length===3)
+     number(a[0],0,6);number(a[1],0,1439);number(a[2],a[1]+1,1440)
+   }
+ }
+ function validate(s){
+   exact(s,'version profile weeks')
+   need(s.version===1&&Array.isArray(s.weeks)&&s.weeks.length>=1&&s.weeks.length<=52)
+   const p=s.profile
+   exact(p,'start zone currency balance income costs reserve rate windows weights')
+   need(typeof p.start==='string'&&/^20\d\d-\d\d-\d\d$/.test(p.start)&&plus(p.start,0)===p.start)
+   need(typeof p.zone==='string'&&/^[a-zA-Z0-9_+./-]{1,70}$/.test(p.zone))
+   new Intl.DateTimeFormat('en',{timeZone:p.zone})
+   need(['USD','EUR','CZK','GBP','PLN','CAD','AUD','JPY','INR','CHF'].includes(p.currency))
+   for(const v of [p.balance,p.income,p.costs,p.reserve])number(v,0,100000000)
+   number(p.rate,1,1000000)
+   need(Array.isArray(p.windows)&&p.windows.length===2)
+   for(const pair of p.windows){
+     need(Array.isArray(pair)&&pair.length===2)
+     number(pair[0],0,1439);number(pair[1],pair[0]+1,1439)
+   }
+   need(Array.isArray(p.weights)&&p.weights.length===5&&p.weights.some(Boolean),'Choose at least one priority.')
+   p.weights.forEach(w=>number(w,0,10))
+   for(const w of s.weeks){
+     exact(w,'busy blocks offers guide');number(w.guide,-1,4)
+     intervals(w.busy,700);intervals(w.blocks,100)
+     need(Array.isArray(w.offers)&&w.offers.length<=80,'A week can have up to 80 choices.')
+     for(const a of w.offers){
+       exact(a,'title day start end length cash career social health chosen')
+       need(typeof a.title==='string'&&a.title.length<=60&&a.title.trim()&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(a.title))
+       number(a.day,0,6);number(a.start,0,1439);number(a.end,a.start+1,1439)
+       number(a.length,1,a.end-a.start);number(a.cash,-1000000,1000000)
+       for(const k of ['career','social','health'])number(a[k],0,10)
+       need(typeof a.chosen==='boolean')
+     }
+   }
+   return s
+ }
+ function subtract(free,lo,hi){
+   return free.flatMap(([a,b])=>b<=lo||a>=hi?[[a,b]]:[[a,lo],[hi,b]].filter(([x,y])=>x<y))
+ }
+ function openWeek(p,w,idx){
+   const slots=Array.from({length:7},(_,i)=>[span(p,idx*7+i)])
+   for(const [d,a,b] of w.busy.concat(w.blocks))slots[d]=subtract(slots[d],a,b)
+   return slots
+ }
+ const total=slots=>slots.flat().reduce((s,[a,b])=>s+b-a,0)
+ const change=(a,b)=>a.map((v,i)=>v-b[i])
+ const worth=(v,p,weights=p.weights)=>[60*v[0],v[1]*p.rate,...v.slice(2).map(x=>x*12*p.rate)].reduce((s,x,i)=>s+x*weights[i],0)
+ function schedule(p,w,idx,opening,branch,slots,flip=-1){
+   const free=slots.slice()
+   const weights=branch===6?p.weights.map((v,i)=>w.guide<0?v:v*2+rules[w.guide][i]):rules[branch-1]
+   const values=[opening+p.income-p.costs,total(slots),0,0,0]
+   const rows=w.offers.map((o,i)=>{
+     const delta=[o.cash,-o.length,o.career,o.social,o.health]
+     const requested=branch===0?(i===flip?!o.chosen:o.chosen):worth(delta,p,weights)>0
+     if(!requested)return {reason:branch===0?'Passed':'Below threshold'}
+     if(branch!==0&&o.cash<0&&values[0]+o.cash<p.reserve)return {reason:'Reserve'}
+     const possible=free[o.day].find(([a,b])=>Math.min(b,o.end)-Math.max(a,o.start)>=o.length)
+     if(!possible)return {reason:'No continuous slot',conflict:branch===0}
+     const start=Math.max(possible[0],o.start),end=start+o.length
+     free[o.day]=subtract(free[o.day],start,end)
+     delta.forEach((v,j)=>values[j]+=v)
+     return {reason:'Accepted',start,end}
+   })
+   return {rows,free,values,weights}
+ }
+ function simulate(s,index=s.weeks.length-1){
+   validate(s)
+   number(index,0,s.weeks.length-1)
+   const p=s.profile,balances=names.map(()=>p.balance)
+   let result
+   for(let i=0;i<=index;i++){
+     const w=s.weeks[i],slots=openWeek(p,w,i)
+     const runs=names.map((_,j)=>schedule(p,w,i,balances[j],j,slots))
+     const conflict=runs[0].rows.findIndex(r=>r.conflict)
+     need(conflict<0,'Reality conflict in week '+(i+1)+', offer '+(conflict+1)+'. No continuous slot fits. Change the hours, remove a block or mark it passed.')
+     for(const [j,r] of runs.entries()){
+       r.week=r.values.slice()
+       r.week[0]-=balances[j]
+       balances[j]=r.values[0]
+       r.score=worth(r.week,p)
+     }
+     if(i!==index)continue
+     const best=runs.reduce((a,b)=>a.score>=b.score?a:b)
+     let insight=null
+     for(let j=0;j<w.offers.length;j++){
+       const alt=schedule(p,w,i,runs[0].values[0]-runs[0].week[0],0,slots,j)
+       if(!w.offers[j].chosen&&alt.rows[j].start===undefined)continue
+       const delta=change(alt.values,runs[0].values)
+       const score=worth(delta,p)
+       if(score>0&&(!insight||score>insight.score))insight={j,delta,score,displaced:alt.rows.flatMap((r,k)=>k!==j&&r.conflict?[k]:[])}
+     }
+     result={runs,slots,leader:runs.indexOf(best),insight}
+   }
+   return result
+ }
+ // No dates, labels, amounts, times, or calendar records leave the browser.
+ function packet(s){
+   const {runs}=simulate(s)
+   return {weights:s.profile.weights,signals:runs.slice(1,6).map(r=>change(r.week,runs[0].week).map(Math.sign))}
+ }
+ function ranking(x){
+   return x.signals.map(row=>row.reduce((sum,n,i)=>sum+n*x.weights[i],0))
+ }
+ function sample(profile){
+   const w=empty()
+   const day=Array.from({length:7},(_,i)=>i).find(i=>span(profile,i)[1]-span(profile,i)[0]>=240)
+   need(day!==undefined,'Use a window of at least four hours for the sample.')
+   const start=span(profile,day)[0]
+   w.blocks=[[day,start+90,start+120]]
+   for(const [title,offset,minutes,cash,career,social,health,chosen] of [
+     ['Design challenge',0,120,0,8,0,0,true],['Client project',0,120,profile.rate*4,2,0,0,false],
+     ['Walk with a friend',0,60,0,0,4,5,true],['Language class',1,60,-profile.rate,7,3,0,false],
+     ['Morning run',2,45,0,0,0,6,false],['Paid review',3,90,profile.rate*2,2,0,0,false]
+   ]){
+     const d=(day+offset)%7
+     const [lo,hi]=span(profile,d)
+     if(hi-lo<minutes)continue
+     w.offers.push({title,day:d,start:lo,end:offset?hi:start+240,length:minutes,cash:Math.min(cash,1000000),career,social,health,chosen})
+   }
+   return w
+ }
+ return {need,number,validate,plus,empty,span,names,rules,axes,openWeek,change,total,schedule,simulate,sample,packet,ranking}
+}
+if(typeof module!=='undefined')module.exports=weeklyModel()
+
+// Read a bounded iCalendar subset. Return only merged [weekday, start, end] minutes.
+function readBusyICS(text,start,zone){
+ const DAY=86400000,MIN=60000,base=Date.parse(start+'T00:00:00Z')
+ const fail=msg=>{throw Error(msg||'Unsupported calendar format. Export individual events or enter these hours manually.')}
+ if(typeof text!=='string'||text.length>1000000||!Number.isFinite(base))fail()
+ const formats=new Map()
+ function wall(instant,tz){
+   if(tz==='UTC')return instant
+   if(!formats.has(tz)){
+     if(formats.size>=24)fail()
+     try{formats.set(tz,new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}))}
+     catch{fail('Unknown calendar time zone. Use an export with UTC or IANA time zones.')}
+   }
+   const x={}
+   for(const p of formats.get(tz).formatToParts(new Date(instant)))x[p.type]=Number(p.value)
+   return Date.UTC(x.year,x.month-1,x.day,x.hour,x.minute,x.second)
+ }
+ function instant(value,tz){
+   if(tz==='UTC')return value
+   const offsets=new Set([value-DAY,value+DAY].map(v=>wall(v,tz)-v))
+   const hits=[...offsets].map(o=>value-o).filter(t=>wall(t,tz)===value)
+   if(hits.length!==1)fail('Ambiguous daylight-saving time. Export UTC events or enter the hours manually.')
+   return hits[0]
+ }
+ function parse(line,def=zone){
+   const {key,value}=line
+   const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value)
+   if(!m||+m[1]<1900||+m[1]>2200)fail()
+   const v=Date.UTC(+m[1],+m[2]-1,+m[3],+(m[4]||0),+(m[5]||0),+(m[6]||0))
+   if(new Date(v).toISOString().slice(0,10).replaceAll('-','')!==value.slice(0,8)||+m[5]>59||+m[6]>59)fail()
+   const tz=/;TZID=([^;]+)/i.exec(key)?.[1]?.replaceAll('"','')
+   if(tz&&m[7])fail()
+   return {v,tz:m[7]?'UTC':tz||def,date:!m[4]}
+ }
+ const events=[],stack=[]
+ let item=null,found=false
+ for(const raw of text.replace(/^\uFEFF/,'').replace(/\r?\n[ \t]/g,'').split(/\r?\n/)){
+   if(!raw.trim())continue
+   const colon=raw.indexOf(':')
+   if(colon<1)fail()
+   const key=raw.slice(0,colon),k=key.split(';')[0].toUpperCase(),value=raw.slice(colon+1).trim()
+   if(k==='BEGIN'){
+     const type=value.toUpperCase()
+     if(!stack.length&&type!=='VCALENDAR'||stack.length>12)fail()
+     if(type==='VCALENDAR')found=true
+     if(type==='VEVENT'){
+       if(stack.at(-1)!=='VCALENDAR'||item||events.length>=2000)fail()
+       item=Object.create(null)
+     }
+     stack.push(type)
+   }else if(k==='END'){
+     const type=stack.pop()
+     if(type!==value.toUpperCase())fail()
+     if(type==='VEVENT'){events.push(item);item=null}
+   }else if(stack.at(-1)==='VEVENT'&&['DTSTART','DTEND','DURATION','RRULE','EXDATE','RDATE','EXRULE','RECURRENCE-ID','STATUS','TRANSP'].includes(k)){
+     if(k==='EXDATE'){
+       item.ex??=[]
+       for(const v of value.split(','))item.ex.push({key,value:v})
+     }else{
+       if(item[k])fail()
+       item[k]={key,value}
+     }
+   }else if(stack.at(-1)==='VCALENDAR'&&k==='METHOD'&&value.toUpperCase()==='CANCEL')fail()
+ }
+ if(stack.length||!found||!events.length)fail('No complete calendar events found.')
+ const result=Array.from({length:7},()=>[])
+ let operations=0
+ for(const e of events){
+   if(e.RDATE||e.EXRULE||e['RECURRENCE-ID'])fail('This file uses recurrence exceptions. Export expanded events or add busy hours manually.')
+   if(e.STATUS?.value.toUpperCase()==='CANCELLED'||e.TRANSP?.value.toUpperCase()==='TRANSPARENT')continue
+   if(!e.DTSTART||e.DURATION&&e.DTEND)fail()
+   const a=parse(e.DTSTART)
+   let length,elapsed=0
+   if(e.DTEND){
+     const b=parse(e.DTEND)
+     if(a.date!==b.date||a.tz!==b.tz)fail()
+     length=b.v-a.v
+   }else if(e.DURATION){
+     const m=/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(e.DURATION.value)
+     if(!m||a.date&&m[0].includes('T'))fail()
+     elapsed=(+(m[2]||0)*60+ +(m[3]||0))*MIN+ +(m[4]||0)*1000
+     length=(+(m[1]||0)*1440+ +(m[2]||0)*60+ +(m[3]||0))*MIN+ +(m[4]||0)*1000
+   }else length=a.date?DAY:0
+   if(length===0)continue
+   if(!(length>0&&length<=366*DAY))fail()
+   const exclusions=new Set()
+   if(e.ex?.length>500)fail()
+   for(const entry of e.ex||[]){
+     const x=parse(entry,a.tz)
+     exclusions.add(x.date?x.v:wall(instant(x.v,x.tz),a.tz))
+   }
+   const rule=Object.create(null)
+   if(e.RRULE)for(const token of e.RRULE.value.toUpperCase().split(';')){
+     const pair=token.split('=')
+     if(pair.length!==2||!['FREQ','INTERVAL','COUNT','UNTIL','BYDAY','WKST'].includes(pair[0])||rule[pair[0]]||!pair[1])fail()
+     rule[pair[0]]=pair[1]
+   }
+   const freq=rule.FREQ
+   if(e.RRULE&&!['DAILY','WEEKLY'].includes(freq)||rule.COUNT&&rule.UNTIL||rule.BYDAY&&freq!=='WEEKLY')fail('Only daily and weekly series are supported. Export expanded events for other repeats.')
+   const days=['SU','MO','TU','WE','TH','FR','SA']
+   const wk=days.indexOf(rule.WKST||'MO'),startDay=new Date(a.v).getUTCDay()
+   const at=v=>(v-wk+7)%7
+   const first=at(startDay)
+   const by=(rule.BYDAY||days[startDay]).split(',').map(d=>days.indexOf(d))
+   if(wk<0||by.includes(-1)||!by.includes(startDay)||new Set(by).size!==by.length)fail()
+   const interval=Number(rule.INTERVAL||1),count=Number(rule.COUNT||Number.MAX_SAFE_INTEGER)
+   if(![interval,count].every(v=>Number.isSafeInteger(v)&&v>0))fail()
+   const until=rule.UNTIL?parse({key:'',value:rule.UNTIL},a.tz):null
+   const last=until&&!until.date?wall(instant(until.v,until.tz),a.tz):until?.v
+   const from=freq?Math.max(0,Math.floor((base-a.v-length)/DAY)-2):0
+   for(let n=from;n<=(freq?Math.ceil((base-a.v)/DAY)+9:0);n++){
+     if(++operations>80000)fail('Calendar is too complex. Use a smaller export.')
+     const v=a.v+n*DAY
+     if(last!==undefined&&v>last)break
+     if(freq==='DAILY'&&(n%interval||n/interval>=count))continue
+     if(freq==='WEEKLY'){
+       const week=Math.floor((n+first)/7),day=(n+first)%7
+       if(week%interval||!by.some(d=>at(d)===day))continue
+       const ordinal=week/interval*by.length+by.filter(d=>at(d)<=day).length-by.filter(d=>at(d)<first).length
+       if(ordinal>count)continue
+     }
+     if(exclusions.has(v)||v>base+9*DAY||v+length<base-2*DAY)continue
+     let firstWall=v,lastWall=v+length
+     if(!a.date){
+       const begin=instant(v,a.tz),end=instant(v+length-elapsed,a.tz)+elapsed
+       firstWall=wall(begin,zone);lastWall=wall(end,zone)
+       // A repeated hour cannot be represented unambiguously on a civil-minute axis.
+       if(lastWall-firstWall<end-begin||instant(firstWall,zone)!==begin||instant(lastWall,zone)!==end)
+         fail('Repeated clock hour. Enter the busy interval manually.')
+     }
+     const lo=Math.floor((firstWall-base)/MIN),hi=Math.ceil((lastWall-base)/MIN)
+     if(hi<=lo)fail('An event crosses a clock change. Enter that busy block manually.')
+     for(let i=0;i<7;i++){
+       const x=Math.max(0,lo-1440*i),y=Math.min(1440,hi-1440*i)
+       if(x<y)result[i].push([x,y])
+     }
+   }
+ }
+ const merged=[]
+ result.forEach((blocks,d)=>{
+   for(const [x,y] of blocks.sort((a,b)=>a[0]-b[0])){
+     const last=merged.at(-1)
+     if(last&&last[0]===d&&x<=last[2])last[2]=Math.max(last[2],y)
+     else merged.push([d,x,y])
+   }
+ })
+ if(merged.length>700)fail('Too many busy intervals for one week.')
+ return merged
+}
+if(typeof module!=='undefined')module.exports=readBusyICS
+
+// The personal diary has its own schema, rendering and lifecycle.
+;(()=>{
+ const telegramEnabled=false
+ const linked=telegramEnabled&&/^#mine-[0-9a-f]{48}$/.test(location.hash)
+ if(linked){
+   try{sessionStorage.setItem('lifebranch.inbox',location.hash.slice(6))}catch{}
+   history.replaceState(null,'','#mine')
+ }
+ const M=weeklyModel(),{names,axes,need}=M
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
+ const localDay=new Date()
+ const iso=new Date(+localDay-localDay.getTimezoneOffset()*60000).toISOString().slice(0,10)
+ const KEY='lifebranch.week.1',JOB=KEY+'.job'
+ const pane=$('mine'),setup=$('meProfile'),offer=$('meOffer'),block=$('meBlock')
+ const fmt=n=>String(n).padStart(2,'0')
+ const time=n=>fmt(Math.floor(n/60))+':'+fmt(n%60)
+ const interval=([a,b])=>time(a)+'–'+time(b)
+ const duration=m=>(m<0?'−':'')+([Math.floor(Math.abs(m)/60)+'h',Math.abs(m)%60+'m'].filter(x=>x[0]!=='0').join(' ')||'0m')
+ const dateLabel=(date,opts={weekday:'short',day:'numeric',month:'short'})=>new Date(date+'T12:00Z').toLocaleDateString('en-GB',{...opts,timeZone:'UTC'})
+ const text=(id,t)=>$(id).textContent=t
+ const input=(form,n)=>form.elements.namedItem(n)
+ const val=(form,n)=>input(form,n).value
+ const minute=(form,n)=>{const [h,m]=val(form,n).split(':').map(Number);return h*60+m}
+ const area=(id,visible)=>$(id).hidden=!visible
+ const busy=()=>index!==state.weeks.length-1
+ let state=null,index=0,day=0,editing=-1,view=null,chosen=1,dirty=false,job=null,poll=0,report=''
+ const week=()=>state.weeks[index]
+ const date=d=>M.plus(state.profile.start,index*7+d)
+ const cash=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:state.profile.currency,maximumFractionDigits:0}).format(n)
+ const sign=n=>(n>0?'+':'')+n
+ const dc=n=>(n>0?'+':'')+cash(n)
+ const dt=n=>(n>0?'+':'')+duration(n)
+ const clone=x=>JSON.parse(JSON.stringify(x))
+ function node(tag,parent,content,cls){
+   const el=document.createElement(tag)
+   if(content!=null)el.textContent=content
+   if(cls)el.className=cls
+   parent.append(el)
+   return el
+ }
+ function action(el,label,fn,cls='meLink'){
+   const b=node('button',el,label,cls)
+   b.type='button';b.onclick=fn
+   return b
+ }
+ function table(id,head,rows){
+   const el=$(id);el.replaceChildren()
+   const tr=node('tr',node('thead',el))
+   head.forEach(label=>node('th',tr,label))
+   const body=node('tbody',el)
+   return rows.map(values=>{
+     const row=node('tr',body)
+     for(const v of values)node('td',row,v)
+     return row
+   })
+ }
+ function err(message,form=false){
+   text('meFormError',form?message:'')
+   text('meError',form?'':message)
+   area('meError',!form&&!!message)
+   if(message&&!form)$('meError').focus()
+ }
+ const persistent=location.protocol==='file:'
+ const canStore=persistent||!!accessKey
+ let saved=null,draft=false,profileEdit=false
+ const storage=()=>persistent?localStorage:sessionStorage
+ const notice=message=>text('meStorageNotice',message)
+ const discardDraft=()=>!draft||confirm('Discard the unfinished offer?')
+ $('meRemember').checked=false
+ $('meRemember').parentElement.hidden=!canStore
+ if(accessKey)text('meStorageText','Keep through reloads in this tab')
+ function stale(){
+   $('meRemember').checked=false
+   dirty=!!state
+   notice('Saved data changed in another tab. Automatic saving stopped. Save a separate file before reloading.')
+ }
+ if(persistent)addEventListener('storage',e=>{
+   if((e.key===KEY||e.key===null)&&e.newValue!==saved)stale()
+ })
+ function remember(){
+   if(!canStore||!$('meRemember').checked)return
+   try{
+     if(storage().getItem(KEY)!==saved)return stale()
+     const raw=JSON.stringify(state)
+     storage().setItem(KEY,raw)
+     saved=raw
+     dirty=false
+     if(job)storage().setItem(JOB,job.id)
+     else storage().removeItem(JOB)
+     notice('')
+   }catch{
+     $('meRemember').checked=false
+     dirty=true
+     notice('Storage is unavailable or full. An older copy may remain. Save a file and check browser storage.')
+   }
+ }
+ function clearSaved(){
+   $('meRemember').checked=false
+   if(!canStore)return
+   try{
+     if(storage().getItem(KEY)!==saved)return stale()
+     storage().removeItem(KEY)
+     saved=null
+     storage().removeItem(JOB)
+     notice('')
+   }catch{notice('Could not delete the saved copy. Clear browser storage to remove it before reloading.')}
+ }
+ function resetJob(){
+   clearTimeout(poll);job=null
+   text('meStatus','');$('meReview').disabled=false
+   $('meBlend').value='-1'
+ }
+ function commit(s,next=s.weeks.length-1,preserve=false){
+   const result=M.simulate(s,next)
+   resetJob()
+   state=s;index=next;view=result;dirty=true;profileEdit=false
+   text('meStart','Continue my week')
+   err('');remember();render()
+   if(!preserve)resetOffer()
+ }
+ function revise(fn,inForm=false,preserve=true){
+   if(busy())return
+   try{
+     const s=clone(state)
+     fn(s.weeks[index])
+     commit(s,index,preserve)
+   }catch{err('That change cannot be applied. Check the time limits, accepted offers and existing commitments.',inForm)}
+ }
+ function enter(){
+   if(pending)return
+   stop();story.hide()
+   document.body.classList.add('personal')
+   pane.hidden=false
+   area('meDesk',!!state&&!profileEdit);area('meSetup',!state||profileEdit);area('meSettings',!!state&&!profileEdit)
+   area('meSave',!!state);area('meForget',!!state)
+   if(state&&!profileEdit)render()
+   window.scrollTo(0,0)
+ }
+ function exitMine(){
+   pane.hidden=true
+   document.body.classList.remove('personal')
+   story.show()
+ }
+ $('meBack').onclick=exitMine
+ for(const id of ['meOpen','meStart'])$(id).onclick=enter
+ $('meAlex').onclick=()=>openChoice()
+ $('homeBtn').addEventListener('click',()=>{pane.hidden=true;document.body.classList.remove('personal')},true)
+ window.addEventListener('beforeunload',event=>{if(dirty||draft||profileEdit){event.preventDefault();event.returnValue=true}})
+ text('meZone','Times use '+zone+'. Windows must end on the same day.')
+ input(setup,'start').value=iso
+ const sliders=axes.map((name,i)=>{
+   const label=node('label',$('meWeights'),name)
+   const output=node('span',label)
+   const control=node('input',label)
+   control.type='range';control.min=0;control.max=10;control.value=[6,5,4,3,4][i]
+   control.oninput=()=>{output.textContent=control.value;syncRange(control)}
+   control.oninput()
+   return control
+ })
+ $('meCompare').replaceChildren(...names.slice(1).map((v,i)=>new Option(v,String(i+1))))
+ $('meBlend').replaceChildren(new Option('Keep my original weights','-1'),...names.slice(1,6).map((v,i)=>new Option(v,String(i))))
+ function setupMode(editingProfile){
+   profileEdit=editingProfile
+   area('meSample',!profileEdit);area('meDismiss',profileEdit)
+   text('meCreate',profileEdit?'Recalculate all weeks':'Create my week →')
+   input(setup,'start').disabled=profileEdit
+   input(setup,'currency').disabled=profileEdit
+ }
+ $('meSettings').onclick=()=>{
+   if(!discardDraft())return
+   resetOffer()
+   setupMode(true)
+   const p=state.profile
+   for(const k of ['start','currency','balance','income','costs','reserve','rate'])input(setup,k).value=p[k]
+   ;['from','to','weekend','until'].forEach((k,i)=>input(setup,k).value=time(p.windows.flat()[i]))
+   sliders.forEach((x,i)=>{x.value=p.weights[i];x.oninput()})
+   text('meZone','Times use '+p.zone+'. Changes recalculate all weeks, including archived weeks.')
+   enter()
+ }
+ $('meDismiss').onclick=()=>{setupMode(false);err('');enter()}
+ setup.onsubmit=e=>{
+   e.preventDefault()
+   const p={start:val(setup,'start'),zone,currency:val(setup,'currency'),windows:[[minute(setup,'from'),minute(setup,'to')],[minute(setup,'weekend'),minute(setup,'until')]],weights:sliders.map(x=>+x.value)}
+   for(const k of ['balance','income','costs','reserve','rate'])p[k]=+val(setup,k)
+   try{
+     need(p.windows.every(([a,b])=>b>a),'End times must be later than start times.')
+     if(profileEdit)p.zone=state.profile.zone
+     const s=M.validate({version:1,profile:p,weeks:profileEdit?state.weeks:[M.empty()]})
+     if(profileEdit){
+       M.simulate(s)
+       if(!confirm('Recalculate every week with these settings? This also changes historical results.'))return
+     }
+     if(e.submitter===$('meSample'))s.weeks[0]=M.sample(p)
+     day=0;chosen=1;commit(s);setupMode(false)
+     window.scrollTo(0,0)
+   }catch(e){err(e.message)}
+ }
+ offer.oninput=()=>{draft=true}
+ offer.onkeydown=e=>{
+   if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+     e.preventDefault()
+     text('meFormError','Choose I accepted or I passed to record this decision.')
+   }
+ }
+ function resetOffer(){
+   editing=-1;draft=false
+   text('meDecision','What did you decide?')
+   text('meFormError','')
+   offer.reset();setDay(day)
+   text('meFormTitle','A new decision');area('meCancel',false)
+ }
+ function setDay(d){
+   day=d
+   input(offer,'day').value=d
+   const [lo,hi]=M.span(state.profile,index*7+day)
+   input(offer,'start').value=time(lo);input(offer,'end').value=time(hi)
+   input(block,'from').value=time(lo);input(block,'to').value=time(Math.min(lo+60,hi))
+   showDays()
+ }
+ input(offer,'day').onchange=()=>setDay(+val(offer,'day'))
+ $('meCancel').onclick=resetOffer
+ function edit(o,i){
+   if(!discardDraft())return
+   editing=i;draft=true
+   text('meDecision',(i<0?'Incoming':'Recorded')+' decision · '+(o.chosen?'Accepted':'Passed'))
+   setDay(o.day)
+   for(const k of ['title','length','cash','career','social','health'])input(offer,k).value=o[k]
+   for(const k of ['start','end'])input(offer,k).value=time(o[k])
+   text('meFormTitle',i<0?'Preview incoming offer':'Edit decision '+(i+1))
+   area('meCancel',true);offer.scrollIntoView({block:'center'});input(offer,'title').focus({preventScroll:true})
+ }
+ offer.onsubmit=e=>{
+   e.preventDefault()
+   const o={title:val(offer,'title').trim(),day:+val(offer,'day'),start:minute(offer,'start'),end:minute(offer,'end'),chosen:e.submitter?.value==='yes'}
+   for(const k of ['length','cash','career','social','health'])o[k]=+val(offer,k)
+   if(!o.title||o.end-o.start<o.length)return err('Give the offer a label and enough time before its deadline.',true)
+   const draft=clone(state)
+   if(editing<0)draft.weeks[index].offers.push(o)
+   else draft.weeks[index].offers[editing]=o
+   try{commit(draft)}
+   catch(error){err(error.message,true);return}
+   $('meLedger').scrollIntoView({block:'nearest'})
+ }
+ block.onsubmit=e=>{
+   e.preventDefault()
+   const a=minute(block,'from'),b=minute(block,'to')
+   if(b<=a)return err('Busy time must end after it starts.')
+   revise(w=>w.blocks.push([day,a,b]))
+ }
+ $('meImport').onclick=()=>$('meCalendar').click()
+ const fileText=async (f,mb=1)=>{need(f&&f.size<=mb*1000000,'Choose a file up to '+mb+' MB.');return f.text()}
+ $('meCalendar').onchange=async e=>{
+   const f=e.target.files[0],base=state,n=index;e.target.value=''
+   if(!f)return
+   try{
+     const raw=await fileText(f)
+     if(state!==base||n!==index||busy()||profileEdit)return
+     const slots=readBusyICS(raw,date(0),state.profile.zone)
+     need(slots.length,'No busy time found for this week. Your previous blocks are unchanged.')
+     if(week().busy.length&&!confirm('Replace the existing calendar import for this week?'))return
+     revise(w=>w.busy=slots)
+   }catch(error){err(error.message)}
+ }
+ $('meClearICS').onclick=()=>revise(w=>w.busy=[])
+ function showDays(){
+   const w=week(),free=view.runs[0].free
+   const el=$('meDays');el.replaceChildren()
+   for(let d=0;d<7;d++){
+     const [lo,hi]=M.span(state.profile,index*7+d)
+     const btn=action(el,'',()=>{if(!draft)setDay(d);else{day=d;showDays();const [a,b]=M.span(state.profile,index*7+d);input(block,'from').value=time(a);input(block,'to').value=time(Math.min(a+60,b))}},'slotDay')
+     btn.setAttribute('aria-pressed',String(day===d))
+     node('span',btn,dateLabel(date(d),{weekday:'short',day:'numeric'}))
+     const track=node('div',btn,null,'slotTrack')
+     const draw=([a,b],cls)=>{
+       const bar=node('span',track,null,cls)
+       bar.style.left=(100*(a-lo)/(hi-lo))+'%';bar.style.width=(100*(b-a)/(hi-lo))+'%'
+     }
+     view.slots[d].forEach(t=>draw(t,'slotFree'))
+     view.runs[0].rows.forEach((r,k)=>{if(r.start!==undefined&&w.offers[k].day===d)draw([r.start,r.end],'slotTaken')})
+     node('span',btn,duration(M.total([free[d]])))
+   }
+   text('meDayDetail',dateLabel(date(day))+' · '+(free[day].map(interval).join(', ')||'No free time')+' · '+state.profile.zone)
+   text('meBusySummary',w.busy.length+' calendar blocks · '+w.blocks.length+' manual. Choose a day to inspect it.')
+   area('meClearICS',!!w.busy.length)
+   $('meBlocks').replaceChildren()
+   w.blocks.forEach(([d,a,b],i)=>{
+     if(d===day)action($('meBlocks'),'Remove '+interval([a,b]),()=>revise(x=>x.blocks.splice(i,1)))
+   })
+ }
+ function describe(delta){
+   return [dc(delta[0]),dt(delta[1]),...delta.slice(2).map((x,i)=>sign(x)+' '+axes[i+2].toLowerCase())].join(' · ')
+ }
+ function compare(){
+   const w=week(),r=view.runs[0],b=view.runs[chosen]
+   $('meCompare').value=chosen
+   text('meCompareText',names[chosen]+' vs Reality this week · '+describe(M.change(b.week,r.week)))
+   const pick=row=>row.start===undefined?row.reason:interval([row.start,row.end])
+   const rows=table('meLedger',['Decision','Terms','Reality',names[chosen],''],w.offers.map((o,i)=>[(i+1)+'. '+o.title,dateLabel(date(o.day))+' · '+duration(o.length)+' · '+dc(o.cash),pick(r.rows[i]),pick(b.rows[i]),'']))
+   if(!rows.length)text('meCompareText','Record your first decision to see where the paths diverge.')
+   rows.forEach((row,i)=>{
+     if((r.rows[i].start===undefined)!==(b.rows[i].start===undefined))row.classList.add('different')
+     if(!busy()){
+       action(row.lastChild,'Edit',()=>edit(w.offers[i],i))
+       action(row.lastChild,'Delete',()=>{if(discardDraft()&&confirm('Delete this offer and replay the week?'))revise(v=>v.offers.splice(i,1),false,false)})
+     }
+   })
+   drawPaths()
+ }
+ $('meCompare').onchange=()=>{chosen=+$('meCompare').value;compare()}
+ function drawPaths(){
+   const w=week(),el=$('meTree');el.replaceChildren()
+   if(!w.offers.length)return
+   const frames=storyFrames({branches:view.runs.map(r=>({trace:r.rows.map(x=>[x.reason])})),events:w.offers})
+   const groups=frames.at(-1).leaves
+   const height=groups.length*40+14
+   const plot=node('div',el,null,'mePlot')
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+   svg.setAttribute('viewBox','0 0 480 '+height)
+   svg.setAttribute('preserveAspectRatio','none')
+   svg.setAttribute('aria-hidden','true')
+   plot.append(svg);plot.style.height=height+'px'
+   const labels=node('div',el,null,'meNames'),pos=new Map()
+   groups.forEach((g,i)=>{
+     pos.set(g,[478,i*40+27])
+     const list=g.ids.map(j=>names[j]).join(', ')
+     const label=action(labels,g.ids.length===1?list:g.ids.length+' paths',()=>{
+       chosen=g.ids.find(j=>j>0)||1;compare()
+     },g.ids.includes(0)?'meReal':g.ids.includes(chosen)?'meChosen':'')
+     label.title=list;label.setAttribute('aria-label',list)
+     if(g.ids.length===1&&g.ids[0]===0)label.disabled=true
+   })
+   for(let j=frames.length-2;j>0;j--){
+     const f=frames[j]
+     pos.set(f.node,[j*445/(frames.length-1),(pos.get(f.yes)[1]+pos.get(f.no)[1])/2])
+   }
+   for(const [g,[x,y]] of pos){
+     const [a,b]=pos.get(g.parent)||[2,height/2],k=Math.min(36,(x-a)/2)
+     const path=document.createElementNS(svg.namespaceURI,'path')
+     path.setAttribute('d','M'+a+' '+b+' C'+(a+k)+' '+b+' '+(a+k)+' '+y+' '+(a+k*2)+' '+y+' H'+x)
+     path.setAttribute('fill','none')
+     path.setAttribute('stroke',g.ids.includes(0)?'#0071e3':g.ids.includes(chosen)?'#09866d':'#b7bfcc')
+     path.setAttribute('stroke-width',g.ids.includes(0)||g.ids.includes(chosen)?3:2)
+     path.setAttribute('vector-effect','non-scaling-stroke')
+     svg.append(path)
+   }
+   const shared=groups.filter(g=>g.ids.length>1).map(g=>g.ids.map(i=>names[i]).join(', '))
+   if(shared.length)node('small',el,'Same decisions · '+shared.join(' / '))
+ }
+ function render(){
+   const draftDay=draft?val(offer,'day'):null
+   const w=week(),p=state.profile,{runs,leader,insight}=view,r=runs[0],locked=busy()
+   area('meDesk',true);area('meSetup',false);area('meSettings',!locked);area('meSave',true);area('meForget',true)
+   text('meDates',dateLabel(date(0))+' – '+dateLabel(date(6))+' · '+date(6).slice(0,4))
+   text('meHeading','Week '+(index+1))
+   $('meWeek').replaceChildren(...state.weeks.map((_,i)=>new Option('Week '+(i+1)+(i===state.weeks.length-1?' · Current':''),String(i))))
+   $('meWeek').value=index
+   input(offer,'day').replaceChildren(...Array.from({length:7},(_,i)=>new Option(dateLabel(date(i)),String(i))))
+   input(offer,'day').value=draftDay??day
+   for(const id of ['meOffer','meBlocksPanel','meCoach','meImport'])area(id,!locked)
+   for(const id of ['meNext','meAdvance'])area(id,!locked&&state.weeks.length<52)
+   area('meEnd',!locked&&state.weeks.length===52)
+   area('meCoach',!locked&&state.weeks.length<52)
+   area('meHistory',locked);area('meArchiveNote',locked)
+   area('meInbox',!!accessKey&&telegramEnabled&&!locked);area('meAgent',!!accessKey)
+   text('meCashLabelText','Pay (+) or cost (−) · '+p.currency)
+   const stats=$('meStats');stats.replaceChildren()
+   for(const [title,v] of [['Reality · cash',cash(r.values[0])],['Free time left',duration(r.week[1])],['Accepted',r.rows.filter(x=>x.start!==undefined).length+' of '+r.rows.length],['Longest free block',duration(Math.max(0,...r.free.flat().map(([a,b])=>b-a)))] ]){
+     const box=node('div',stats);node('small',box,title);node('strong',box,v)
+   }
+   showDays();compare()
+   table('meRules',['Rule',...axes],runs.slice(1).map((b,j)=>[names[j+1],...b.weights]))
+   const summary=runs.map((b,j)=>[names[j],cash(b.values[0]),dc(b.week[0]),duration(b.week[1]),...b.week.slice(2)])
+   const headings=['Path','Closing cash','Net change','Free time',...axes.slice(2)]
+   const tableRows=table('meResults',headings,summary)
+   tableRows[0].classList.add('baseline')
+   if(r.rows.length)tableRows[leader].classList.add('different')
+   const winners=runs.flatMap((b,j)=>b.score===runs[leader].score?[names[j]]:[])
+   const overview=!r.rows.length?'Record a decision to start comparing paths.':winners.length>1?'Tied on your priorities · '+winners.join(', '):names[leader]+' leads on your priorities. '+(leader?'Compared with Reality · '+describe(M.change(runs[leader].week,r.week)):'')
+   text('meReportText',overview)
+   const what=$('meInsight');what.replaceChildren()
+   if(insight){
+     const a=w.offers[insight.j]
+     node('h3',what,'What if you had '+(a.chosen?'passed on ':'accepted ')+a.title+'?')
+     node('p',what,describe(insight.delta))
+     node('small',what,'Best single change in hindsight. Later decisions stay the same when they fit.'+(insight.displaced.length?' Displaced offers · '+insight.displaced.map(j=>w.offers[j].title).join(', '):''))
+   }else if(w.offers.length)node('p',what,'No feasible single change scored higher under your priorities.')
+   report=['LifeBranch · '+$('meDates').textContent,overview,insight?'Change decision #'+(insight.j+1)+' · '+describe(insight.delta)+' · Displaced decisions '+(insight.displaced.map(j=>j+1).join(', ')||'none'):what.textContent,headings.join(' | '),...summary.map(row=>row.join(' | ')),'Estimates based on entered decisions only.'].join('\n')
+   text('meGuide',w.guide<0?'My rule follows your original priorities this week.':'My rule blends your priorities with '+names[w.guide+1]+' this week.')
+   if(accessKey){
+     text('mePayload',JSON.stringify(M.packet(state),null,1))
+     $('meReview').disabled=!w.offers.length||!!job
+   }
+ }
+ $('meWeek').onchange=()=>{
+   if(!discardDraft()){$('meWeek').value=index;return}
+   index=+$('meWeek').value;day=0;view=M.simulate(state,index);err('');render();resetOffer()
+ }
+ function advance(){
+   if(busy()||state.weeks.length>=52)return
+   const guide=+$('meBlend').value
+   if(!discardDraft()||!confirm((week().offers.length?'':'This week is empty. ')+'Archive this week and carry each balance forward? Past weeks become read only. '+(guide<0?'Keep your own rule.':'Blend with '+names[guide+1]+'.')+' Import next week’s calendar separately.'))return
+   const s=clone(state);s.weeks.push(M.empty(guide));day=0;commit(s)
+   $('meMessages').replaceChildren();window.scrollTo(0,0)
+ }
+ $('meNext').onclick=$('meAdvance').onclick=advance
+ function download(name,content,type){
+   const url=URL.createObjectURL(new Blob([content],{type}))
+   const link=document.createElement('a');link.href=url;link.download=name;link.click()
+   setTimeout(()=>URL.revokeObjectURL(url),20000)
+ }
+ $('meDownload').onclick=()=>download('LifeBranch-report-'+date(0)+'.txt',report,'text/plain')
+ $('meSave').onclick=()=>{download('LifeBranch-private.json',JSON.stringify(state),'application/json');notice('Check your downloads for the private file. Changes stay in this tab until you close it.')}
+ $('meRemember').onchange=()=>{
+   if($('meRemember').checked)remember()
+   else{clearSaved();dirty=true}
+ }
+ $('meLoad').onclick=()=>$('meOpenFile').click()
+ $('meOpenFile').onchange=async e=>{
+   const f=e.target.files[0];e.target.value=''
+   if(!f)return
+   try{
+     const s=JSON.parse(await fileText(f,6))
+     M.simulate(s)
+     if(state&&!confirm('Replace the current profile and history with this file?'))return
+     clearSaved();day=0;chosen=1;commit(s);setupMode(false);dirty=false;window.scrollTo(0,0)
+     $('meMessages').replaceChildren()
+   }catch{err('Invalid or incompatible file. Your current week was not changed.')}
+ }
+ $('meForget').onclick=()=>{
+   if(!confirm('Remove this profile and all weeks from this browser? Downloaded files are not affected.'))return
+   clearSaved();resetJob();setupMode(false);draft=false
+   text('meZone','Times use '+zone+'. Windows must end on the same day.')
+   state=null;view=null;dirty=false;report='';day=0;chosen=1
+   text('meStart','Simulate my life');setup.reset();sliders.forEach((x,i)=>{x.value=[6,5,4,3,4][i];x.oninput()})
+   input(setup,'start').value=iso
+   offer.reset();block.reset();err('')
+   for(const id of ['meMessages','meTree','meDays','meLedger','meResults','meStats','meRules','meInsight','meReportText','mePayload','meBlocks','meCompareText','meDayDetail','meDates','meBusySummary','meGuide','meWeek'])$(id).replaceChildren()
+   enter()
+ }
+ async function api(endpoint,id,data){
+   const response=await fetch(endpoint,{method:'POST',headers:{...(endpoint==='/inbox'?{'X-Inbox':sessionStorage.getItem('lifebranch.inbox')||''}:{}),'X-LifeBranch':accessKey,'X-Run':id,'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(10000)})
+   if(!response.ok)throw Error('Local service unavailable')
+   return response
+ }
+ const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')
+ function stopped(){
+   resetJob();remember()
+   text('meStatus','No verified rule. The local service may be busy or unavailable. You can retry. No plans changed.')
+ }
+ async function checkJob(current){
+   if(current!==job)return
+   try{
+     const response=await api('/week-status',current.id,{})
+     if(current!==job)return
+     if(response.status===202){
+       text('meStatus','Review in progress · keep the local server running. Editing this week discards the recommendation.')
+       poll=setTimeout(()=>checkJob(current),2000)
+       return
+     }
+     const v=await response.json()
+     if(current!==job)return
+     const scores=M.ranking(current.packet)
+     need(JSON.stringify(scores)===JSON.stringify(v.scores)&&JSON.stringify(v.blocked)==='[true,true,true]')
+     need(Array.isArray(v.votes)&&v.votes.length===2&&v.votes[0]!==v.votes[1]&&v.methods.length===2)
+     v.votes.forEach((vote,i)=>{
+       M.number(vote,-1,4)
+       need(vote===-1?v.methods[i]==='invalid':['session','retry'].includes(v.methods[i]))
+     })
+     const winner=v.votes.filter(x=>x>=0).sort((a,b)=>scores[b]-scores[a])[0]
+     need(v.pick===(scores[winner]>0?winner:-1))
+     let advice='Keep your own priorities.'
+     if(v.pick>=0){
+       const test=clone(state),w=test.weeks.at(-1)
+       w.guide=v.pick
+       const blended=M.simulate(test).runs[6]
+       w.guide=-1
+       const original=M.simulate(test).runs[6]
+       const ahead=blended.score>Math.max(original.score,M.simulate(test).runs[0].score)
+       advice=names[v.pick+1]+' blend vs your original rule · '+describe(M.change(blended.week,original.week))+'. '+(ahead?'Suggested blend · '+names[v.pick+1]+'. Select it below to use it.':'This blend did not beat both Reality and your original rule. Keep your priorities.')
+     }
+     const explain=v.votes.map((n,i)=>(i?'Critic':'Analyst')+' · '+(n<0?'No vote':names[n+1]+' ('+v.methods[i]+')')).join('. ')
+     const selection=$('meBlend').value
+     resetJob();remember();$('meBlend').value=selection
+     text('meStatus',explain+'. OpenShell denied 3/3 file operations. '+advice+' Agents see directions only. The local replay checks actual amounts.')
+   }catch{if(current===job)stopped()}
+ }
+ $('meReview').onclick=async()=>{
+   if(!accessKey||busy()||job||!week().offers.length||profileEdit)return
+   const current=job={id:id(),packet:M.packet(state)}
+   $('meReview').disabled=true
+   text('meStatus','Starting local review…')
+   try{await api('/week-review',current.id,current.packet);if(current===job){remember();checkJob(current)}}
+   catch{if(current===job)stopped()}
+ }
+ $('mePurge').onclick=async()=>{
+   if(!confirm('Clear all offers held in server memory? This keeps decisions already entered.'))return
+   try{await api('/inbox',id(),{clear:true});text('meMessages','Server inbox cleared.')}
+   catch{err('Open the paired link from the local server to clear the inbox.')}
+ }
+ $('meCheckInbox').onclick=async()=>{
+   const out=$('meMessages'),base=state,n=index
+   try{
+     const answer=await (await api('/inbox',id(),{start:date(0)})).json()
+     if(base!==state||index!==n)return
+     out.replaceChildren()
+     let count=0
+     for(const [stamp,start,end,length,cashValue,career,social,health,chosen] of answer.rows){
+       const d=Array.from({length:7},(_,i)=>date(i)).indexOf(stamp)
+       if(d<0||end>=1440)continue
+       const item={title:'Telegram offer',day:d,start,end,length,cash:cashValue,career,social,health,chosen}
+       action(out,stamp+' · '+interval([start,end])+' · '+duration(length)+' · '+dc(cashValue)+' · '+(chosen?'Accept':'Pass'),()=>{
+         if(n===index&&!busy())edit(item,-1)
+       })
+       count++
+     }
+     node('p',out,!answer.online?'Bot is waiting for Telegram.':count?'Review each item before confirming. Repeated imports create new offers.':'No offers for this week.')
+   }catch{out.textContent='Reopen the private link printed by the server with --telegram.'}
+ }
+ let restored=false
+ try{
+   const raw=saved=canStore?storage().getItem(KEY):null
+   if(raw&&raw.length<=6000000){
+     const s=JSON.parse(raw),result=M.simulate(s)
+     state=s;index=s.weeks.length-1;view=result;restored=true
+     $('meRemember').checked=true
+     const key=storage().getItem(JOB)
+     if(accessKey&&key&&/^[a-f0-9]{16}$/.test(key)){
+       job={id:key,packet:M.packet(s)};checkJob(job)
+     }
+   }
+ }catch{}
+ if(restored){render();resetOffer();text('meStart','Continue my week')}
+ if(location.hash==='#mine')enter()
+})()
+
 </script></body></html>

@@ -20,3 +20,8 @@ lifebranch-coach/
 .DS_Store
 Thumbs.db
 LifeBranch-log-*.html
+
+LifeBranch-private*.json
+LifeBranch-report-*.txt
+*.ics
+!fixtures/busy.ics

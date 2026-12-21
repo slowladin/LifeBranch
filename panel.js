@@ -112,7 +112,7 @@ $('fieldBtn').onclick=()=>{if(!pending)switchMode(false,false,true)}
 function toggleControls(){
  $('blockedReview').hidden=!live||pending||!session?.pausedReview
  $('workStatus').hidden=!pending
- for(const id of ['homeBtn','securedBtn','saveRun','labBtn','choiceBtn','liveBtn','fieldBtn','replayBtn','day','fresh','merge','speed','diff','jump','step','run','play'])$(id).disabled=pending
+ for(const id of ['meOpen','meStart','meAlex','homeBtn','securedBtn','saveRun','labBtn','choiceBtn','liveBtn','fieldBtn','replayBtn','day','fresh','merge','speed','diff','jump','step','run','play'])$(id).disabled=pending
  if(live){
    for(const id of ['step','run','jump'])$(id).disabled=pending||!!session?.pausedReview||E.length===210
    $('play').disabled=pending||+$('day').value===E.length

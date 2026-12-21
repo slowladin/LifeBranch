@@ -1,0 +1,106 @@
+<section id="mine" hidden aria-labelledby="meTitle">
+ <div class="row mineBar">
+  <button class="meLink" id="meBack">‹ Back to Alex</button>
+  <nav><button id="meSettings">Edit profile</button><button id="meSave">Save file</button><button id="meLoad">Open file</button><button id="meForget">Reset</button></nav>
+ </div>
+ <input id="meOpenFile" type="file" accept=".json,application/json" hidden>
+ <div role="alert" id="meError" tabindex="-1" hidden></div>
+ <div id="meSetup">
+  <h1 id="meTitle">Your week. <em>Your rules.</em></h1>
+  <p class="meLead">How much of your week would you trade for a new opportunity? Compare your decisions with six other ways to spend the same time.</p>
+  <form id="meProfile" autocomplete="off">
+   <div class="meTwo">
+    <article>
+     <h2>Start with your time</h2>
+     <p>Set the hours you can actually use. Add commitments on the next screen.</p>
+     <label>First day<input name="start" type="date" min="2000-01-01" max="2099-12-31" required></label>
+     <div class="mePair"><label>Weekdays from<input name="from" type="time" value="17:00" required></label><label>Until<input name="to" type="time" value="22:00" required></label></div>
+     <div class="mePair"><label>Weekends from<input name="weekend" type="time" value="10:00" required></label><label>Until<input name="until" type="time" value="19:00" required></label></div>
+     <small id="meZone"></small>
+    </article>
+    <article>
+     <h2>Set your budget</h2>
+     <p>Use rounded estimates in whole units. No bank or account connection.</p>
+     <div class="mePair"><label>Currency<select name="currency"><option>EUR</option><option>USD</option><option>CZK</option><option>GBP</option><option>PLN</option><option>CAD</option><option>AUD</option><option>JPY</option><option>INR</option><option>CHF</option></select></label>
+     <label>Starting cash<input name="balance" type="number" min="0" max="100000000" value="400" required></label></div>
+     <div class="mePair"><label>Weekly income<input name="income" type="number" min="0" max="100000000" value="500" required></label>
+     <label>Weekly costs<input name="costs" type="number" min="0" max="100000000" value="300" required></label></div>
+     <div class="mePair"><label>Cash reserve<input name="reserve" type="number" min="0" max="100000000" value="100" required></label>
+     <label>Value of one hour<input name="rate" type="number" min="1" max="1000000" value="25" required></label></div>
+    </article>
+   </div>
+   <article><h2>What matters to you?</h2>
+    <p>Adjust the priorities for your own rule and for scoring every path. Zero means you don’t score that goal.</p>
+    <div id="meWeights"></div>
+    <div class="row"><button class="primary" id="meCreate" type="submit">Create my week →</button><button type="submit" id="meSample">Try a fictional week</button><button type="button" id="meDismiss" hidden>Cancel</button></div>
+   </article>
+  </form>
+ </div>
+ <div id="meDesk" hidden>
+  <div class="row"><div><small id="meDates"></small><h1 id="meHeading">Your week</h1></div><nav><select aria-label="View a week" id="meWeek"></select><button id="meNext">Next week →</button></nav></div>
+  <p id="meEnd" hidden>You have reached 52 weeks. Save this file before starting a new profile.</p><div id="meHistory" hidden>Past week · Read only</div>
+  <div class="meStats" id="meStats"></div>
+  <div class="meTwo" id="mePlan">
+   <article>
+    <div class="row"><h2>Availability</h2><button class="meLink" id="meImport">Import .ics</button></div>
+    <p id="meBusySummary"></p>
+    <input type="file" accept=".ics,text/calendar" id="meCalendar" hidden>
+    <div id="meDays"></div>
+    <div class="meLegend"><span>Free</span><span>Busy</span><span>Accepted</span></div>
+    <p id="meDayDetail"></p>
+    <div id="meBlocksPanel">
+     <form id="meBlock" autocomplete="off"><div class="mePair"><label>Busy from<input type="time" name="from" value="18:00" required></label><label>Until<input name="to" type="time" value="19:00" required></label></div>
+     <button type="submit">Block time</button> <button type="button" class="meLink" id="meClearICS">Remove import</button></form>
+     <div id="meBlocks"></div>
+     <details><summary>What happens to my calendar?</summary><p>Only busy intervals in the selected week are retained. Titles, invitations, links and attendees are discarded. Import replaces the previous calendar blocks. Export a calendar of fixed commitments only to avoid counting the same offer twice.</p><p>Use local, UTC or IANA time zones. Basic daily and weekly series and exclusions are supported. More complex files may need manual blocks. Times reflect local wall clocks.</p></details>
+    </div>
+   </article>
+   <article>
+    <form id="meOffer" autocomplete="off">
+     <h2 id="meFormTitle">A new decision</h2>
+     <p>Record an offer in the order you received it. Use a short label without identifying details.</p>
+     <label>Offer<input name="title" placeholder="Weekend project" required maxlength="60" autocomplete="off"></label>
+     <div class="mePair"><label>Day<select name="day"></select></label><label>Minutes needed<input name="length" type="number" min="1" max="1440" value="60" required></label></div>
+     <div class="mePair"><label>Earliest start<input type="time" name="start" required></label><label>Finish by<input type="time" name="end" required></label></div>
+     <small>One uninterrupted block. For a fixed appointment, set the exact start and finish.</small>
+     <label id="meCashLabel"><span id="meCashLabelText">Pay (+) or cost (−)</span><input name="cash" type="number" min="-1000000" max="1000000" value="0" required></label>
+     <div class="meThree"><label>Career<input name="career" type="number" min="0" max="10" value="0" required></label><label>Social<input name="social" type="number" min="0" max="10" value="0" required></label><label>Health<input name="health" type="number" min="0" max="10" value="0" required></label></div>
+     <small>Rate each benefit from 0 to 10. These are your estimates.</small>
+     <h3 id="meDecision">What did you decide?</h3>
+     <nav><button type="submit" class="primary" value="yes">I accepted</button><button type="submit" value="no">I passed</button><button type="button" class="meLink" id="meCancel" hidden>Cancel edit</button></nav>
+     <div id="meFormError" role="alert"></div>
+    </form>
+    <div id="meArchiveNote" hidden><h2>Week complete</h2><p>Switch to the latest week to record more decisions.</p></div>
+    <details id="meInbox" hidden><summary>Telegram inbox</summary><p>Telegram processes messages. The server polls a dedicated bot until you stop it, even with this tab closed. Up to 50 valid owner offers remain in server memory. Only the displayed week is requested. Preview before adding. No replies are sent.</p><button id="meCheckInbox">Check inbox</button> <button id="mePurge">Clear server inbox</button><div id="meMessages"></div></details>
+   </article>
+  </div>
+  <article>
+   <div class="row"><h2>Your parallel paths</h2><select aria-label="Compare with Reality" id="meCompare"></select></div>
+   <p id="meCompareText"></p>
+   <div id="meTree"></div>
+   <div class="list"><table id="meLedger"></table></div>
+   <details><summary>How the rules work</summary><p>Reality follows your decisions even below the reserve. Other paths accept only a positive weighted benefit and protect the cash reserve on purchases. Five points equal one hour of value before weighting. Each path takes the earliest continuous slot available, in entry order. There is no automatic rescheduling. Weekly income and costs apply at the start of each week.</p>
+   <div class="list"><table id="meRules"></table></div></details>
+  </article>
+  <article id="meReport">
+   <div class="row"><h2>Weekly report</h2><button id="meDownload">Save report</button></div>
+   <p id="meReportText"></p>
+   <div id="meInsight"></div>
+   <div class="list"><table id="meResults"></table></div>
+   <small>Comparisons use this week’s net change. Each path carries its own balance. Points and missed opportunities are estimates, not predictions.</small>
+  </article>
+  <article id="meCoach">
+   <h2>Next week’s rule</h2><p id="meGuide"></p>
+   <div id="meAgent" hidden>
+    <p>Optional background review. Numeric inputs may appear in local process arguments and runtime logs. Temporary role directories are cleaned up after the review on a best-effort basis. Results expire after an hour or when the server stops. Two tool-free OpenClaw roles see only the five priority weights and whether each result improved, tied or declined. OpenShell checks the vote. No amounts, dates, labels or calendar entries go to the agents.</p>
+    <details><summary>Preview the exact numbers sent</summary><pre id="mePayload"></pre></details>
+    <button id="meReview">Send summary to local agents</button>
+    <p id="meStatus" role="status"></p>
+   </div>
+   <label>Blend my priorities next week with<select id="meBlend"></select></label>
+   <small>Your own weights count twice. The selected rule counts once. Weeks already recorded stay unchanged.</small>
+  </article>
+  <div class="row meFinish"><label><input id="meRemember" type="checkbox" autocomplete="off"> <span id="meStorageText">Remember on this device</span></label><button class="primary" id="meAdvance">Finish week and continue →</button></div>
+ </div>
+ <p id="meStorageNotice" role="status"></p><p class="mePrivacy">Private by default. Check that downloads finished before closing or resetting. Your entries stay in this tab unless you save, enable device storage or request a local review. Files and browser storage are unencrypted. Use a private device and avoid sensitive details. Save a file before closing. Reports include dates and financial amounts. Only the offline file supports persistent storage.</p>
+</section>

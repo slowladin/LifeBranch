@@ -13,7 +13,7 @@ def parse(text):
     if type(obj)==dict:
         obj=[obj[k] for k in ('H','S','P','A')] if set(obj)==set('HSPA') else obj['numbers'] if set(obj)=={'numbers'} else None
     return laboratory.vector(obj,(1,4),(2,6),(0,240),(0,4))
-def recommend(run,role,prompt,menu):
+def recommend(run,role,prompt,menu,timeout=85):
     def decode(text):
         text=re.sub(r'\A```(?:json)?\s*|\s*```\Z','',text.strip())
         item=json.loads(text)
@@ -22,7 +22,7 @@ def recommend(run,role,prompt,menu):
         return parse(text)
     why='format'
     try:
-        answer=turn(run,role,prompt)
+        answer=turn(run,role,prompt,timeout)
     except subprocess.TimeoutExpired:why='timeout'
     except ValueError:why='runtime'
     else:

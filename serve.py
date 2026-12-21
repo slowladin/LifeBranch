@@ -1,11 +1,12 @@
 """Ephemeral loopback UI. No generic file serving, commands or text prompts."""
-import json, secrets, sys, threading, time, webbrowser
+import datetime, tempfile, json, secrets, sys, threading, time, webbrowser
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
 from laboratory import check
 from council import review
+from weekgate import advise,check_week
 from actors import temporary_sessions
 class LocalServer(ThreadingHTTPServer):
     daemon_threads=False
@@ -25,8 +26,15 @@ class LocalServer(ThreadingHTTPServer):
     def process_request_thread(self,*args):
         try:super().process_request_thread(*args)
         finally:self.slots.release()
+    def service_actions(self):
+        with self.job_lock:self.expire()
+    def expire(self):
+        for run,record in list(self.jobs.items()):
+            if time.monotonic()-record[0]>3600:del self.jobs[run]
     def server_close(self):
         super().server_close()
+        if getattr(self,'worker',None):self.worker.join()
+        if getattr(self,'inbox',None):self.inbox.close()
         if hasattr(self,'sessions'):self.sessions.cleanup()
 
 import re
@@ -49,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,self.server.page,'text/html; charset=utf-8')
 
     def do_POST(self):
-        if (self.path!='/proposal' or self.headers.get('Host')!=self.server.host
+        if (self.path not in ('/proposal','/week-review','/week-status','/inbox') or self.headers.get('Host')!=self.server.host
             or self.headers.get('Origin')!='http://'+self.server.host
             or self.headers.get('X-LifeBranch')!=self.server.key
             or self.headers.get('Content-Type')!='application/json'):
@@ -60,12 +68,60 @@ class Handler(BaseHTTPRequestHandler):
             if not 1<=size<=4096: return self.reply(400)
             run=self.headers.get('X-Run','')
             if not re.fullmatch('[a-f0-9]{16}',run):return self.reply(400)
-            payload=check(json.loads(self.rfile.read(size)))
+            raw=json.loads(self.rfile.read(size))
+            if self.path=='/week-status':
+                if raw!={}:return self.reply(400)
+                with self.server.job_lock:
+                    self.server.expire()
+                    entry=self.server.jobs.get(run)
+                if entry is None:return self.reply(404)
+                return self.reply(entry[1],entry[2])
+            if self.path=='/inbox':
+                if not self.server.inbox:return self.reply(404)
+                if not secrets.compare_digest(self.headers.get('X-Inbox',''),self.server.inbox_key):return self.reply(403)
+                if raw=={'clear':True}:
+                    self.server.inbox.clear()
+                    return self.reply(200,b'{}')
+                if type(raw)!=dict or set(raw)!={'start'}:return self.reply(400)
+                start=datetime.date.fromisoformat(raw['start'])
+                out=self.server.inbox.snapshot()
+                out['rows']=[r for r in out['rows'] if 0<=(datetime.date.fromisoformat(r[0])-start).days<7]
+                return self.reply(200,json.dumps(out).encode())
+            payload=check_week(raw) if self.path=='/week-review' else check(raw)
         except (ValueError,TypeError,OSError,RecursionError): return self.reply(400)
         if not self.server.gate.acquire(False): return self.reply(429)
+        if time.monotonic()<self.server.next:
+            self.server.gate.release()
+            return self.reply(429)
+        self.server.next=time.monotonic()+2
+        if self.path=='/week-review':
+            with self.server.job_lock:
+                self.server.expire()
+                if run in self.server.jobs or len(self.server.jobs)>=32:
+                    self.server.gate.release()
+                    return self.reply(409)
+                self.server.jobs[run]=(time.monotonic(),202,b'{}')
+            def task():
+                try:
+                    # The gate serializes all local model calls, including Alex.
+                    import actors,coach
+                    with tempfile.TemporaryDirectory(dir=self.server.sessions.name,ignore_cleanup_errors=True) as scratch:
+                        prior=actors.SESSION_ROOT,coach.HOME
+                        actors.SESSION_ROOT=coach.HOME=Path(scratch)
+                        try:result=advise(payload,run)
+                        finally:actors.SESSION_ROOT,coach.HOME=prior
+                    status,data=200,json.dumps(result).encode()
+                except Exception:
+                    status,data=503,b'{}'
+                finally:
+                    with self.server.job_lock:
+                        self.server.jobs[run]=(time.monotonic(),status,data)
+                    self.server.gate.release()
+            worker=threading.Thread(target=task,daemon=False)
+            self.server.worker=worker
+            worker.start()
+            return self.reply(202,b'{}')
         try:
-            if time.monotonic()<self.server.next: return self.reply(429)
-            self.server.next=time.monotonic()+2
             try: result=review(payload,run)
             except Exception as exc:
                 print('Review stopped:',type(exc).__name__,flush=True)
@@ -75,6 +131,10 @@ class Handler(BaseHTTPRequestHandler):
 
 def create():
     srv=LocalServer(('127.0.0.1',0),Handler)
+    srv.jobs={}
+    srv.inbox=None
+    srv.inbox_key=secrets.token_hex(24)
+    srv.job_lock=threading.Lock()
     srv.gate=threading.Lock()
     srv.next=0
     srv.host='127.0.0.1:'+str(srv.server_port)
@@ -84,7 +144,12 @@ def create():
 
 if __name__=='__main__':
     with create() as srv:
+        if '--telegram' in sys.argv:
+            from telegram_inbox import Inbox
+            srv.inbox=Inbox()
+            srv.page=srv.page.replace(b'const telegramEnabled=false',b'const telegramEnabled=true')
         url='http://'+srv.host+'/'
+        if srv.inbox:url+='#mine-'+srv.inbox_key
         print(url,flush=True)
         if '--no-browser' not in sys.argv: webbrowser.open(url)
         print('Local OpenClaw simulation. Press Ctrl+C to stop.',flush=True)

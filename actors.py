@@ -1,4 +1,4 @@
-"""Local, tool-free OpenClaw sessions for synthetic hypotheses only."""
+"""Local, tool-free OpenClaw sessions for bounded numeric hypotheses only."""
 import os, json, subprocess, re
 from coach import OC, NODE, HOME, MODEL
 from pathlib import Path
@@ -11,7 +11,7 @@ def temporary_sessions():
     SESSION_ROOT=Path(holder.name)
     return holder
 
-def turn(run,role,prompt):
+def turn(run,role,prompt,timeout=85):
     if not re.fullmatch('[a-f0-9]{16}',run) or role not in ('analyst','critic'):
         raise ValueError('invalid session')
     root=SESSION_ROOT/run/role
@@ -35,7 +35,7 @@ def turn(run,role,prompt):
                NO_PROXY='localhost,127.0.0.1',OPENCLAW_DISABLE_BONJOUR='1')
     r=subprocess.run([NODE,OC/'node_modules/openclaw/openclaw.mjs','agent','--local',
                       '--session-id','lf-'+run+'-'+role,'--model',MODEL,'--thinking','off',
-                      '--timeout','85','--json','--message',prompt+' /no_think'],
-                     env=env,cwd=workspace,capture_output=True,timeout=105)
+                      '--timeout',str(timeout),'--json','--message',prompt+' /no_think'],
+                     env=env,cwd=workspace,capture_output=True,timeout=timeout+20)
     if r.returncode: raise ValueError('No valid agent reply')
     return json.loads(r.stdout)

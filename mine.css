@@ -1,0 +1,79 @@
+body.personal :is(#mode,#meOpen,#dashboard,#choice,#conditions,#story,#verification){display:none!important}
+#meOpen,.meLink,#meAlex{background:none;color:var(--blue)}
+#meOpen{padding-inline:6px;white-space:nowrap}
+#story .storyLead{margin-bottom:14px}
+.meSwitch{margin:0 auto 20px;justify-content:center;gap:6px}
+#meStart,#mine .primary{background:var(--action);color:white}
+#meStart:hover,#mine .primary:hover{background:#005fbf}
+#mine{width:min(1020px,91%);margin:18px auto 50px;overflow-wrap:anywhere}
+#mine .meLink{padding-inline:4px}
+#mine .meLink:hover,#meOpen:hover,#meAlex:hover{text-decoration:underline}
+.mineBar{margin-bottom:32px}
+#meTitle,.meLead{text-align:center}
+.meLead{font-size:clamp(17px,2vw,20px);max-width:620px;margin:12px auto 30px}
+#mine article{margin-bottom:18px}
+.meTwo,.mePair,.meThree,.meStats,#meWeights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.mePair,.meThree{gap:0 12px}
+.meThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+#meWeights{grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0}
+#mine label{margin-bottom:14px;min-width:0}
+#mine label :is(input:not([type=range],[type=checkbox]),select){
+ display:block;width:100%;margin-top:5px;border:1px solid #d5d6dc;background-color:white;color:var(--ink);
+ padding:10px 12px;height:46px;font-size:16px;border-radius:12px;font-weight:400;text-align:left
+}
+#mine label select{padding-right:30px}
+#mine input:not([type=range],[type=checkbox]){cursor:text}
+#meCashLabelText{float:none;color:inherit}
+#mine small{display:block}
+#mine h3{margin:18px 0 14px;font-size:19px}
+#mine details{margin:20px 0 6px}
+#mine summary{cursor:pointer;color:var(--blue);font-size:15px}
+.meStats{grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 30px;row-gap:14px}
+.meStats strong{display:block;font-size:clamp(21px,2vw,29px);letter-spacing:-.04em}
+#mine .slotDay{display:grid;width:100%;grid-template-columns:58px 1fr 64px;text-align:left;align-items:center;background:transparent;padding:10px 8px;gap:6px;border-radius:10px;font-variant-numeric:tabular-nums}
+.slotDay>span:last-child{text-align:right}
+#mine .slotDay[aria-pressed=true],#mine .slotDay:hover{background:#edf5ff;color:var(--blue)}
+.slotTrack{height:11px;overflow:hidden;border-radius:5px;position:relative;background:#b9bbc4}
+.slotTrack span{position:absolute;height:100%}
+.slotFree,.meLegend span:first-child:before{background:#89d3b6}
+.slotTaken,.meLegend span:last-child:before{background:var(--action)}
+.meLegend{display:flex;gap:14px;color:var(--sub);font-size:13px;margin:10px 7px}
+.meLegend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9bbc4;margin-right:5px}
+#meDayDetail{font-size:14px;min-height:44px}
+#meTree{display:grid;grid-template-columns:1fr auto;align-items:center;margin-bottom:14px}
+.mePlot{min-width:0}
+.mePlot svg{width:100%;height:100%}
+.meNames button{display:block;height:40px;padding:4px 8px;background:transparent}
+.meNames .meReal,#mine .baseline{color:var(--blue);opacity:1;font-weight:600}
+.meNames .meChosen{color:var(--green)}
+#meTree small{grid-column:1/-1}
+#mine .list{overflow:auto;max-height:430px;margin:14px 0}
+#mine table{width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse}
+#mine td,#mine th{padding:10px 12px;text-align:left}
+#mine .different{background:#edf7f3}
+#meLedger td:first-child{min-width:125px;max-width:240px;white-space:normal}
+#meError,#meFormError:not(:empty){border-radius:14px;padding:13px 15px;color:#982611;background:#fff0eb;margin:12px 0}
+#meHistory{color:var(--blue);margin-top:15px}
+#meBlend{max-width:380px}
+#mePayload{white-space:pre-wrap}
+.mePrivacy{font-size:14px;margin:24px auto;text-align:center;max-width:720px}
+#mine .meFinish label{margin:0}
+@media(max-width:800px){
+ .meTwo{grid-template-columns:100%}
+ .meStats,#meWeights{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #mine nav,.meSwitch{gap:6px}
+ #mine button,.meSwitch button{padding-inline:12px}
+ #mine article{padding:21px 17px}
+ .mineBar{margin-bottom:20px}
+}
+@media(max-width:460px){
+ #mine .mineBar button,.meSwitch button{font-size:13px;padding:10px 8px}
+ .mineBar{gap:5px}
+ #mine label{font-size:14px}
+ #mine label input[type=time]{padding-inline:4px}
+ #mine .slotDay{font-size:13px;grid-template-columns:45px 1fr 53px}
+}
+
+#meStorageText{float:none;margin-left:6px;color:inherit}
+#meStorageNotice{color:#943100;text-align:center}
+#mine #meStorageNotice:empty{display:none}

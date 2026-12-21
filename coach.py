@@ -1,10 +1,8 @@
-﻿"""Local inference adapter. Only bounded integer arrays reach the model."""
+"""Local inference adapter. Only bounded integer arrays reach the model."""
 import json, os, re, subprocess, sys
 from pathlib import Path
-HERE = Path(__file__).resolve().parent
-OC = HERE.parent / 'OpenClaw'
-NODE = OC / 'node-v24.24.0-win-x64' / 'node.exe'
-HOME = HERE.parents[1] / 'work' / 'lifebranch-coach'
+from runtime_paths import HERE,OC,NODE,WORK
+HOME = WORK / 'lifebranch-coach'
 MODEL = 'ollama/qwen3:1.7b'
 
 def vector(values, bounds):

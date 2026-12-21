@@ -80,6 +80,9 @@ def report(x):
     return replay,observed,missed,opportunity
 
 def evaluate(packet):
+    if 'week' in packet:
+        from weekgate import verify_week
+        return verify_week(packet)
     from audit import utility
     x=packet['facts']
     replay,rows,missed,opportunity=report(x)
