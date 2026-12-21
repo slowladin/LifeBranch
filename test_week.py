@@ -5,6 +5,31 @@ from unittest.mock import patch,MagicMock
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import serve,weekgate,telegram_inbox as tg
 signal=dict(weights=[2,4,0,1,1],signals=[[1,-1,0,1,0],[1,1,0,0,0]]+[[0]*5]*3)
+def test_week_protocol():
+    import council,laboratory
+    run='0123456789abcdef'
+    def response(role,text):
+        agent=dict(sessionId='lf-'+run+'-'+role,provider='ollama',model='qwen3:1.7b')
+        meta=dict(agentMeta=agent,systemPromptReport={'tools':{'entries':[]}})
+        return dict(meta=meta,payloads=[dict(text=text)])
+    invalid=response('analyst','[1,3,40,0]')
+    with patch.object(council,'turn',side_effect=[invalid,response('critic','1')]),patch.object(council,'_local',return_value='2') as retry,patch('isolation.check_policy',side_effect=laboratory.evaluate):
+        result=weekgate.advise(signal,run)
+        retry.assert_called_once()
+        assert result==dict(votes=[1,0],methods=['retry','session'],scores=[-1,6,0,0,0],pick=1)
+    with patch.object(council,'turn',return_value=invalid),patch.object(council,'_local',return_value='[1,3,40,0]') as retry:
+        assert council.recommend(run,'analyst','test',[0,1])==(None,'invalid','format')
+        assert council.recommend(run,'analyst','test',[[1,3,40,0]])==([1,3,40,0],'session','none')
+        retry.assert_called_once()
+    record=dict(json.loads((Path(__file__).parent/'fixtures/week-review.json').read_text()))
+    computed=laboratory.evaluate(record['packet'])
+    assert computed==dict(scores=[-10,-6,12,1,1],pick=3)
+    assert record['verdict']==dict(computed,blocked=[True]*3)
+    for votes in ([-1,-1],[1,1],[True,1],[5,0]):
+        try:laboratory.evaluate(dict(week=signal,votes=votes))
+        except ValueError:pass
+        else:raise AssertionError('Invalid weekly vote accepted')
+
 def test_votes():
     for bad in [dict(signal,secret='oops'),dict(signal,weights=[False]*5),dict(signal,weights=[0]*5),dict(signal,signals=[[0,0,0,0,2]]*5)]:
         try:weekgate.check_week(bad)
@@ -72,6 +97,7 @@ def test_server():
             wait.set()
             srv.shutdown()
 if __name__=='__main__':
+    test_week_protocol()
     test_votes()
     test_bot()
     test_server()

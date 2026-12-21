@@ -124,7 +124,10 @@
      const s=clone(state)
      fn(s.weeks[index])
      commit(s,index,preserve)
-   }catch{err('That change cannot be applied. Check the time limits, accepted offers and existing commitments.',inForm)}
+   }catch(error){
+     const conflict=error.message?.startsWith('Reality conflict in week ')
+     err(conflict?error.message:'That change cannot be applied. Check the time limits, accepted offers and existing commitments.',inForm)
+   }
  }
  function enter(){
    if(pending)return
@@ -300,8 +303,8 @@
    rows.forEach((row,i)=>{
      if((r.rows[i].start===undefined)!==(b.rows[i].start===undefined))row.classList.add('different')
      if(!busy()){
-       action(row.lastChild,'Edit',()=>edit(w.offers[i],i))
-       action(row.lastChild,'Delete',()=>{if(discardDraft()&&confirm('Delete this offer and replay the week?'))revise(v=>v.offers.splice(i,1),false,false)})
+       action(row.lastChild,'Edit',()=>edit(w.offers[i],i)).setAttribute('aria-label','Edit decision '+(i+1)+' · '+w.offers[i].title)
+       action(row.lastChild,'Delete',()=>{if(discardDraft()&&confirm('Delete this offer and replay the week?'))revise(v=>v.offers.splice(i,1),false,false)}).setAttribute('aria-label','Delete decision '+(i+1)+' · '+w.offers[i].title)
      }
    })
    drawPaths()
@@ -361,7 +364,7 @@
    area('meEnd',!locked&&state.weeks.length===52)
    area('meCoach',!locked&&state.weeks.length<52)
    area('meHistory',locked);area('meArchiveNote',locked)
-   area('meInbox',!!accessKey&&telegramEnabled&&!locked);area('meAgent',!!accessKey)
+   area('meInbox',!!accessKey&&telegramEnabled&&!locked);area('meAgent',!!accessKey);area('meOffline',!accessKey)
    text('meCashLabelText','Pay (+) or cost (−) · '+p.currency)
    const stats=$('meStats');stats.replaceChildren()
    for(const [title,v] of [['Reality · cash',cash(r.values[0])],['Free time left',duration(r.week[1])],['Accepted',r.rows.filter(x=>x.start!==undefined).length+' of '+r.rows.length],['Longest free block',duration(Math.max(0,...r.free.flat().map(([a,b])=>b-a)))] ]){

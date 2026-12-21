@@ -87,6 +87,8 @@ function readBusyICS(text,start,zone){
    if(e.ex?.length>500)fail()
    for(const entry of e.ex||[]){
      const x=parse(entry,a.tz)
+     // Only occurrences overlapping this week can be excluded. Allow for zone offsets.
+     if(x.v+length<base-4*DAY||x.v>base+11*DAY)continue
      exclusions.add(x.date?x.v:wall(instant(x.v,x.tz),a.tz))
    }
    const rule=Object.create(null)
@@ -102,7 +104,8 @@ function readBusyICS(text,start,zone){
    const at=v=>(v-wk+7)%7
    const first=at(startDay)
    const by=(rule.BYDAY||days[startDay]).split(',').map(d=>days.indexOf(d))
-   if(wk<0||by.includes(-1)||!by.includes(startDay)||new Set(by).size!==by.length)fail()
+   if(wk<0||by.includes(-1)||new Set(by).size!==by.length)fail()
+   if(!by.includes(startDay))fail('The weekly series starts on a day outside its repeat rule. Export expanded events or block the hours manually.')
    const interval=Number(rule.INTERVAL||1),count=Number(rule.COUNT||Number.MAX_SAFE_INTEGER)
    if(![interval,count].every(v=>Number.isSafeInteger(v)&&v>0))fail()
    const until=rule.UNTIL?parse({key:'',value:rule.UNTIL},a.tz):null

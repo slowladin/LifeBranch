@@ -11,10 +11,12 @@ def stub(x,run):
     if len(calls)==1:raise RuntimeError('intentional refusal')
     assert calls[0]==calls[1]
     return original(x,run)
-serve.review=stub
+personal=sys.argv[1:]==['--week']
+if not personal:serve.review=stub
+script='week-browser.cjs' if personal else 'browser-check.cjs'
 with serve.create() as s:
     th=threading.Thread(target=s.serve_forever,daemon=True)
     th.start()
-    try: sp.run(['node',root/'browser-check.cjs','http://'+s.host+'/'],check=True,timeout=500)
+    try: sp.run(['node',root/script,'http://'+s.host+'/'],check=True,timeout=690 if personal else 500)
     finally:s.shutdown()
 assert not Path(s.sessions.name).exists()

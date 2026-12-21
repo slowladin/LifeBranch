@@ -4,13 +4,13 @@ import tempfile,subprocess as sp,os,sys,socket,time,json,shutil,re,secrets
 from laboratory import evaluate
 from runtime_paths import HERE,WORK,STATE,BIN
 
-def check_policy(packet):
+def check_policy(packet, *, on_created=None):
     if sys.version_info[:2]!=(3,10) or not (STATE/'gateway.toml').is_file():
         raise RuntimeError('OpenShell configuration unavailable')
     with tempfile.TemporaryDirectory(dir=WORK,prefix='lf-review-',ignore_cleanup_errors=True) as temp:
-        return isolated(Path(temp),packet)
+        return isolated(Path(temp),packet,on_created)
 
-def isolated(root,packet):
+def isolated(root,packet,on_created=None):
     src=root/'inputs'
     out=root/'scratch'
     src.mkdir()
@@ -56,6 +56,7 @@ def isolated(root,packet):
             else:raise TimeoutError('No gateway')
             cli('create','--name',name,'--detach','--policy',policy,'--driver-config-json',driver)
             try:
+                if on_created is not None:on_created(name)
                 for _ in range(120):
                     if (out/'finished').exists() and (out/'finished').read_bytes()==b'ok':break
                     time.sleep(.1)

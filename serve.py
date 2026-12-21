@@ -111,7 +111,8 @@ class Handler(BaseHTTPRequestHandler):
                         try:result=advise(payload,run)
                         finally:actors.SESSION_ROOT,coach.HOME=prior
                     status,data=200,json.dumps(result).encode()
-                except Exception:
+                except Exception as exc:
+                    print('Week review stopped:',type(exc).__name__,flush=True)
                     status,data=503,b'{}'
                 finally:
                     with self.server.job_lock:

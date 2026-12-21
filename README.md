@@ -18,7 +18,7 @@ Choose **Code → Download ZIP**, extract the folder and open [LifeBranch.html](
 
 ## Simulate my life
 
-For a private offline copy, [download the ZIP](https://github.com/slowladin/LifeBranch/archive/refs/heads/main.zip), extract it and open **LifeBranch.html** in a recent browser. The single HTML file is portable. The same planner runs on [GitHub Pages](https://slowladin.github.io/LifeBranch/#mine). The static versions make the decisions locally with fixed rules. Fresh model reviews are an optional Windows feature.
+For a private offline copy, [download the ZIP](https://github.com/slowladin/LifeBranch/archive/refs/heads/main.zip), extract it and open **LifeBranch.html** in a recent browser. The single HTML file is portable. The same planner runs on [GitHub Pages](https://slowladin.github.io/LifeBranch/#mine). The static versions evaluate preset and user-defined rules locally. Fresh model reviews are an optional Windows feature.
 
 1. Choose **Simulate my life**. Set a first day, weekday and weekend availability, cash, regular weekly income and costs, reserve and approximate value of an hour. Adjust the five priorities. **Try a fictional week** fills six offers under the default schedule. For a reproducible calendar test set the first day to December 21, 2026 and use [busy.ics](fixtures/busy.ics) with the Prague time zone.
 2. Select a day to block time manually, or choose **Import .ics**. A new import replaces only the imported blocks in the current week. Add optional decisions separately so that the calendar and an accepted offer do not occupy the same interval. For a fixed appointment set its window equal to its length.
@@ -87,6 +87,18 @@ The build produces both `LifeBranch.html` and `docs/index.html`. GitHub Pages se
 This rebuilds LifeBranch.html, checks synthetic fixtures, replays both experiments, validates role menus and file-denial records, runs inconsistent-verdict tests and recomputes policy stress tests. The saved proof.json covers the first experiment and the stress study. The five council verdicts are in council-run.json. Replaying a recording checks the arithmetic and consistency of its recorded flags. It cannot certify how that recording was made.
 
 For optional browser checks use Chrome and playwright-core available to Node. Run `node browser-check.cjs` and `node week-browser.cjs` offline. With a configured local AI stack, `python -I -B check-live.py` deliberately refuses the first review and tests a real retry using a temporary local server. No user browser profile is used.
+
+### Reproduce the weekly verification
+
+The video shows two different operations. The agents first nominated Wealth and Health for a fictional week. I then replayed those recorded votes in a fresh OpenShell MXC sandbox to show the file permission checks. The browser comparison uses the full results of the week, so a winning nomination can still leave the original rule unchanged.
+
+With the Windows MXC setup below, run this from the extracted source directory. Use a new filename for each report.
+
+    python -I -B check_week_mxc.py --report week-check.html
+
+This test needs no model. It passes only the recorded numeric packet from [fixtures/week-review.json](fixtures/week-review.json) into the same verifier used by a personal review. It rejects a mismatch with the expected scores or any missing denial. Open the generated report after the command finishes. The host writes it only after the sandbox exits successfully and the input file passes the integrity check. The report shows a new sandbox ID on each run. The offline test suite checks the recorded arithmetic without claiming a fresh sandbox run.
+
+To run the entire flow with **new** votes, configure the local AI stack and Chrome with playwright-core, then run `python -I -B check-live.py --week`. It submits a synthetic week to two roles, reloads the tab during the background check and waits for a verified verdict. Model choices can vary.
 
 ## Optional Windows development setup
 

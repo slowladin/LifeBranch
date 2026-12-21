@@ -533,6 +533,7 @@ body.personal :is(#mode,#meOpen,#dashboard,#choice,#conditions,#story,#verificat
   </article>
   <article id="meCoach">
    <h2>Next week’s rule</h2><p id="meGuide"></p>
+   <p id="meOffline" hidden>This version compares fixed rules in your browser. For a fresh OpenClaw review, start LifeBranch-AI.cmd with the Windows setup and open My life there.</p>
    <div id="meAgent" hidden>
     <p>Optional background review. Numeric inputs may appear in local process arguments and runtime logs. Temporary role directories are cleaned up after the review on a best-effort basis. Results expire after an hour or when the server stops. Two tool-free OpenClaw roles see only the five priority weights and whether each result improved, tied or declined. OpenShell checks the vote. No amounts, dates, labels or calendar entries go to the agents.</p>
     <details><summary>Preview the exact numbers sent</summary><pre id="mePayload"></pre></details>
@@ -2351,6 +2352,8 @@ function readBusyICS(text,start,zone){
    if(e.ex?.length>500)fail()
    for(const entry of e.ex||[]){
      const x=parse(entry,a.tz)
+     // Only occurrences overlapping this week can be excluded. Allow for zone offsets.
+     if(x.v+length<base-4*DAY||x.v>base+11*DAY)continue
      exclusions.add(x.date?x.v:wall(instant(x.v,x.tz),a.tz))
    }
    const rule=Object.create(null)
@@ -2366,7 +2369,8 @@ function readBusyICS(text,start,zone){
    const at=v=>(v-wk+7)%7
    const first=at(startDay)
    const by=(rule.BYDAY||days[startDay]).split(',').map(d=>days.indexOf(d))
-   if(wk<0||by.includes(-1)||!by.includes(startDay)||new Set(by).size!==by.length)fail()
+   if(wk<0||by.includes(-1)||new Set(by).size!==by.length)fail()
+   if(!by.includes(startDay))fail('The weekly series starts on a day outside its repeat rule. Export expanded events or block the hours manually.')
    const interval=Number(rule.INTERVAL||1),count=Number(rule.COUNT||Number.MAX_SAFE_INTEGER)
    if(![interval,count].every(v=>Number.isSafeInteger(v)&&v>0))fail()
    const until=rule.UNTIL?parse({key:'',value:rule.UNTIL},a.tz):null
@@ -2539,7 +2543,10 @@ if(typeof module!=='undefined')module.exports=readBusyICS
      const s=clone(state)
      fn(s.weeks[index])
      commit(s,index,preserve)
-   }catch{err('That change cannot be applied. Check the time limits, accepted offers and existing commitments.',inForm)}
+   }catch(error){
+     const conflict=error.message?.startsWith('Reality conflict in week ')
+     err(conflict?error.message:'That change cannot be applied. Check the time limits, accepted offers and existing commitments.',inForm)
+   }
  }
  function enter(){
    if(pending)return
@@ -2715,8 +2722,8 @@ if(typeof module!=='undefined')module.exports=readBusyICS
    rows.forEach((row,i)=>{
      if((r.rows[i].start===undefined)!==(b.rows[i].start===undefined))row.classList.add('different')
      if(!busy()){
-       action(row.lastChild,'Edit',()=>edit(w.offers[i],i))
-       action(row.lastChild,'Delete',()=>{if(discardDraft()&&confirm('Delete this offer and replay the week?'))revise(v=>v.offers.splice(i,1),false,false)})
+       action(row.lastChild,'Edit',()=>edit(w.offers[i],i)).setAttribute('aria-label','Edit decision '+(i+1)+' · '+w.offers[i].title)
+       action(row.lastChild,'Delete',()=>{if(discardDraft()&&confirm('Delete this offer and replay the week?'))revise(v=>v.offers.splice(i,1),false,false)}).setAttribute('aria-label','Delete decision '+(i+1)+' · '+w.offers[i].title)
      }
    })
    drawPaths()
@@ -2776,7 +2783,7 @@ if(typeof module!=='undefined')module.exports=readBusyICS
    area('meEnd',!locked&&state.weeks.length===52)
    area('meCoach',!locked&&state.weeks.length<52)
    area('meHistory',locked);area('meArchiveNote',locked)
-   area('meInbox',!!accessKey&&telegramEnabled&&!locked);area('meAgent',!!accessKey)
+   area('meInbox',!!accessKey&&telegramEnabled&&!locked);area('meAgent',!!accessKey);area('meOffline',!accessKey)
    text('meCashLabelText','Pay (+) or cost (−) · '+p.currency)
    const stats=$('meStats');stats.replaceChildren()
    for(const [title,v] of [['Reality · cash',cash(r.values[0])],['Free time left',duration(r.week[1])],['Accepted',r.rows.filter(x=>x.start!==undefined).length+' of '+r.rows.length],['Longest free block',duration(Math.max(0,...r.free.flat().map(([a,b])=>b-a)))] ]){

@@ -31,6 +31,17 @@ for(const tamper of [s=>s.extra=1,s=>s.profile.weights.fill(0),s=>s.profile.zone
 }
 const read=(str,day=p.start)=>ics(str,day,p.zone)
 const fixture=fs.readFileSync(path.join(__dirname,'fixtures/busy.ics'),'utf8')
+const recording=Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/week-review.json'),'utf8')))
+const filmed=create()
+filmed.weeks[0].busy=read(fixture)
+const recordedPacket=M.packet(filmed)
+assert.deepEqual(recordedPacket,recording.packet.week)
+assert.deepEqual(M.ranking(recordedPacket),recording.verdict.scores)
+const base=M.simulate(filmed)
+assert.deepEqual(base.runs[0].values,[600,2190,8,4,5])
+assert.deepEqual(base.insight.delta,[50,-90,2,0,0])
+filmed.weeks[0].guide=recording.verdict.pick
+assert.deepEqual(M.simulate(filmed).runs[6].values,base.runs[6].values)
 assert.deepEqual(read(fixture),[1,3,4].map(d=>[d,1080,1140]))
 const event=(lines,start)=>read('BEGIN:VCALENDAR\nBEGIN:VEVENT\n'+lines+'\nEND:VEVENT\nEND:VCALENDAR',start)
 assert.deepEqual(event('DTSTART:20261221T223000Z\nDURATION:PT2H'),[[0,1410,1440],[1,0,90]])
@@ -44,6 +55,8 @@ assert.throws(()=>event('DTSTART:20260329T023000\nDURATION:PT20M','2026-03-23'))
 assert.deepEqual(event('DTSTART;TZID=Europe/Prague:20260329T013000\nDURATION:PT2H','2026-03-23'),[[6,90,270]])
 assert.throws(()=>event('DTSTART:20261025T004500Z\nDTEND:20261025T015000Z','2026-10-19'))
 assert.throws(()=>event('DTSTART;VALUE=DATE:20261221\nDURATION:PT1H'))
+assert.deepEqual(event('DTSTART;TZID=Europe/Prague:20260322T023000\nDURATION:PT30M\nRRULE:FREQ=WEEKLY\nEXDATE;TZID=Europe/Prague:20260329T023000'),[[6,150,180]])
+assert.throws(()=>event('DTSTART:20261221T170000\nDURATION:PT1H\nRRULE:FREQ=WEEKLY;BYDAY=TU'),/outside its repeat rule/)
 assert.throws(()=>read(' '.repeat(1000001)))
 // Seeded differential test against a per-minute bitmap instead of interval subtraction.
 let seed=123456

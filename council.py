@@ -19,6 +19,9 @@ def recommend(run,role,prompt,menu,timeout=85):
         item=json.loads(text)
         if isinstance(item,dict) and set(item)=={'pick'}:item=item['pick']
         if type(item)==int and 1<=item<=len(menu):return menu[item-1]
+        # Personal reviews only accept an index. Four-number policies belong to Alex.
+        if menu and type(menu[0]) is int:
+            raise ValueError('Expected a choice number')
         return parse(text)
     why='format'
     try:
