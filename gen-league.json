@@ -1,0 +1,212 @@
+[
+  {
+    "role": "Strategist",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to balance the week. Training week averages EUR 108, 16.5 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.97
+  },
+  {
+    "role": "Opportunist",
+    "round": 0,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to increase paid work. Training week averages EUR 108, 16.5 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.81
+  },
+  {
+    "role": "Guardian",
+    "round": 0,
+    "edit": [
+      1,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to protect free time. Training week averages EUR 108, 16.5 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.8
+  },
+  {
+    "role": "Minimalist",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to avoid denied requests. Training week averages EUR 108, 16.5 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.8
+  },
+  {
+    "role": "Explorer",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to invest in career and social ties. Training week averages EUR 108, 16.5 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.81
+  },
+  {
+    "role": "Opportunist",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to increase paid work. Training week averages EUR 224, 11.9 hours free, career 10.8, social 10.3. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.86
+  },
+  {
+    "role": "Strategist",
+    "round": 1,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to balance the week. Training week averages EUR -17, 17.0 hours free, career 11.1, social 7.9. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.88
+  },
+  {
+    "role": "Opportunist",
+    "round": 1,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to balance the week. Training week averages EUR -12, 14.6 hours free, career 11.4, social 10.6. Total denied 0. Weakest scenario Missing details.",
+    "seconds": 4.72
+  },
+  {
+    "role": "Strategist",
+    "round": 1,
+    "edit": [
+      1,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 2,
+    "route": "infer",
+    "context": "Aim to protect free time. Training week averages EUR 205, 15.0 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 9.52
+  },
+  {
+    "role": "Minimalist",
+    "round": 1,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 2,
+    "route": "infer",
+    "context": "Aim to avoid denied requests. Training week averages EUR 205, 15.0 hours free, career 10.6, social 7.6. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 9.59
+  },
+  {
+    "role": "Minimalist",
+    "round": 2,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to avoid denied requests. Training week averages EUR 108, 15.8 hours free, career 11.4, social 7.3. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.89
+  },
+  {
+    "role": "Opportunist",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to increase paid work. Training week averages EUR 249, 10.1 hours free, career 11.0, social 10.7. Total denied 0. Weakest scenario Missing details.",
+    "seconds": 4.73
+  },
+  {
+    "role": "Minimalist",
+    "round": 2,
+    "edit": [
+      2,
+      3,
+      5,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to increase paid work. Training week averages EUR 221, 14.3 hours free, career 10.9, social 7.3. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.83
+  },
+  {
+    "role": "Opportunist",
+    "round": 2,
+    "edit": [
+      2,
+      3,
+      5,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to invest in career and social ties. Training week averages EUR 191, 11.3 hours free, career 11.3, social 10.7. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.72
+  },
+  {
+    "role": "Opportunist",
+    "round": 2,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "context": "Aim to balance the week. Training week averages EUR 165, 12.3 hours free, career 11.5, social 10.0. Total denied 0. Weakest scenario Family crisis.",
+    "seconds": 4.86
+  }
+]

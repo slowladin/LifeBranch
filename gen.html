@@ -1,0 +1,28 @@
+<dialog id="gen" aria-labelledby="genTitle">
+<div class="genWrap">
+<div class="genLine"><strong>LifeBranch &nbsp; / &nbsp; Evolution</strong><button id="genExit">Done</button></div>
+<h1 id="genTitle">Natural selection for AI agents.</h1>
+<p>One starting policy. Twenty generations. Which habits survive a bad week?</p>
+<form id="genForm">
+<label>Prioritize <select id="genGoal"><option>Balance</option><option>Income</option><option>Time</option><option>Career</option><option>Social</option></select></label>
+<label>Allow <select id="genMask"><option value="3">Draft + work</option><option value="1">Draft only</option><option value="2">Work only</option><option value="0">Observe only</option></select></label>
+<label>Seed <input type="number" id="genSeed" value="42" required min="0" max="4294967295"></label>
+<button class="genBlue">Evolve</button>
+</form>
+__BP_HTML__
+<p id="genDirty" role="status" hidden>Settings changed. Choose Evolve to update results.</p><section class="genSheet">
+<div class="genLine"><b id="genNumber"></b><span id="genCount"></span></div>
+<svg id="genTree" role="img" aria-label="Ancestry of selected strategies. Blue traces the selected policy, amber shows adviser edits."></svg>
+<div class="genLine"><button id="genPlay">Play</button><input id="genSlider" type="range" min="0" max="20" value="0" aria-label="Generation"><button id="genEnd">Final exam</button></div>
+</section>
+<small>Select a point to follow its parents, or inspect any policy below.</small><div class="genGrid"><div><h2 id="genPool"></h2><div id="genList"></div><label>Inspect any policy <select id="genPick"></select></label></div>
+<div><h2 id="genName"></h2><div id="genInfo"></div><div id="genGenes"></div></div></div>
+<div id="genExam" tabindex="-1"></div>
+<details><summary>Adviser league - three generations</summary><div id="genLeague"></div></details>
+<details><summary>OpenClaw · mutation log</summary><div id="genLog"></div></details>
+<details><summary>Five strategies compared</summary><div id="genBench"></div></details>
+<details><summary>How selection works</summary>
+<p id="genMethod">Each policy faces 27 training weeks. Sixteen shortlist slots rotate between overall score, cash, free hours, career, social and worst week. Up to eight distinct policies survive on the validation Pareto front across 18 more weeks. Each generation includes survivors, crossovers and mutations. Scores use 65% mean and 35% worst week. One point equals €40, an hour or one career or social point. Your priority counts triple. A denied request costs four points. Personal edits and forged approvals are excluded by code.</p>
+<p id="genStandard">The final cohort is frozen before 72 separate exam weeks. Draft permission covers tentative career and social plans in this simulation. Work permission covers paid jobs. The standard experiment uses recordings. Life Blueprint has its own monthly model and can optionally request a priority from local OpenClaw.</p>
+<p id="genPrivate" hidden>Private export includes all confirmed numeric limits.</p><button id="genSave">Export experiment</button></details>
+</div></dialog>

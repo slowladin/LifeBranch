@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parent
 sys.path.insert(0,str(root))
 from laboratory import check
 from council import review
+from blueprint_ai import check_plan,suggest
 from weekgate import advise,check_week
 from actors import temporary_sessions
 class LocalServer(ThreadingHTTPServer):
@@ -57,7 +58,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,self.server.page,'text/html; charset=utf-8')
 
     def do_POST(self):
-        if (self.path not in ('/proposal','/week-review','/week-status','/inbox') or self.headers.get('Host')!=self.server.host
+        if (self.path not in ('/blueprint','/proposal','/week-review','/week-status','/inbox') or self.headers.get('Host')!=self.server.host
             or self.headers.get('Origin')!='http://'+self.server.host
             or self.headers.get('X-LifeBranch')!=self.server.key
             or self.headers.get('Content-Type')!='application/json'):
@@ -87,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
                 out=self.server.inbox.snapshot()
                 out['rows']=[r for r in out['rows'] if 0<=(datetime.date.fromisoformat(r[0])-start).days<7]
                 return self.reply(200,json.dumps(out).encode())
-            payload=check_week(raw) if self.path=='/week-review' else check(raw)
+            payload=check_plan(raw) if self.path=='/blueprint' else check_week(raw) if self.path=='/week-review' else check(raw)
         except (ValueError,TypeError,OSError,RecursionError): return self.reply(400)
         if not self.server.gate.acquire(False): return self.reply(429)
         if time.monotonic()<self.server.next:
@@ -123,9 +124,9 @@ class Handler(BaseHTTPRequestHandler):
             worker.start()
             return self.reply(202,b'{}')
         try:
-            try: result=review(payload,run)
+            try: result=suggest(payload,self.server.sessions.name) if self.path=='/blueprint' else review(payload,run)
             except Exception as exc:
-                print('Review stopped:',type(exc).__name__,flush=True)
+                print('Model request stopped:',type(exc).__name__,flush=True)
                 return self.reply(503)
             self.reply(200,json.dumps(result).encode())
         finally: self.server.gate.release()

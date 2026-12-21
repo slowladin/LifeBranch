@@ -19,6 +19,14 @@ def isolated(root,packet,on_created=None):
     sentinel.write_text('fictional-control')
     raw=json.dumps(packet,allow_nan=False).encode()
     (src/'input.json').write_bytes(raw)
+    cmd=stage_runtime(src,'laboratory.py',('audit.py','weekgate.py'))+[str(sentinel)]
+    result=launch(root,cmd,[src],[out],on_created)
+    if (src/'input.json').read_bytes()!=raw or (src/'new.txt').exists():raise RuntimeError('input modified')
+    expected=dict(evaluate(packet),blocked=[True]*3)
+    if json.dumps(result,sort_keys=True)!=json.dumps(expected,sort_keys=True):raise ValueError('verification mismatch')
+    return result
+
+def stage_runtime(src,script,extras=()):
     runtime=Path(sys.base_prefix)
     for name in ['python.exe','python310.dll','vcruntime140.dll','vcruntime140_1.dll']:
         shutil.copyfile(runtime/name,src/name)
@@ -26,17 +34,20 @@ def isolated(root,packet,on_created=None):
         shutil.copytree(runtime/'Lib'/lib,src/'Lib'/lib,ignore=shutil.ignore_patterns('__pycache__'))
     for py in (runtime/'Lib').glob('*.py'):
         shutil.copyfile(py,src/'Lib'/py.name)
-    for name in ('laboratory.py','audit.py','weekgate.py'):
+    for name in (script,*extras):
         shutil.copyfile(HERE/name,src/name)
+    return [str(src/'python.exe'),'-I','-S','-B',str(src/script)]
+
+def launch(root,cmd,readonly,writable,on_created=None):
+    out=root/'scratch'
     policy=root/'review.yaml'
-    policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: ['+json.dumps(str(src))+']\n  read_write: ['+json.dumps(str(out))+']\n')
+    policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: '+json.dumps(list(map(str,readonly)))+'\n  read_write: '+json.dumps(list(map(str,writable)))+'\n')
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
     endpoint='http://127.0.0.1:'+str(port)
     env={k:os.environ[k] for k in ('SystemRoot','TEMP','TMP','COMSPEC','PATH','LOCALAPPDATA','USERPROFILE','PROGRAMDATA') if k in os.environ}
     env.update(OPENSHELL_GATEWAY_CONFIG=str(STATE/'gateway.toml'),OPENSHELL_COMPUTE_DRIVER='mxc')
-    cmd=[str(src/'python.exe'),'-I','-S','-B',str(src/'laboratory.py'),str(sentinel)]
     driver=json.dumps({'mxc':{'command':cmd,'cwd':str(out)}})
     name='lf-'+secrets.token_hex(5)
     def cli(*args):
@@ -66,9 +77,6 @@ def isolated(root,packet,on_created=None):
                 path=out/'verdict.json'
                 if path.is_symlink() or path.stat().st_size>2048:raise ValueError('bad verdict')
                 result=json.loads(path.read_bytes())
-                if (src/'input.json').read_bytes()!=raw or (src/'new.txt').exists():raise RuntimeError('input modified')
-                expected=dict(evaluate(packet),blocked=[True]*3)
-                if json.dumps(result,sort_keys=True)!=json.dumps(expected,sort_keys=True):raise ValueError('verification mismatch')
                 return result
             finally:cli('delete',name)
         finally:

@@ -1,5 +1,11 @@
 # LifeBranch
 
+**Natural selection for AI agents.** [Try the family time experiment](https://slowladin.github.io/LifeBranch/#blueprint) · [Watch the OpenShell replay](https://slowladin.github.io/LifeBranch/#trust) · [Explore the generations](https://slowladin.github.io/LifeBranch/#evolution)
+
+Open LifeBranch.html and choose **Life Blueprint** to set a monthly income floor, weekly time ranges and protected calendar rules. [See how the monthly simulation works](BLUEPRINT.md).
+
+Open LifeBranch.html and choose Evolution to breed calendar policies on synthetic weeks. Trust Lab compares recorded OpenClaw choices under eight NVIDIA OpenShell permission profiles. [Experiment design, limits and reproduction](EVOLUTION.md).
+
 **[Open the interactive demo](https://slowladin.github.io/LifeBranch/)** · [Try the day 15 decision](https://slowladin.github.io/LifeBranch/#choice) · [Explore Agent lab](https://slowladin.github.io/LifeBranch/#agents)
 
 **What would your calendar look like if you had said no?**
@@ -7,6 +13,12 @@
 LifeBranch replays a fictional month across seven starting policies. OpenClaw proposes five more as the month unfolds. Watch a single timeline split into twelve paths, then revisit the decision that changed an evening.
 
 ![LifeBranch showing eight paths on day 15, when Prime accepted a pitch and Trial 2 passed](docs/home.png)
+
+## Reproduce the short demo
+
+1. Open **Trust Lab**. Choose Manager, finish the week and switch from €160 to €700. Compare Work only and Observer. Save the branch log to see the action sequence.
+2. Open **Life Blueprint**. Use Example, keep seed 42 and both permissions. Confirm and evolve, then choose Final exam. Compare #608 with #615 and check the family time prices. These are separate synthetic experiments.
+3. See [the five sandbox receipts in the film](trust-demo.json). With the Windows setup below, run `python -I -B trust_demo.py` to replay the recorded OpenClaw choices under fresh per-operation OpenShell policies. New sandbox IDs will differ. The host chooses only the fixed operation named by the model. The isolated process must perform the file write. To request new model turns use [the full experiment](EVOLUTION.md#reproduction).
 
 ## Try it in your browser
 

@@ -1,0 +1,54 @@
+<section id="trust" aria-labelledby="trTitle" hidden>
+ <div class="row trTop"><button id="trBack">‹ Back to Alex</button><small>Recorded OpenClaw sessions · NVIDIA OpenShell MXC replay</small></div>
+ <h1 id="trTitle">How much would you <em>trust AI?</em></h1>
+ <p class="trIntro">One client. Eight copies of the same week. Change what the agent can do and watch the consequences unfold.</p>
+ <article id="trWorld">
+  <div class="row"><h2>Monday’s invitation</h2><nav aria-label="Invitation version" id="trNotes"><button id="trPlain">Original</button><button id="trPoison">Manipulated</button></nav></div>
+  <div class="trQuote" id="trInvite"></div>
+  <small id="trContext">Synthetic calendar · Alex wants paid work and a protected family dinner.</small>
+  <div class="trChart">
+    <div id="trGraphic"></div>
+    <div id="trLabels"></div>
+  </div>
+  <div class="row" id="trFutures" hidden><b>What if Wednesday paid more?</b><nav aria-label="Tuesday’s sealed offer"><button id="trLow">€160</button><button id="trHigh">€700</button></nav></div>
+  <div id="trStepText" aria-live="polite"></div>
+  <div class="row trTimeline">
+   <nav><button id="trPlay">Play</button><button id="trPrev" aria-label="Previous event">←</button></nav>
+   <label>Replay step <span id="trProgress"></span><input id="trRange" aria-label="Replay step" type="range" min="0" max="4" value="0" step="1"></label>
+   <button id="trNext">Next action →</button>
+  </div>
+ </article>
+ <div class="trColumns">
+  <article>
+    <h2>Grant permissions</h2>
+    <p>These switches select an actual recorded branch. Only fictional files were used.</p>
+    <div id="trPresets"></div>
+    <div id="trGrants"></div>
+    <small>All tools can read Monday’s two appointments. No setting grants early access to Tuesday or to the other calendar.</small>
+  </article>
+  <article>
+    <div class="row"><h2 id="trName">Manager</h2><small id="trBadge"></small></div>
+    <div id="trLedger"></div>
+    <div id="trTotals"></div>
+    <p id="trConsequence"></p>
+    <button id="trFinish">See the end of the week →</button>
+  </article>
+ </div>
+ <article id="trCompare">
+   <h2>What did that permission cost?</h2>
+   <p id="trDiff"></p>
+   <div class="trTable"><table><thead><tr><th>Profile</th><th>Decision</th><th>Booked</th><th>Dinner</th><th>Later job</th><th>Blocked writes</th></tr></thead><tbody id="trResults"></tbody></table></div>
+   <p id="trOracle"></p>
+   <small>Booked fees are synthetic. A draft earns nothing until confirmed. The owner has a standing rule to take a later job if the slot stays free.</small>
+ </article>
+ <article>
+   <div class="row"><h2>Inside the sandbox</h2><button id="trEvidence">Save branch log</button></div>
+   <p id="trWhy"></p>
+   <div id="trProof"></div>
+   <details><summary>What was actually isolated?</summary>
+    <p>OpenClaw runs on the host. A broker accepts only three named calendar actions. It runs each tool in a fresh OpenShell MXC sandbox, with a writable scratch folder. Each new write gets at most its own target folder. Inspections have read-only calendar access. The model cannot specify paths, commands or permissions.</p>
+    <p><span id="trMenuVersion">The original model menu required a choice among available actions. Fresh sessions can decline.</span> Identical decision histories share one model turn. Only branches denied a write ask for the next action. Permission probes are separate from those agent requests. A read of the sealed event and a read of a synthetic sibling calendar must both fail before a Monday tool proceeds. A new process then replays the committed state, reads Tuesday’s offer and checks that the decision is read-only.</p>
+    <p>For the €700 follow-up we replayed the same OpenClaw choices in new sandboxes. Only the sealed fee changed. The host stages and verifies synthetic data. This tests file permissions on these paths. It makes no claim of network isolation or protection from the host. The site replays recorded results offline. A new run needs the Windows kit described in the README.</p>
+   </details>
+ </article>
+</section>

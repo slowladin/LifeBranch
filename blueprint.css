@@ -1,0 +1,26 @@
+#gen #bpPanel{margin:0 0 16px;padding:18px 22px;background:#fff;border:0;border-radius:20px}
+#bpBadge{float:right;color:#0066c8;font-size:14px;font-weight:500}
+#bpPanel[open] summary{margin-bottom:20px}
+#bpText{font:inherit;width:100%;display:block;box-sizing:border-box;padding:12px;min-height:74px;border-radius:14px;resize:vertical;border:1px solid #d2d2d7;background:#f8f9fc;color:#1d1d1f}
+#gen #bpPanel button:not(.genBlue),#gen #bpPanel select{background:#eff5fc}
+#gen #bpPanel p,#bpSummary{font-size:14px}
+#gen #bpError,#gen #bpStatus{color:#87440b}
+.bpActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+#gen .bpActions input{appearance:auto;width:17px;height:17px;vertical-align:middle;accent-color:#0071e3}
+.bpRow{display:grid;align-items:center;grid-template-columns:1.55fr repeat(3,1fr);gap:10px;border-bottom:1px solid #eee;padding:8px 0;font-size:15px}
+.bpRow small{display:block;color:#65656c}
+#bpInterval{max-width:760px;padding:2px 6px}
+#bpValues{font-size:14px;color:#0066c8}
+.bpTrack{position:relative;height:34px;background:linear-gradient(to right,#d4d7dd var(--l),#0071e3 var(--l),#0071e3 var(--h),#d4d7dd var(--h)) center/100% 5px no-repeat}
+#gen #bpInterval input[type=range]{position:absolute;inset:0;width:100%;height:34px;margin:0;padding:0;pointer-events:none;appearance:none;background:transparent}
+#bpInterval input[type=range]::-webkit-slider-thumb{pointer-events:auto;appearance:none;width:24px;height:24px;background:white;border-radius:50%;border:1px solid #c1c6cc;box-shadow:0 2px 5px #0002;cursor:grab}
+#bpInterval input[type=range]::-moz-range-thumb{pointer-events:auto;appearance:none;width:24px;height:24px;background:white;border-radius:50%;border:1px solid #c1c6cc;cursor:grab}
+#bpRows{max-width:760px;margin:12px 0}
+#gen .bpRow input{box-sizing:border-box;min-width:0;width:100%;padding:8px;font:inherit;border:1px solid #d2d2d7;border-radius:9px;background:#fafafa;color:#1d1d1f}
+#bpSummary{padding:10px 0 18px;line-height:1.5;color:#165c9f}
+#gen .bpMetrics{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#gen .bpMetrics :is(th,td){padding:7px 2px;text-align:right;border-bottom:1px solid #dedee4}
+#gen .bpMetrics th:first-child{text-align:left}
+#gen .bpMiss{color:#954509}
+#gen .bpBar{border-left:4px solid #0071e3;padding:6px 12px;background:#e9f2ff;margin:8px 0}
+@media(max-width:550px){#gen #bpPanel{padding:12px}.bpRow{font-size:13px;gap:4px}#gen .bpRow input{padding:8px 2px;appearance:textfield}#gen .bpRow input::-webkit-inner-spin-button{appearance:none}#bpBadge{display:block;float:none;margin-top:5px}#gen .bpMetrics{font-size:12px}}

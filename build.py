@@ -11,7 +11,7 @@ for b in result['branches']:
     assert replay(b['policy'],list(stream())[:140])==b['trace'][:140]
 
 page=(root/'view.html').read_text(encoding='utf-8-sig')
-for slot,name in [('__MINE_HTML__','mine.html'),('__MINE_CSS__','mine.css'),('__WEEKS_JS__','weeks.js'),('__MINE_JS__','mine.js'),('__CALENDAR_JS__','calendar.js'),('__STORY_JS__','story.js'),('__STORY_HTML__','story.html'),('__STORY_CSS__','story.css'),('__ATLAS__','atlas.js'),('__SKIN__','skin.css'),('__CHOICE_JS__','choice.js'),('__CHOICE_CSS__','choice.css'),('__CHOICE_HTML__','choice.html'),('__FORK_CORE__','counterfactual.js'),('__CONDITIONS_HTML__','conditions.html'),('__CONDITIONS_CSS__','conditions.css'),('__RESILIENCE__','resilience.js'),('__CONDITIONS_JS__','conditions.js'),('__RECEIPT__','receipt.js'),('__FOLLOWUP__','followup.js'),('__PANEL__','panel.js'),('__EVOLUTION__','evolution.js')]:
+for slot,name in [('__GEN_HTML__','gen.html'),('__GEN_CSS__','gen.css'),('__BP_HTML__','blueprint.html'),('__BP_CSS__','blueprint.css'),('__BP_CORE__','blueprint.js'),('__BP_INPUT__','blueprint-input.js'),('__GEN_CORE__','genetics.js'),('__GEN_UI__','gen-ui.js'),('__BP_UI__','blueprint-ui.js'),('__TRUST_HTML__','trust.html'),('__TRUST_CSS__','trust.css'),('__TRUST_JS__','trust.js'),('__MINE_HTML__','mine.html'),('__MINE_CSS__','mine.css'),('__WEEKS_JS__','weeks.js'),('__MINE_JS__','mine.js'),('__CALENDAR_JS__','calendar.js'),('__STORY_JS__','story.js'),('__STORY_HTML__','story.html'),('__STORY_CSS__','story.css'),('__ATLAS__','atlas.js'),('__SKIN__','skin.css'),('__CHOICE_JS__','choice.js'),('__CHOICE_CSS__','choice.css'),('__CHOICE_HTML__','choice.html'),('__FORK_CORE__','counterfactual.js'),('__CONDITIONS_HTML__','conditions.html'),('__CONDITIONS_CSS__','conditions.css'),('__RESILIENCE__','resilience.js'),('__CONDITIONS_JS__','conditions.js'),('__RECEIPT__','receipt.js'),('__FOLLOWUP__','followup.js'),('__PANEL__','panel.js'),('__EVOLUTION__','evolution.js')]:
     page=page.replace(slot,(root/name).read_text(encoding='utf-8-sig'))
 field=json.loads((root/'field.json').read_text())
 from audit import audit
@@ -26,7 +26,17 @@ proof=json.loads((root/'proof.json').read_text())
 assert proof['synthetic'] is True and proof['checks']==dict(readFixture='allowed',appendFixture='PermissionError',readOutside='PermissionError',writeInputs='PermissionError')
 if proof['experiment']!=report or proof['stress']!=verify():
     raise ValueError('Mismatch between the experiment and the OpenShell report. Re-audit with month_probe.py --proof.')
-for slot,value in [('__SECURED__',secured),('__PROOF__',proof),('__BENCH__',json.loads((root/'bench.json').read_text())),('__TUNED__',json.loads((root/'refinement.json').read_text())),('__CATALOG__',[[name,*values] for name,values in zip(LABELS,OPTIONS)]),('__DATA__',result),('__FIELD__',field)]:
+from trust_audit import validate as audit_trust
+trust=json.loads((root/'trust-run.json').read_text(encoding='utf8'))
+audit_trust(trust)
+def recorded(name):return json.loads((root/name).read_text(encoding='utf8'))
+import subprocess
+league=json.loads(subprocess.check_output(['node',root/'adviser_league.cjs',root/'gen-league.json']))
+league['log']=recorded('gen-league.json')
+if 'exam' not in league:raise ValueError('Incomplete adviser league')
+from gen_audit import check
+check(recorded('gen-advice.json'),recorded('gen-mxc.json'))
+for slot,value in [('__GEN_LEAGUE__',league),('__GEN_ADVICE__',recorded('gen-advice.json')),('__GEN_MXC__',recorded('gen-mxc.json')),('__GEN_RESULTS__',recorded('gen-results.json')),('__TRUST_RUN__',trust),('__SECURED__',secured),('__PROOF__',proof),('__BENCH__',json.loads((root/'bench.json').read_text())),('__TUNED__',json.loads((root/'refinement.json').read_text())),('__CATALOG__',[[name,*values] for name,values in zip(LABELS,OPTIONS)]),('__DATA__',result),('__FIELD__',field)]:
     page=page.replace(slot,json.dumps(value,separators=(',',':')).replace('<',r'\u003c'))
 (root/'LifeBranch.html').write_text(page,encoding='utf8')
 # GitHub Pages publishes only docs/. Keep the original file usable offline.
@@ -35,7 +45,7 @@ public.mkdir(exist_ok=True)
 if "const accessKey=''" not in page or "connect-src" in page:
     raise ValueError('Expected the standalone build without a local service.')
 sharing="""<title>LifeBranch — One life. Many paths.</title>
-<meta name="description" content="Replay a month of decisions with OpenClaw. Watch one timeline split into twelve paths and try a different choice for yourself.">
+<meta name="description" content="Natural selection for AI agents. Explore family time, income limits and calendar permissions with OpenClaw and NVIDIA OpenShell.">
 <meta property="og:title" content="LifeBranch — One life. Many paths.">
 <meta property="og:description" content="Follow seven versions of Alex through the same month. Revisit any fork and see what changes.">
 <meta property="og:type" content="website">

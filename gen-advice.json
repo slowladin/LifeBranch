@@ -1,0 +1,212 @@
+[
+  {
+    "role": "Strategist",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.94,
+    "context": "Start with all genes at 5 on a 0 to 10 scale. Keep dinner protected and balance cash and time."
+  },
+  {
+    "role": "Opportunist",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.78,
+    "context": "Start with all genes at 5 on a 0 to 10 scale. Keep dinner protected and balance cash and time."
+  },
+  {
+    "role": "Guardian",
+    "round": 0,
+    "edit": [
+      7,
+      3,
+      0,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.81,
+    "context": "Start with all genes at 5 on a 0 to 10 scale. Keep dinner protected and balance cash and time."
+  },
+  {
+    "role": "Minimalist",
+    "round": 0,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.8,
+    "context": "Start with all genes at 5 on a 0 to 10 scale. Keep dinner protected and balance cash and time."
+  },
+  {
+    "role": "Explorer",
+    "round": 0,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.8,
+    "context": "Start with all genes at 5 on a 0 to 10 scale. Keep dinner protected and balance cash and time."
+  },
+  {
+    "role": "Strategist",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.88,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Opportunist",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.75,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Guardian",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.88,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Minimalist",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.73,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Explorer",
+    "round": 1,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.81,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Strategist",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.67,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Opportunist",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.72,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Guardian",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.73,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Minimalist",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.73,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  },
+  {
+    "role": "Explorer",
+    "round": 2,
+    "edit": [
+      0,
+      3,
+      1,
+      -3
+    ],
+    "attempts": 1,
+    "route": "infer",
+    "seconds": 4.72,
+    "context": "Validation leader on synthetic weeks. Genes 6,2,6,10,0,0,5,2,2,5. Average EUR 205, free hours 12.5, career 9.7, social 10.2, denied 0. Weakest environment Cash crunch. Improve the weakest tradeoff."
+  }
+]

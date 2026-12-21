@@ -1,0 +1,21 @@
+<details id="bpPanel">
+<summary>Life Blueprint <span id="bpBadge">Set your own limits</span></summary>
+<p>What would you like to make room for?</p>
+<textarea id="bpText" aria-label="Describe your goals" spellcheck="false" maxlength="700" autocomplete="off" placeholder="More time with family, earn at least €4,000 a month, work at most 40 hours a week."></textarea>
+<div class="bpActions"><button id="bpRead">Draft from text</button><button id="bpReset">Example</button><button id="bpClear">Clear ranges</button></div>
+<p id="bpPrivacy">English or Russian, one goal per comma. Drafting replaces the ranges below. Check all fields before applying. Your words stay in this tab.</p>
+<p id="bpStatus" role="status"></p>
+<form id="bpForm">
+<label>Main goal <select id="bpGoal"></select></label>
+<div id="bpRows"><div class="bpRow"><b>Measure</b><b>Min</b><b>Target</b><b>Max</b></div></div>
+<div id="bpInterval">
+<div class="bpActions"><label>Adjust interval <select id="bpMetric"></select></label><output id="bpValues"></output></div>
+<div class="bpTrack"><input type="range" id="bpLow" aria-label="Set minimum"><input type="range" id="bpHigh" aria-label="Set maximum"></div>
+</div>
+<p>Leave a field empty to skip it. Every minimum and maximum must hold. Targets guide selection.</p>
+<div class="bpActions"><label><input id="bpSunday" type="checkbox" checked> No work on Sundays</label><label><input id="bpDinner" type="checkbox" checked> Protect daily family dinner</label></div>
+<p>Four-week months. Your regular job pays €2,400 for 20 hours a week. Extra shifts require work access. Draft access has no effect on this model. Each day includes four hours of routine tasks. Family time includes protected dinners and excludes solo leisure. Sleep varies by policy from six to ten hours.</p>
+<div class="bpActions"><button type="button" id="bpAI" hidden>Ask local OpenClaw about these values</button><button class="genBlue" type="submit">Confirm &amp; evolve</button><button type="button" id="bpOff">Use standard simulation</button></div>
+<p id="bpError" role="alert"></p>
+</form>
+</details><div id="bpSummary" hidden></div>

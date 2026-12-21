@@ -26,3 +26,5 @@ LifeBranch-report-*.txt
 *.ics
 !fixtures/busy.ics
 week-check*.html
+Trust-Lab-*.html
+Trust-Lab-*.json

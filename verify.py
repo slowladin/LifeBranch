@@ -44,7 +44,9 @@ if __name__=='__main__':
     print('PASS: Python journal, schema and numeric boundaries.')
     subprocess.run([sys.executable,'-I','-B','build.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_week.py'],cwd=ROOT,check=True)
-    for name in ['week-tests.cjs','verify-council.cjs','test.cjs','checks.cjs','benchmark.cjs']:
+    subprocess.run([sys.executable,'-I','-B','test_trust.py'],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'-I','-B','test_blueprint.py'],cwd=ROOT,check=True)
+    for name in ['blueprint-tests.cjs','gen-tests.cjs','genetics.cjs','week-tests.cjs','verify-council.cjs','test.cjs','checks.cjs','benchmark.cjs']:
         subprocess.run(['node',name],cwd=ROOT,check=True)
     trace=ROOT/'live-sample.json'
     if trace.exists():print('Verified live log:',audit(json.loads(trace.read_text()))['ledgers'],'ledgers')

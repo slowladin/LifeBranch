@@ -1,6 +1,7 @@
 .brand{background:none;padding:0;border-radius:4px;color:var(--ink)}
 .brand:enabled:hover{background:none}
 #story{width:min(1060px,91%);margin:clamp(28px,5vh,68px) auto 0;text-align:center;padding-bottom:38px;border-bottom:1px solid var(--line)}
+.storyTag{font-weight:600;color:#0066c8;font-size:15px;margin-bottom:8px}
 #storyTitle{letter-spacing:-.055em;font-size:clamp(44px,5vw,76px)}
 #storyTitle span{color:#006bd7}
 .storyLead{max-width:640px;margin:12px auto 26px;color:var(--sub);font-size:clamp(17px,1.56vw,21px);line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
@@ -28,7 +29,8 @@
 .storyNote p{font-size:14px;margin:0}
 @media(max-width:680px){
  #story{margin-top:24px;padding-bottom:24px}
- #storyTitle{font-size:clamp(29px,8.35vw,46px)}
+ .storyTag{font-weight:600;color:#0066c8;font-size:15px;margin-bottom:8px}
+#storyTitle{font-size:clamp(29px,8.35vw,46px)}
  .storyLead{font-size:16px;margin:9px auto 18px;max-width:390px}
  .storyView{border-radius:22px;padding:15px 16px}
  .storyStatus{font-size:13px}
