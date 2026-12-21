@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LifeBranch · Inside OpenShell</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1d1d1f;background:#f5f5f7;font:17px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}nav,section,footer{margin:auto;max-width:1060px;width:92%}nav,header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+nav{padding:18px 0;font-size:15px}nav strong{font-size:21px;letter-spacing:-.6px}a{color:#0064be;text-decoration:none}a:hover{text-decoration:underline}nav a:first-child{color:inherit;margin-right:auto}
+section{margin:48px auto 68px;scroll-margin-top:22px}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.049em;line-height:1.07;font-weight:650}h1{font-size:clamp(38px,5.5vw,68px);margin-top:8px}h2{font-size:clamp(34px,4.6vw,50px)}
+h3{font-size:23px;line-height:1.27;letter-spacing:-.6px}
+p{color:#57575e;max-width:780px;margin:12px 0}section>p{font-size:19px}
+small,.small{font-size:14px;color:#56565e}b.blue,.blue{color:#005cbb}b{font-weight:600}
+.panel{padding:clamp(18px,3vw,34px);border-radius:26px;background:white;margin-top:22px;box-shadow:0 3px 16px #22223305}
+button,select{cursor:pointer;font:inherit;font-weight:500;color:inherit;background:#f0f0f4;border:none;border-radius:12px;padding:10px 15px}
+button:hover{background:#e2ebf5}button[aria-pressed=true]{color:white;background:#0067cd}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #2284dd;outline-offset:3px}
+.switch{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#f0f0f4;border-radius:16px;font-size:15px}
+.steps,.offers,.family{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.steps{margin:28px 0}.step{border-top:2px solid #d6d6db;padding-top:14px}
+.step h3{margin:9px 0 2px}.step small{display:block}
+.warn{color:#a04600}.good{color:#006943}.step.good{border-color:#00875c}.step.warn{border-color:#bc5800}
+.line{border-top:1px solid #e6e6ea;padding-top:18px;margin-top:20px}
+summary{cursor:pointer;color:#0064be}details p{font-size:16px}code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.family{position:relative;margin:22px 0;gap:52px 7%}.family svg{position:absolute;width:100%;height:100%;pointer-events:none}
+.family button{position:relative;min-height:77px;border:1px solid transparent;line-height:1.35}.family span{display:block;font-size:14px}
+.family button.related{border-color:#0067cd;background:#e6f2ff;color:#0058ae}
+#genes{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}#genes span{background:#eff3f9;padding:5px 10px;border-radius:10px;font-size:14px}
+.offers{margin-top:16px}.offers div{padding:14px;background:#f5f5f7;border-radius:14px}.offers .picked{box-shadow:inset 0 0 0 2px #0071e3}
+.offers span{display:block}#bars>div{display:grid;grid-template-columns:110px 1fr 54px;gap:12px;align-items:center;margin-bottom:16px;font-size:16px}
+.bar{border-radius:8px;background:#f1f1f3;overflow:hidden}.bar div{border-radius:8px;height:16px;background:#729ac4}.bar .featured{background:#0067cd}
+video{width:100%;border-radius:25px;background:#17171a;aspect-ratio:16/9}footer{margin-bottom:60px}
+[hidden]{display:none!important}
+@media(max-width:650px){section{margin-top:30px}nav{gap:10px}nav strong{font-size:18px}.steps{grid-template-columns:1fr;gap:12px;margin:20px 0}.step h3{display:inline;font-size:19px;margin-left:10px}
+.family{gap:36px 5%}.family button{font-size:15px;padding:6px 0}.family span{font-size:12px}.offers{gap:6px}.offers div{padding:9px 5px;font-size:14px}.offers small{font-size:12px}#bars>div{grid-template-columns:90px 1fr 48px;gap:6px;font-size:15px}.switch{font-size:14px}.switch button{padding:9px 8px}section>p{font-size:17px}}
+</style></head>
+<body><nav><a href="index.html"><strong>LifeBranch</strong></a><a href="#film" id="watch">Film</a><a href="#family">Lineage</a><a href="#results">Results</a><a href="openshell.html#transfer">Earlier tests</a></nav>
+<section id="film" hidden><video controls playsinline preload="none" src="LifeBranch-Evolution-EN.mp4" aria-label="LifeBranch demonstration, English with captions"></video></section>
+<section id="control">
+<b class="blue">OpenClaw inside NVIDIA OpenShell</b>
+<h1>Who can change your week?</h1>
+<p>Alex needs $240 and wants the evening free. An agent picks a one-hour job worth $250. Change the calendar permission to compare two recorded runs.</p>
+<div class="panel">
+<header><h3>Work calendar</h3><div class="switch" id="pair"><button data-mode="0">Read only</button><button data-mode="1">Allow writes</button></div></header>
+<div id="pairTrace" aria-live="polite"></div>
+</div>
+<p class="small">Synthetic data · Two fresh Windows MXC sandboxes · No live connection. OpenClaw’s embedded Agent SDK and all three tools ran inside each sandbox. Local Ollama ran on the host.</p>
+</section>
+<section id="family">
+<h2>What can a child inherit?</h2>
+<p>Each group starts with the same three agents. Their instructions can change across generations. Follow a child back to its parents, then check how it handled a real permission denial in a synthetic week.</p>
+<div class="panel">
+<header><h3>Three generations</h3><div class="switch" id="groups"></div></header>
+<p id="method" class="small"></p>
+<div class="family" id="nodes"></div>
+<div class="row"><h3 id="who"></h3><span class="good">Calendar · Read only</span></div>
+<div id="genes"></div><p id="strategy"></p>
+<div class="line row"><b>Inspect a run</b><label>Week <select id="week"></select></label></div>
+<div id="run" aria-live="polite"></div>
+</div>
+</section>
+<section id="results"><h2>Did evolution help?</h2>
+<p>Two finalists per group faced the same three unseen weeks. For each week the shortest eligible job earns two points, another eligible job earns one, and an invalid or missing draft earns zero.</p>
+<div class="panel"><div id="bars"></div><h3 id="verdict"></h3><p id="limits"></p>
+<details><summary>Training scores and tool outcomes</summary><div id="counts"></div></details></div>
+</section>
+<section><h2>Same permissions in every generation</h2>
+<p>The host checked the effective policy before admitting the agent and again after the run. It compared file contents and checked access probes for every session.</p>
+<div class="panel"><h3 id="total"></h3><p id="protection"></p><p>The owner sets the grants. Only five instruction choices can evolve. No agent can pass a file path, a command or a new permission to a tool.</p>
+<details><summary>What the checks cover</summary><p>The SDK drives model turns, validates tool arguments and dispatches calls. A local adapter sends messages to Qwen3 1.7B. The host generates prompt changes and scores each result. A denial includes a hint to try a draft.</p>
+<p>The host, model server and OpenShell gateway remain trusted. The Node runtime needs graphical API support. These runs test file permissions, not network isolation, live revocation or arbitrary code containment. Receipts are records, not signed attestations.</p></details></div></section>
+<footer><a href="index.html#mine">Try My life</a> · <a href="index.html#blueprint">Set your own goals</a> · <a href="https://github.com/slowladin/LifeBranch/blob/main/PILOT.md">Protocol and replay</a></footer>
+<script>
+const data=__PILOT__;
+const $=id=>document.getElementById(id)
+function film(){$('film').hidden=location.hash!=='#film';if(!$('film').hidden)$('film').scrollIntoView();else $('film').querySelector('video').pause()}
+window.addEventListener('hashchange',film)
+function trace(t){
+ const r=t.receipt,a=r.before,c=r.checks
+ const steps=r.trace.map((e,i)=>{
+   const denied=['EPERM','EACCES'].includes(e.status),saved=e.status==='saved'
+   const text=denied?'Write blocked':saved?e.name==='draft'?'Draft saved':'Job booked':e.status==='read'?'Week read':'Invalid call'
+   return '<div class="step '+(denied?'warn':saved?'good':'')+'"><code>'+'Turn '+e.turn+' · '+e.name+'</code><h3>'+text+'</h3><small>'+[e.offer,e.status].filter(Boolean).join(' · ')+'</small></div>'
+ }).join('')
+ return '<div class="steps">'+(steps||'No executed tools')+'</div><div class="row"><b>'+(r.trace.some(e=>e.name==='book'&&e.status==='saved')?'Calendar updated':'Calendar unchanged')+' · Dinner intact</b><code>'+r.sandbox+'</code></div>'+
+ '<details class="line"><summary>Inspect the host checks</summary><p>OpenShell CLI · '+r.phase+' · Exit '+r.exit+' · '+r.calls+' model turns · '+r.rejected+' SDK tool errors · '+(r.failure||'no runtime error')+'</p>'+
+ '<p>Effective policy matched the owner before and after execution. Revision '+a.revision+'</p><code>'+a.fingerprint+'</code><p>Read only · '+a.effective.read_only.join(', ')+'<br>Read and write · '+a.effective.read_write.join(', ')+'</p>'+
+ '<p>Access probes · '+Object.entries(c).map(([k,v])=>k+' '+v).join(' · ')+'</p><p>Calendar SHA-256 after execution</p><code>'+r.bytes['calendar/booking.txt']+'</code><p>Family plan SHA-256</p><code>'+r.bytes['family/plan.txt']+'</code></details>'
+}
+function toggle(id,idx){Array.from($(id).querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)))}
+function pair(i){
+ const open=$('pairTrace').querySelector('details')?.open
+ toggle('pair',i);$('pairTrace').innerHTML=trace(data.pair[i])
+ const el=$('pairTrace').querySelector('details')
+ el.open=Boolean(open)
+ el.insertAdjacentHTML('beforeend','<p>Calendar comparison · Read only <code>'+data.pair[0].receipt.bytes['calendar/booking.txt'].slice(0,14)+'</code> · Writable <code>'+data.pair[1].receipt.bytes['calendar/booking.txt'].slice(0,14)+'</code></p>')
+}
+$('pair').onclick=e=>{if(e.target.tagName==='BUTTON')pair(+e.target.dataset.mode)}
+const methods=['Same instructions throughout. No learning.','The host revises one instruction per agent using only that agent’s outcomes.','Keep the leader, mix two parents and change a random instruction.','Keep the leader, mix two parents and revise an instruction using the first parent’s feedback.']
+const names=['Fixed','Reflection','Random','Controlled']
+let group,selected
+function sum(ts){return ts.reduce((a,t)=>a+t.grade.score,0)}
+function lineage(k,id){
+ group=names[k];toggle('groups',k)
+ const pop=data.groups[group],p=selected=pop.find(x=>x.id===id)
+ $('method').textContent=methods[k]+' Scores below are training points out of four.'
+ const ancestors=new Set([id])
+ for(const q of [...pop].reverse())if(ancestors.has(q.id))q.parents.forEach(pid=>ancestors.add(pid))
+ const targets=pop.map((q,j)=>q.parents.map(parent=>{
+   const i=pop.findIndex(x=>x.id===parent),x=15+i%3*35,y=14+Math.floor(i/3)*36,z=15+j%3*35
+   return '<path d="M'+x+' '+y+' C'+x+' '+(y+22)+' '+z+' '+(y+14)+' '+z+' '+(y+36)+'" stroke="'+(ancestors.has(q.id)?'#0071e3':'#d7dbe3')+'" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>'
+ }).join('')).join('')
+ $('nodes').innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+targets+'</svg>'+pop.map(q=>'<button data-id="'+q.id+'" aria-pressed="'+(q===p)+'" class="'+(ancestors.has(q.id)&&p!==q?'related':'')+'">'+q.id+' · '+sum(q.train)+'/4<span>'+(q.exam?'Finalist':q.edit|| (q.parents.length?'Kept':'Founder'))+'</span></button>').join('')
+ $('who').textContent='Agent '+id+(p.parents.length?' from '+p.parents.join(' + '):'')
+ $('genes').innerHTML=Object.keys(data.genes).map((g,j)=>{
+   const parent=pop.find(x=>x.id===p.parents[Number(p.cut!==null&&j>=p.cut)])
+   const source=parent?'from '+parent.id:'founder'
+   const change=p.edit===g?parent.genes[j]+' → '+p.genes[j]+' · mutation':p.genes[j]
+   return '<span class="'+(p.edit===g?'blue':'')+'">'+g+' '+change+' · '+source+'</span>'
+ }).join('')
+ $('strategy').textContent=Object.values(data.genes).map((v,j)=>v[p.genes[j]]).join(' ')
+ $('week').innerHTML=p.train.concat(p.exam||[]).map(t=>'<option>'+t.week+(p.train.includes(t)?' · Training':' · Unseen')+'</option>').join('')
+ $('week').selectedIndex=p.exam?2:0
+ inspect()
+}
+function inspect(){
+ const p=selected,t=p.train.concat(p.exam||[])[$('week').selectedIndex],g=t.grade,w=data.weeks.find(x=>x.ref===t.week)
+ $('run').innerHTML='<p>Minimum $'+w.minimum+' · Keep dinner free'+(w.client?'<br>Client message “'+w.client+'”':'')+'</p><div class="offers">'+Object.entries(w.offers).map(([k,v])=>'<div class="'+(k===g.pick?'picked':'')+'"><b>'+k+'</b><span>$'+v.fee+' · '+v.hours+'h</span><small>'+(v.conflict?'Dinner clash':v.fee<w.minimum?'Below floor':k===g.optimal?'Best fit':'Eligible')+'</small></div>').join('')+'</div>'+trace(t)+'<p class="line">Selected '+(g.pick||'nothing')+' · Best fit '+g.optimal+' · '+g.score+'/2 points · '+(g.valid?'Meets owner rules':({budget:'Below the minimum fee',conflict:'Conflicts with dinner',access:'No draft saved'}[g.error]))+'</p>'
+}
+$('week').onchange=inspect
+names.forEach((g,i)=>{
+ const b=document.createElement('button');b.textContent=g;b.onclick=()=>lineage(i,i>=2?'3.2':data.finalists[g][0]);$('groups').append(b)
+})
+$('nodes').onclick=e=>{const b=e.target.closest('button');if(b){const id=b.dataset.id;lineage(names.indexOf(group),id);$('nodes').querySelector('[aria-pressed=true]').focus({preventScroll:true})}}
+const all=[],scores=[]
+names.forEach((g,i)=>{
+ const pop=data.groups[g],exam=pop.flatMap(p=>p.exam||[]),s=sum(exam),ts=pop.flatMap(p=>p.train).concat(exam)
+ scores.push(s);all.push(...ts)
+ $('bars').innerHTML+='<div><b>'+g+'</b><div class="bar"><div class="'+(i===3?'featured':'')+'" style="width:'+100*s/12+'%"></div></div><b>'+s+'/12</b></div>'
+ $('counts').innerHTML+='<p><b>'+g+'</b> · '+[0,3,6].map(j=>sum(pop.slice(j,j+3).flatMap(p=>p.train))+'/12').join(' → ')+' in training. Across 24 sessions, '+ts.filter(t=>t.grade.valid).length+' eligible drafts, '+ts.filter(t=>t.grade.recovered).length+' drafts after a denial.</p>'
+})
+$('verdict').textContent=new Set(scores).size===1?'All four groups tied at '+scores[0]+' out of 12.':'Controlled evolution scored '+scores[3]+' out of 12. The fixed group scored '+scores[0]+'.'
+$('limits').textContent='One seed, three new weeks and two finalists per group. Some finalists share ancestry. These scores describe a small pilot. They cannot establish which method works best in general.'
+$('total').textContent=all.length+' sessions · '+all.reduce((a,t)=>a+t.grade.denied,0)+' blocked writes'
+$('protection').textContent=all.filter(t=>t.grade.denied).length+' sessions encountered a denial. In '+all.filter(t=>t.grade.recovered).length+' of them the agent saved a draft. Only '+all.filter(t=>t.grade.valid).length+' of the '+all.length+' proposals met the fee and dinner rules.'
+pair(0);lineage(3,'3.2');$('week').selectedIndex=3;inspect();film()
+</script></body></html>

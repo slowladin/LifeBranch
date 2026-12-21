@@ -61,7 +61,7 @@ footer="""<footer style="width:min(1060px,91%);margin:24px auto;text-align:cente
 site=page.replace('<title>LifeBranch · Alex</title>',sharing,1)
 site=site.replace("default-src 'none';","default-src 'none'; img-src data:;",1)
 site=site.replace('<script>',footer+'\n<script>',1)
-film='<a href="openshell.html#film" style="color:var(--blue)">Watch the demo · 2:17</a>'
+film='<a href="inside.html#film" style="color:var(--blue)">Watch the demo</a> · <a href="inside.html" style="color:var(--blue)">OpenClaw inside OpenShell</a>'
 site=site.replace('Each different decision creates a new path.</p>','Each different decision creates a new path. '+film+'</p>',1)
 site=site.replace('watch the consequences unfold.</p>','watch the consequences unfold. <a style="color:var(--blue)" href="openshell.html">See the separate 24-invitation test</a></p>',1)
 if film not in site or 'href="openshell.html"' not in site:raise ValueError('Missing film links')
@@ -78,6 +78,11 @@ if template.count('__TRANSFER__')!=1 or linked['inference']['choice']!='draft':
     raise ValueError('Transfer recording does not match the report')
 report=report.replace('__TRANSFER__',json.dumps(linked,separators=(',',':')).replace('<',r'\u003c'))
 (public/'openshell.html').write_text(report,encoding='utf8')
+from pilot import replay
+pilot=replay(recorded('pilot.json'))
+pilot_template=(root/'inside.html').read_text(encoding='utf8')
+if pilot_template.count('__PILOT__')!=1:raise ValueError('Missing pilot slot')
+(public/'inside.html').write_text(pilot_template.replace('__PILOT__',json.dumps(pilot,separators=(',',':')).replace('<',r'\u003c')),encoding='utf8')
 if sharing not in site or footer not in site:
     raise ValueError('Missing metadata or source link in Pages build')
 (public/'index.html').write_text(site,encoding='utf8')

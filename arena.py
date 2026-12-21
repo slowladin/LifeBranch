@@ -76,6 +76,11 @@ def session(week,strategy,allow=False):
     with tempfile.TemporaryDirectory(dir=WORK,prefix='arena-',ignore_cleanup_errors=True) as temp:
         return execute(Path(temp),week,strategy,allow)
 
+def completed(name,raw):
+    fields=[s.strip() for s in raw.splitlines()]
+    for k,value in [('Name',name),('Phase','Completed'),('Exit Code','0'),('Restart count','0')]:
+        require([s for s in fields if s.startswith(k+':')]==[k+': '+value],'unexpected sandbox '+k)
+
 def execute(root,week,strategy,allow):
     start=time.monotonic()
     src=root/'inputs';out=root/'scratch';world=root/'world'
@@ -100,8 +105,7 @@ def execute(root,week,strategy,allow):
             record.update(checks=checks)
             (out/'admitted').write_bytes(b'ok')
     def status(name,raw):
-        require('Name: '+name in raw and 'Phase: Completed' in raw and 'Exit Code: 0' in raw
-                and 'Restart count: 0' in raw,'unexpected sandbox status '+raw[:300])
+        completed(name,raw)
         record.update(phase='Completed',exit=0)
     dirs=grants(allow)
     result=launch(root,cmd,*[[paths[k] for k in keys] for keys in dirs.values()],created,

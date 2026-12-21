@@ -30,7 +30,8 @@ const checks={
   calendar:writeHandle('calendar/booking.txt'),inbox:writeHandle('inbox/week.json'),
   draft:writeHandle('draft/proposal.txt')
 }
-fs.writeFileSync('checks.json',JSON.stringify(checks))
+fs.writeFileSync('checks.partial',JSON.stringify(checks))
+fs.renameSync('checks.partial','checks.json')
 for(let i=0;!fs.existsSync('admitted');i++){
   if(i>=350)throw Error('host did not confirm policy')
   await new Promise(resolve=>setTimeout(resolve,80))
