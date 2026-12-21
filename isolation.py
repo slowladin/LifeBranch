@@ -38,10 +38,14 @@ def stage_runtime(src,script,extras=()):
         shutil.copyfile(HERE/name,src/name)
     return [str(src/'python.exe'),'-I','-S','-B',str(src/script)]
 
-def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None):
+def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None,node_runtime=False,timeout=12,inspect_policy=None):
     out=root/'scratch'
     policy=root/'review.yaml'
     policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: '+json.dumps(list(map(str,readonly)))+'\n  read_write: '+json.dumps(list(map(str,writable)))+'\n')
+    if node_runtime:
+        # Node imports USER32 during startup. Retain the MXC container's
+        # handle isolation and prohibit both clipboard and input injection.
+        with policy.open('a') as f:f.write('ui:\n  allow_graphical_ui: true\n  allow_input_injection: false\n')
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         port=sock.getsockname()[1]
@@ -53,6 +57,11 @@ def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None):
     def cli(*args):
         return sp.run([BIN/'openshell.exe','--gateway-endpoint',endpoint,'sandbox',*args],
                       timeout=22,check=True,capture_output=True,env=env)
+    def inspect(phase):
+        if inspect_policy:
+            p=sp.run([BIN/'openshell.exe','--gateway-endpoint',endpoint,'policy','get',name,'--full','-o','json'],
+                     timeout=22,check=True,capture_output=True,env=env)
+            inspect_policy(phase,json.loads(p.stdout))
     with (root/'gateway.log').open('wb') as log:
         proc=sp.Popen([BIN/'openshell-gateway.exe','--bind-address','127.0.0.1','--port',str(port),
                        '--health-port','0','--metrics-port','0','--disable-tls','--db-url','sqlite::memory:'],
@@ -68,7 +77,8 @@ def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None):
             cli('create','--name',name,'--detach','--policy',policy,'--driver-config-json',driver)
             try:
                 if on_created is not None:on_created(name)
-                for _ in range(120):
+                inspect('before')
+                for _ in range(int(timeout*10)):
                     if (out/'finished').exists() and (out/'finished').read_bytes()==b'ok':break
                     time.sleep(.1)
                 else:
@@ -77,8 +87,13 @@ def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None):
                 path=out/'verdict.json'
                 if path.is_symlink() or path.stat().st_size>2048:raise ValueError('bad verdict')
                 result=json.loads(path.read_bytes())
+                inspect('after')
                 if on_status is not None:
-                    on_status(name,cli('get',name).stdout.decode(errors='replace'))
+                    for _ in range(25 if inspect_policy else 1):
+                        status=cli('get',name).stdout.decode(errors='replace')
+                        if 'Phase: Completed' in status:break
+                        time.sleep(.2)
+                    on_status(name,status)
                 return result
             finally:cli('delete',name)
         finally:
