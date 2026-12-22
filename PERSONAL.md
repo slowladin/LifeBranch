@@ -6,7 +6,7 @@ Set the priorities that guide selection. Let scheduling strategies evolve under 
 
 ## Start
 
-**New in 0.8** · In the demo, open **Permissions** to examine a separate synthetic OpenClaw study. Inspect a recorded sandbox, toggle a hypothetical policy or select G3 for the owner limit check. See [PERMISSIONS.md](PERMISSIONS.md) for reproduction. This view does not change your chosen adviser, journal format or application permissions. The video covers 0.7.
+**New in 0.8** · In the demo, open **Permissions** to examine a separate synthetic OpenClaw study. In the [Gateway control](GATEWAY.md), compare two pairs. With Demo-AI, run the selected child on a fixed synthetic offer. The [earlier study](PERMISSIONS.md) includes the hypothetical policy and G3 owner check. This view does not change your chosen adviser, journal format or application permissions. The new video covers all three experiments.
 
 - **Windows portable** — extract the whole folder. Start LifeBranch-Personal.exe for a saved journal, or Demo.cmd for a disposable example. Keep the _internal directory beside the executable. The portable folder includes Python. It does not include NVIDIA drivers, OpenShell, OpenClaw, model weights, a gateway configuration or credentials.
 - **From source** — run `python -I -B personal.py` with CPython 3.10+ and SQLite, or double-click LifeBranch-Personal.cmd on Windows where python is on PATH. Use `python -I -B personal.py --demo` for temporary sample data. The ordinary planner needs no API key or remote service.

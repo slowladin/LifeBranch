@@ -1,0 +1,49 @@
+.gMain{margin-top:22px;overflow-wrap:anywhere}
+.gTabs{display:flex;gap:22px;border-bottom:1px solid #e6e9ef}
+.gTabs button{background:transparent;padding:9px 0;color:#626877;border-radius:0;font-size:15px;letter-spacing:-.02em;border-bottom:2px solid transparent}
+.gTabs [aria-pressed=true]{color:var(--income);border-color:currentColor}
+.gWhich{margin-top:14px}
+.gEarlier{display:flex;justify-content:space-around;gap:6px;margin-top:24px;padding:24px 8px;text-align:center;background:#f5f7fb;border-radius:20px;font-size:clamp(12px,2cqw,20px)}
+.gEarlier>div{flex:1}
+.gEarlier strong{font-size:clamp(24px,6cqw,51px);display:block;letter-spacing:-.05em;line-height:1.28}
+.gEarlier>div:last-child strong{color:var(--home)}
+.gFocus{padding-top:22px;text-align:center}
+.gFocus>.sSwitch{margin:0 auto 18px}
+.gDiagram{max-width:820px;margin:auto}
+.gParents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5%}
+.gCard{display:grid;justify-items:center;align-content:center;gap:6px;border-radius:22px;padding:17px 8px;background:#edf5ff;color:#115690}
+.gFamily,.gProfile{background:#e8f7f1;color:#07664f}
+.gProfile{background:#f5faf8;border:1px dashed #7abbaa}
+.gProfile p{margin:5px 0}
+.gCard strong{font-size:clamp(18px,2.7cqw,26px);font-weight:620;letter-spacing:-.04em;line-height:1.13}
+.gCard .bNotes{margin:5px 0;align-items:center}
+.gCard .bNotes span{padding:7px 12px}
+.gName{font-weight:550;font-size:14px}
+.gHash{font-size:14px;letter-spacing:-.012em}
+.gHash code{font:600 15px/1.35 Consolas,monospace}
+.gChild{width:55%;margin:auto;background:#f2effe;color:#6140ac}
+.gDiagram svg{display:block;width:100%;height:clamp(25px,5cqw,44px)}
+.gDiagram path{fill:none;stroke-width:2.5;stroke:#8fbcec;vector-effect:non-scaling-stroke}
+.gDiagram path+path{stroke:#70bba5}
+.gDiagram:has(.gProfile) path{stroke:#70bba5}
+.gOutcome{margin:14px auto 0;color:#484d60;font-size:clamp(14px,2cqw,18px)}
+.gOutcome b{color:#096450}
+@media(prefers-reduced-motion:no-preference){
+ .gDiagram path{animation:gIn .65s ease-out}
+ .gChild,.gOutcome{animation:gAppear .48s .42s both}
+ @keyframes gIn{from{stroke-dasharray:225;stroke-dashoffset:225}to{stroke-dasharray:225;stroke-dashoffset:0}}
+ @keyframes gAppear{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+}
+@container(max-width:680px){
+ .gTabs{gap:10px}.gTabs button{width:50%;font-size:13px}
+ .gCard{padding:12px 5px;gap:4px;border-radius:16px}
+ .gName,.gHash{font-size:12px}.gHash code{font-size:13px;display:block}
+ .gChild{width:83%}.gChild .bNotes{flex-direction:row;align-items:stretch}
+ .gCard .bNotes span{padding:6px}
+ .gMatrix td code{font-size:11px}
+}
+@container(max-width:350px){
+ .gMatrix table,.gMatrix tbody{display:block}.gMatrix thead{display:none}
+ .gMatrix tr{display:grid;grid-template-columns:1fr 1fr}.gMatrix th:first-child{grid-column:span 2;width:100%}
+ .gMatrix td{text-align:left}.gMatrix td:before{content:'A · '}.gMatrix td:last-child:before{content:'B · '}
+}

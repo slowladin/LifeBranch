@@ -285,6 +285,12 @@ class App:
             if self.task and self.task['mode']=='commit' and self.task['status']=='running':
                 check(op in ('read','export','preview'),'Wait for the approved slot.')
             if op in ('booking','child','approve'):return self.start_booking(op,value,rev,rows,day)
+            if op=='gateway_demo':
+                check(self.demo and self.ai_available and not self.inbox and not (self.worker and self.worker.is_alive()),
+                      'Open the fictional demo with the local AI kit and finish any current run.')
+                check(type(value) is str and value in ('mixed','shared'),'Select a synthetic pair.')
+                from gateway_runtime import demo
+                return demo(value)
             if op in ('season_run','season_recorded','season_deny','season_approve'):
                 from season_gate import request,commit_payload,audit,recorded
                 check(self.demo and self.ai_available and not self.inbox and not (self.worker and self.worker.is_alive()),
@@ -497,6 +503,9 @@ class Handler(BaseHTTPRequestHandler):
                '/lineage-data.js':('lineage-data.js','text/javascript'),
                '/personal-lineage.js':('personal-lineage.js','text/javascript'),
                '/season.js':('season.js','text/javascript'),
+               '/gateway.css':('gateway.css','text/css'),
+               '/gateway-data.js':('gateway-data.js','text/javascript'),
+               '/gateway.js':('gateway.js','text/javascript'),
                '/boundary.css':('boundary.css','text/css'),
                '/boundary-data.js':('boundary-data.js','text/javascript'),
                '/boundary.js':('boundary.js','text/javascript'),

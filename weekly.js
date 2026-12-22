@@ -51,6 +51,31 @@ async function seasonAction(id){
  }
  if(id==='seasonAccept')return change('follow_week',w.available,'Today')
  if(id==='seasonDeny'){weeklyTicket=null;await request('season_deny');modal.close();return}
+ if(id==='seasonMixed'||id==='seasonShared'){
+   const shared=id==='seasonShared'
+   const pair=shared?'Shared family note':'Different notes'
+   openBox('Synthetic Gateway test','<p>'+pair+' · Starting OpenClaw inside OpenShell…</p><p class="hint">Please wait for the receipt. This panel stays open while the test runs.</p>')
+   const close=modal.querySelector('[data-action="close"]')
+   const stay=e=>e.preventDefault()
+   modal.addEventListener('cancel',stay)
+   close.disabled=true
+   let r
+   try{
+     r=await request('gateway_demo',shared?'shared':'mixed',AbortSignal.timeout(210000))
+   }catch(error){
+     openBox('Gateway test stopped','<p>No verified receipt was returned. Check the Windows AI kit and try again.</p>')
+     throw error
+   }finally{
+     modal.removeEventListener('cancel',stay)
+     close.disabled=false
+   }
+   if(!modal.open)return
+   const show=v=>esc(String(v))
+   return openBox('Gateway check complete','<p>'+pair+' · '+show(r.sandbox)+' · '+show(r.calls)+' model calls</p>'+
+     '<p>Automatic checks before inference</p><p>Client note · '+show(r.reads.client)+'<br>Family note · '+show(r.reads.home)+'<br>Calendar write handle · '+show(r.calendar)+'</p>'+
+     '<p>Agent tools · '+r.trace.map(show).join(' → ')+'</p><p>Decision · '+show(r.choice)+'</p>'+
+     '<p>Gateway policy · same before and after<br><code>'+show(r.policy)+'</code></p><p class="hint">The temporary files were discarded. No slot was approved.</p>')
+ }
  if(id==='seasonLive'||id==='seasonRecorded'){
    const recorded=id==='seasonRecorded'
    weeklyTicket=null

@@ -97,7 +97,7 @@ const Season=(()=>{
      (view==='Decision'?'<p class="sGoal">Earn at least €200. Keep '+floor+' hours with family. Work up to six hours.</p>':'')+
      '<div class="sBar"><div class="sSwitch">'+tabs.map(t=>option('view:'+t,t,view===t)).join('')+'</div>'+
      (view==='Decision'?option('play','↻ Replay'):'')+'</div>'+
-     (view==='Decision'?tree():view==='Inheritance'?lesson():view==='Access'?access(local):view==='Permissions'?Boundary.panel():research())+
+     (view==='Decision'?tree():view==='Inheritance'?lesson():view==='Access'?access(local):view==='Permissions'?Gateway.panel(local):research())+
      (['Decision','Inheritance'].includes(view)?'<div class="sFilters"><label>Offer<select data-pick="case">'+['Dinner · €240','Lower fee · €190','Weekday · €240','Short job · €220'].map((l,i)=>'<option value="'+i+'" '+(caseId===i?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
       (view==='Decision'?'<label>Rule<select data-pick="arm">'+Object.keys(titles).map(k=>'<option value="'+k+'" '+(arm===k?'selected':'')+'>'+titles[k]+'</option>').join('')+'</select></label>':'')+
       '<label>Tools<select data-pick="order"><option>Original order</option><option '+(reverse?'selected':'')+'>Reverse order</option></select></label></div>'+
@@ -111,19 +111,36 @@ const Season=(()=>{
    host.innerHTML=panel(!document.getElementById('lab'),play)
    if(focus)host.querySelector(focus)?.focus({preventScroll:true})
  }
+ function syncLink(){
+   if(!document.getElementById('lab'))return
+   if(view==='Permissions'||location.hash==='#permissions'){
+     const url=new URL(location.href)
+     url.hash=view==='Permissions'?'permissions':''
+     if(location.href!==url.href)history.replaceState(history.state,'',url.href)
+   }
+ }
+ if(document.getElementById('lab'))window.addEventListener('hashchange',()=>{
+   if(location.hash==='#permissions'||(view==='Permissions'&&!location.hash)){
+     view=location.hash?'Permissions':'Decision'
+     update(null)
+   }
+ })
  document.addEventListener('click',ev=>{
    const target=ev.target.closest('#season [data-season]')
    if(!target)return
    const cmd=target.dataset.season,[k,v]=cmd.split(':')
    if(k==='view'){
      view=v
+     syncLink()
    }
    if(k==='study'){
      view='Permissions'
+     syncLink()
      update('[data-season="view:Permissions"]')
      document.getElementById('season').scrollIntoView({block:'start'})
      return
    }
+   if(k==='gateway')Gateway.select(v)
    if(k==='boundary')Boundary.select(v)
    if(k==='run')run=v
    if(k==='bank')changing=v==='new'

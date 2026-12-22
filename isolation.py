@@ -38,7 +38,7 @@ def stage_runtime(src,script,extras=()):
         shutil.copyfile(HERE/name,src/name)
     return [str(src/'python.exe'),'-I','-S','-B',str(src/script)]
 
-def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None,node_runtime=False,timeout=12,inspect_policy=None,denied_paths=()):
+def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None,node_runtime=False,timeout=12,inspect_policy=None,denied_paths=(),inspect_driver=None):
     out=root/'scratch'
     policy=root/'review.yaml'
     policy.write_text('version: 1\nfilesystem_policy:\n  include_workdir: false\n  read_only: '+json.dumps(list(map(str,readonly)))+'\n  read_write: '+json.dumps(list(map(str,writable)))+'\n')
@@ -56,6 +56,7 @@ def launch(root,cmd,readonly,writable,on_created=None,*,on_status=None,node_runt
     if denied_paths:
         mxc['denied_paths']=[str(p) for p in denied_paths]
     driver=json.dumps({'mxc':mxc})
+    if inspect_driver:inspect_driver(json.loads(driver))
     name='lf-'+secrets.token_hex(5)
     def cli(*args):
         return sp.run([BIN/'openshell.exe','--gateway-endpoint',endpoint,'sandbox',*args],

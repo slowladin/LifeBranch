@@ -4,7 +4,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from arena import HERE, canonical, digest, require
-from boundary_runtime import live, evidence, NOTES, FILES
+from boundary_runtime import evidence, NOTES, FILES
+from gateway_runtime import live,physical,validate_record
 from lineage_engine import founder, goals, order, reproduce, play, rank, scenarios
 from lineage_run import publish_once
 
@@ -14,6 +15,7 @@ SEED=808
 def source_id(legacy=False):
     names=sorted(set(FILES.values())|{'inside.py','boundary_runtime.py','isolation.py','lineage_engine.py','lineage.py','personal_booking.py','arena.py','BOUNDARY.md'})
     def path(n):
+        if n=='isolation.py':return HERE/'fixtures/gateway/original_isolation.py.txt'
         if legacy and n in ('boundary.mjs','boundary_runtime.py'):
             return HERE/'fixtures/boundary-v1'/(n+'.txt')
         return HERE/n
@@ -69,6 +71,7 @@ class Archive:
         self.path=path
         self.collect=collect
         self.source=source_id()
+        self.gateway=collect
         self.seen=set()
         self.lock=threading.Lock()
         self.rows={}
@@ -85,20 +88,30 @@ class Archive:
                 self.source=source_id(legacy=True)
             else:
                 require(all(e.get('guarded') is True for e in self.rows.values()),'mixed runtime versions')
+                self.gateway=any('gateway' in e for e in self.rows.values())
+        if self.gateway:
+            files=['isolation.py','gateway_runtime.py','gateway-resident.mjs','gateway-lineage.mjs','boundary_study.py']
+            self.source=digest(canonical([self.source,[digest((HERE/n).read_bytes().replace(b'\r\n',b'\n')) for n in files]]))
 
     def session(self,label,rights,p):
         key=digest(canonical([self.source,label,rights,p]))
         if self.collect:
             path=self.shards/(label+'.json')
             if path.exists():entry=json.loads(path.read_bytes())
-            else:entry=dict(label=label,request=key,record=live(label,rights,p),guarded=True)
+            else:entry=dict(label=label,request=key,record=live(label,rights,p),guarded=True,gateway=True)
             require(entry.get('guarded') is True,'cannot resume unguarded records')
         else:
             entry=self.rows[label]
         require(entry['request']==key and entry['label']==label,'request mismatch')
         record=entry['record']
-        action=evidence(label,rights,record,p)
-        receipt=record['receipt']
+        if self.gateway:
+            require(entry.get('gateway') is True and set(entry)=={'label','request','record','gateway','guarded'},'mixed gateway records')
+            validate_record(record,label,physical(rights),p)
+            action=record['choice']
+            receipt=dict(record['report'],sandbox=record['sandbox'])
+        else:
+            action=evidence(label,rights,record,p)
+            receipt=record['receipt']
         with self.lock:
             require(receipt['sandbox'] not in self.seen,'reused sandbox')
             self.seen.add(receipt['sandbox'])

@@ -5,7 +5,7 @@ def landing(viewer):
         raise ValueError('Personal viewer header changed')
     head="""<meta name="description" content="Compare five generations of OpenClaw scheduling agents. See what they inherit and what NVIDIA OpenShell blocks.">
 <meta property="og:title" content="LifeBranch — Controlled Agent Evolution">
-<meta property="og:image" content="https://slowladin.github.io/LifeBranch/personal-07.jpg">
+<meta property="og:image" content="https://slowladin.github.io/LifeBranch/personal-08.jpg">
 <meta name="referrer" content="no-referrer">
 <style>
 .publicLinks,footer{display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:15px}
@@ -26,7 +26,7 @@ addEventListener('hashchange',oldDemo)
     links="""<div class="publicLinks">
 <a class="repo" href="https://github.com/slowladin/LifeBranch">GitHub</a>
 <a class="get" href="https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0">Get v0.7</a>
-<a class="film" href="demo.html">Watch demo · 1:59</a>
+<a class="film" href="demo.html">Watch demo · 2 min</a>
 </div>"""
     foot="""<footer><a href="https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0">Download Personal 0.7</a>
 <a href="https://github.com/slowladin/LifeBranch">GitHub</a>

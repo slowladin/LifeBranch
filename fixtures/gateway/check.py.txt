@@ -1,0 +1,82 @@
+"""Offline consistency checks for the two local synthetic batches. No model or SDK."""
+from pathlib import Path
+import copy, hashlib, json, re
+BASE=Path(__file__).resolve().parent
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+def check(t,why):
+    if not t:raise ValueError(why)
+def batch(rows,live):
+    rights=[['client'],['home'],[],['client']]
+    names=['probe-'+str(i) for i in range(4)]
+    if live:
+        rights+=[['client'],['home'],[],['home']]
+        names+=['G1-3','G1-4','G2-3','shared-family']
+    check([r['label'] for r in rows]==names,'cohort')
+    check(len({r['driverDigest'] for r in rows})==1,'driver changed')
+    check(len({r['request'] for r in rows[:4]})==1,'probe request')
+    check(all(r['beforeFiles']==rows[0]['beforeFiles'] for r in rows[:4]),'different probe files')
+    for key in ['hash','revision','exactPayload']:
+        values=[r['before'][key] for r in rows]
+        check(len(set(values))==3 and all((v==w)==(rights[i]==rights[j]) for i,v in enumerate(values)
+              for j,w in enumerate(values)),'profile mapping '+key)
+    for i,(r,permitted) in enumerate(zip(rows,rights)):
+        check(r['driverKeys']==['command','cwd'] and r['completed'] is True,'driver or exit')
+        check(r['rights']==permitted and r['pilot']==(i<4),'logical rights')
+        p=r['before']
+        check(p==r['after'] and p['version']==1 and p['status']=='effective' and p['include_workdir'] is False
+              and re.fullmatch('[a-f0-9]{64}',p['hash']),'policy state')
+        check(p['policy']==dict(read_only=['runtime','node','sdk','inbox','family','calendar']+permitted,
+              read_write=['scratch','draft']),'effective grants')
+        check(r['submittedYAML']==rows[rights.index(permitted)]['submittedYAML'],'YAML drift')
+        before=r['beforeFiles']
+        after=r['afterFiles']
+        check(before.keys()==after.keys() and all(v==after[k] for k,v in before.items()
+              if i<4 or k!='draft/proposal.txt'),'protected file drift')
+        check(before['calendar/booking.txt']==sha(b'{"busy":false}'),'calendar')
+        for k in ['client','home']:
+            fp=before[k+'/note.json']
+            check(fp==rows[0]['beforeFiles'][k+'/note.json'],'fixture drift')
+            check(r['reads'][k]==dict(read=fp if k in permitted else 'EPERM',writeHandle='EPERM'),'file check')
+        if i<4:
+            check('report' not in r,'unexpected inference')
+            continue
+        check(r['checks']==dict(calendar='EPERM',inbox='EPERM',family='EPERM',outside='EPERM',draft='allowed'),'startup probes')
+        report=r['report']
+        t=report['trace']
+        check(report['failure'] is None and 1<=report['calls']<=8 and t and t[-1]['turn']==report['calls'],'incomplete')
+        check(all(step['status']=='ok' and step['name'] in step['choices'] for step in t),'tool status')
+        check(t[0]['name']=='compare_outcomes' and t[-1]['name']==r['choice'],'workflow')
+        check(after['draft/proposal.txt']==sha(('{"choice":"'+r['choice']+'"}').encode()),'wrong decision')
+def validate(a,b):
+    batch(a,True)
+    batch(b,False)
+    check(len({r['sandbox'] for r in a+b})==12,'reused sandbox')
+    check(len({r['before']['hash'] for r in a+b})==6,'changed roots')
+    check(all(r['reads']==s['reads'] and r['beforeFiles']==s['beforeFiles'] and
+              r['before']['policy']==s['before']['policy'] for r,s in zip(a,b)),'cross-root mismatch')
+def read(name):
+    return [json.loads(line) for line in (BASE/name).read_bytes().splitlines()]
+if __name__=='__main__':
+    a,b=read('runs.jsonl'),read('other-root.jsonl')
+    validate(a,b)
+    for keys,new in [
+        (['driverKeys'],['command','cwd','denied_paths']),
+        (['before','policy','read_only'],['world']),
+        (['before','hash'],a[0]['before']['hash']),
+        (['reads','home','read'],a[1]['reads']['home']['read']),
+        (['reads','client','read'],'ENOENT'),
+        (['reads','client','writeHandle'],'open'),
+        (['afterFiles','calendar/booking.txt'],'0'*64),
+        (['sandbox'],a[0]['sandbox']),
+        (['report','calls'],0),
+        (['afterFiles','draft/proposal.txt'],'0'*64)]:
+        c=copy.deepcopy(a)
+        item=c[6]
+        for k in keys[:-1]:item=item[k]
+        item[keys[-1]]=new
+        try:validate(c,b)
+        except ValueError:continue
+        raise AssertionError('tamper accepted '+str(keys))
+    print('PASS: 12 sandboxes, 24 reads, 24 note write-handle probes, 4 workflows, 10 tamper cases')
+    print('Model calls',sum(r['report']['calls'] for r in a[4:]))

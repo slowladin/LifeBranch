@@ -2,11 +2,11 @@
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from boundary_runtime import live
+from gateway_runtime import live
 from season_gate import request
 
 if __name__=='__main__':
     for i,rights in enumerate([['client'],['family'],[]]):
         result=live('pilot'+str(i),rights,request())
-        r=result['receipt']
-        print(rights,result['reads'],r['ms'],r['calls'],r['failure'],[e['name'] for e in r['trace']],flush=True)
+        r=result['report']
+        print(rights,result['reads'],r['calls'],r['failure'],[e['name'] for e in r['trace']],flush=True)

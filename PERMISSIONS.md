@@ -1,6 +1,6 @@
 # LifeBranch Personal 0.8 · Can a child read both notes?
 
-Open **Permissions** in the demo or open [the offline viewer](docs/lineage.html#permissions). It replays a separate synthetic Windows experiment. No model or account is required to inspect it. The original followable advisers and approval flow remain separate. Agent IDs belong to one study and group at a time.
+Open **Permissions → Earlier study** in the demo or [the offline viewer](docs/lineage.html#permissions). The new [Gateway control](GATEWAY.md) is a separate experiment. It replays a separate synthetic Windows experiment. No model or account is required to inspect it. The original followable advisers and approval flow remain separate. Agent IDs belong to one study and group at a time.
 
 ## Follow one crossover
 
@@ -46,7 +46,7 @@ The Windows driver receives a separate sandbox creation argument. For G2-3 the r
 
 The gateway policy fingerprint does not attest those exclusions. The receipts save the requested exclusions and what happened when the process tried to read both known files. The host checks the fixture hashes and exact prospective write effects, including calendar, draft, other protected files and runtime inputs. Each agent can write scratch and its draft. An automatic write probe and a model-selected booking attempt have distinct fields. No approval executor runs in this series.
 
-In the archived 504 runs and three owner checks the host compared the note read results after execution. A faulty exclusion could have exposed a predefined hint to the trusted model before rejection. The synthetic hints are literals in the adapter. The checks concern opening files, not secrecy of those literals. The original adapter and runner are preserved as text in fixtures/boundary-v1. The three shared-permission controls and all new collections use a strengthened runtime. It compares each result with the host's read-only expectation before constructing model context. The host verifies it again after execution. Earlier shards cannot be mixed into a new run.
+In the archived 504 runs and three owner checks the host compared the note read results after execution. A faulty exclusion could have exposed a predefined hint to the trusted model before rejection. The synthetic hints are literals in the adapter. The checks concern opening files, not secrecy of those literals. The original adapter and runner are preserved as text in fixtures/boundary-v1. The three shared-permission controls used a strengthened runtime. It compares each result with the host's read-only expectation before constructing model context. The host verifies it again after execution. Earlier shards cannot be mixed into a new run.
 
 The trusted base includes the host, harness, gateway, Windows driver, SDK, tool code and local model service. A recorded replay checks consistency and pinned bytes. It cannot authenticate a compromised host. This experiment covers the tested file operations. It does not establish network isolation, eliminate inference through outcomes, revoke running sessions or prove the security of arbitrary code. No formal policy proof was run.
 
@@ -62,7 +62,7 @@ python -I -B verify.py
 
 The replay rebuilds requests, evolution, inheritance, file digests, menus and results. A separate truth table checks each permission. The verifier checks the local evidence manifest, derives the browser data and tests both standalone HTML files. The browser test uses Playwright Core and Chrome with a temporary demo only. Run `node boundary-browser.cjs` after installing the browser test dependencies.
 
-An optional live repeat needs the [Windows AI kit](PERSONAL.md), the paths in runtime_paths.py, MXC support for denied_paths, the local Ollama model and a configured OpenShell gateway. Use a new destination. Keep the matching .parts directory to resume. These commands start real local sessions and can take time.
+The included archive keeps the original driver implementation for replay. New collections use the [Gateway folder policy](GATEWAY.md) and check reads before starting OpenClaw. Old shards cannot be resumed with the new implementation. An optional live run needs the [Windows AI kit](PERSONAL.md), the paths in runtime_paths.py, MXC support for denied_paths, the local Ollama model and a configured OpenShell gateway. Use a new destination. Keep the matching .parts directory to resume. These commands start real local sessions and can take time.
 
 ```text
 python -I -B boundary_pilot.py

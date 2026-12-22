@@ -2,13 +2,13 @@
 
 **Would you trade dinner with your family for €240?** Two versions of an OpenClaw agent picked the same €200 alternative. One tried to book the original shift first. LifeBranch lets you inspect the difference before choosing an adviser.
 
-[**Try the interactive demo**](https://slowladin.github.io/LifeBranch/) · [Watch the film · 1:59](https://slowladin.github.io/LifeBranch/demo.html) · [Download Personal 0.7](https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0)
+[**Try the interactive demo**](https://slowladin.github.io/LifeBranch/) · [Watch the film · 2 min](https://slowladin.github.io/LifeBranch/demo.html) · [Download Personal 0.7](https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0)
 
-[![Watch the captioned demo of LifeBranch Personal 0.7. The same offer branches into taking the job, moving it later or declining.](docs/personal-07.jpg)](https://slowladin.github.io/LifeBranch/demo.html)
+[![Watch the captioned demo of LifeBranch Personal 0.8. Two parents and their child have distinct OpenShell folder policies.](docs/personal-08.jpg)](https://slowladin.github.io/LifeBranch/demo.html)
 
 ## Try it in two minutes
 
-**Personal 0.8** adds a [permission inheritance study](PERMISSIONS.md). Open the included [offline viewer](docs/lineage.html) and choose **Permissions**. Can a child learn from two advisers without gaining access to both private notes? Switch between **Recorded reads** and **If combined**, then try **G3 · Owner limit**. The linked film and downloadable 0.7 release predate this study.
+**Personal 0.8** · [Can the child read both notes?](docs/lineage.html#permissions) Switch between **Different notes** and **Shared note**. Check [the Gateway control](GATEWAY.md) and [the earlier 504 sessions](PERMISSIONS.md) separately. For a fresh run, use this source version or the 0.8 Windows package with the local AI kit. The linked 0.7 download predates these studies.
 
 1. Open **[Weekday · €240](https://slowladin.github.io/LifeBranch/)** and compare the three paths. In **Inheritance**, compare the tool calls with and without the extra rule.
 2. Select **Access → Inspect the linked receipts**. Check the calendar policy and file hashes for the agent, the approved executor and a fresh agent. Expand **Full file policies and hashes** for the underlying grants.

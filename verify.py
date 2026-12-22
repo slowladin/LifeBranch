@@ -26,6 +26,9 @@ if __name__=='__main__':
     test_adapter()
     from boundary_proof import validate as validate_boundary
     validate_boundary()
+    from gateway_proof import validate as validate_gateway
+    validate_gateway()
+    subprocess.run([sys.executable,'-I','-B','test_gateway.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_boundary.py'],cwd=ROOT,check=True)
     print('PASS: 504 MXC inheritance sessions, matching grants and verified display.')
     subprocess.run([sys.executable,'-I','-B','test_season.py'],cwd=ROOT,check=True)
@@ -39,7 +42,7 @@ if __name__=='__main__':
     assert (ROOT/'docs/lineage.html').read_text(encoding='utf8')==lineage_html(text)
     from pages_view import landing
     assert (ROOT/'docs/index.html').read_text(encoding='utf8')==landing(lineage_html(text))
-    for asset in ('demo.html','LifeBranch-EN.mp4','LifeBranch-EN.srt','personal-07.jpg','simulator.html'):
+    for asset in ('demo.html','LifeBranch-EN.mp4','LifeBranch-EN.srt','personal-08.jpg','permissions.png','simulator.html'):
         assert (ROOT/'docs'/asset).stat().st_size>0,asset
     print('All 1,051 lineage sessions, catalog and standalone exhibit verified.')
     subprocess.run([sys.executable,'-I','-B','test_personal.py'],cwd=ROOT,check=True)

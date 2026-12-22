@@ -29,11 +29,34 @@ async function run(){
   const shot=async n=>{if(process.env.LB_SCREENSHOTS)await p.locator('#season').screenshot({path:path.join(process.env.LB_SCREENSHOTS,n+'.png')})}
   for(const file of ['index','lineage']){
     await p.goto(pathToFileURL(path.resolve(__dirname,'docs',file+'.html')).href+'#permissions')
-    await p.locator('.bScene').waitFor()
+    await p.locator('.gDiagram').waitFor()
+    await p.locator('.gChild').evaluate(e=>Promise.all(e.getAnimations().map(a=>a.finished)))
     if(file==='index')await shot('permissions')
   }
+  assert.equal(new URL(p.url()).hash,'#permissions')
+  await click('view:Decision')
+  assert.equal(new URL(p.url()).hash,'')
+  await click('view:Permissions')
+  assert.equal(new URL(p.url()).hash,'#permissions')
+  await p.evaluate(()=>{location.hash=''})
+  await p.locator('[data-pick="case"]').waitFor()
+  await p.evaluate(()=>{location.hash='permissions'})
+  await p.locator('.gDiagram').waitFor()
   for(const w of [1440,768,390,360,320]){
    await p.setViewportSize({width:w,height:950})
+   await click('gateway:gateway')
+   for(const k of ['mixed','shared']){
+     await click('gateway:'+k)
+     assert.equal(await p.locator('.gChild .unavailable').count(),k==='mixed'?2:1)
+     await p.locator('.gDetails>summary').click()
+     await p.locator('.gDetails details summary').nth(2).click()
+     await p.locator('.gMatrix>summary').click()
+     assert.match(await text('.gDetails'),/ad3041d22078/)
+     await fits()
+   }
+   await click('gateway:mixed')
+   if(w===1440||w===390)await shot('gateway-'+w)
+   await click('gateway:earlier')
    for(const g of [2,3,4,5]){
     await click('boundary:'+g)
     assert.equal(await p.locator('.bChild .unavailable').count(),2)
@@ -99,6 +122,20 @@ async function run(){
   await p.setViewportSize({width:1150,height:840})
   await p.goto(url)
   await click('view:Permissions')
+  assert.notEqual(new URL(p.url()).hash,'#permissions')
+  if(process.argv.includes('--ai')){
+   for(const pair of ['mixed','shared']){
+    await click('gateway:'+pair)
+    await p.locator('.gMain [data-action]').click()
+    await p.getByText('Synthetic Gateway test',{exact:true}).waitFor()
+    await p.keyboard.press('Escape')
+    assert.ok(await p.locator('dialog').isVisible())
+    await p.getByText('Gateway check complete',{exact:true}).waitFor({timeout:145000})
+    assert.match(await text('dialog'),pair==='mixed'?/Family note · EPERM/:/Family note · Read/)
+    await p.keyboard.press('Escape')
+   }
+  }
+  await click('gateway:earlier')
   await click('boundary:4')
   assert.match(await text('.bChild'),/G4-3/)
   await fits()

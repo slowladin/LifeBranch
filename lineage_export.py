@@ -96,18 +96,20 @@ def page(source):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'+
        '<meta name="viewport" content="width=device-width, initial-scale=1">'+
        '<title>LifeBranch | Controlled Agent Evolution</title><style>'+
-       '\n'.join((HERE/f).read_text(encoding='utf8') for f in ('personal.css','lineage.css','season.css','boundary.css'))+
+       '\n'.join((HERE/f).read_text(encoding='utf8') for f in ('personal.css','lineage.css','season.css','boundary.css','gateway.css'))+
        '</style></head><body><header><div class="top"><b class="brand">LifeBranch <span>Personal 0.8</span></b>'+
        '<span class="hint">Recorded experiment · Synthetic data</span></div></header>'+
        '<main><div class="eyebrow">OpenClaw with NVIDIA OpenShell</div><h1>Controlled Agent Evolution</h1>'+
        '<section id="season"></section><div id="lab"></div></main><script>'+source+
-       '\n'+'\n'.join((HERE/f).read_text(encoding='utf8') for f in ('season-data.js','season-research.js','boundary-data.js','boundary.js','season.js'))+
+       '\n'+'\n'.join((HERE/f).read_text(encoding='utf8') for f in ('season-data.js','season-research.js','boundary-data.js','boundary.js','gateway-data.js','gateway.js','season.js'))+
        '\n'+(HERE/'personal-lineage.js').read_text(encoding='utf8')+'</script></body></html>')
 
 def publish(partial=False):
     if not partial:
         from season_proof import validate_assets
         validate_assets()
+        from gateway_proof import validate as gateway_check
+        gateway_check()
         from boundary_proof import validate
         validate()
     data=export(partial)

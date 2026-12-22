@@ -62,8 +62,8 @@ function error(e){
   if(modal.open&&$('err')){$('err').textContent=msg;$('err').scrollIntoView({block:'nearest'})}
   else toast(msg)
 }
-async function request(op,data=null){
-  const res=await fetch('/personal',{method:'POST',headers:{'X-LifeBranch':key,'Content-Type':'application/json'},
+async function request(op,data=null,signal){
+  const res=await fetch('/personal',{signal,method:'POST',headers:{'X-LifeBranch':key,'Content-Type':'application/json'},
     body:JSON.stringify({op,data,day,rev:state?.rev})})
   const obj=await res.json()
   if(!res.ok)throw Error(obj.error||'Open the private link from the local launcher.')

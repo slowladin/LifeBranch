@@ -111,7 +111,8 @@ class Replay(unittest.TestCase):
             entries=boundary_shared.check(proof.DATA)
             for e in entries:(tape.shards/(e['label']+'.json')).write_bytes(canonical(e))
             with patch.object(s,'live',side_effect=AssertionError('unexpected model call')):
-                self.assertEqual(boundary_shared.run(tape,proof.DATA),entries)
+                with self.assertRaisesRegex(ValueError,'request mismatch'):
+                    boundary_shared.run(tape,proof.DATA)
                 old='inherited-G1-1-week-1'
                 (tape.shards/(old+'.json')).write_bytes(canonical(self.tape.rows[old]))
                 with self.assertRaisesRegex(ValueError,'unguarded'):s.study(tape,'inherited')
