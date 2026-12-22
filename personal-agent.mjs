@@ -142,9 +142,10 @@ function streamFn(m,c,o){
     const available=c.tools.filter(t=>availableNow().includes(t.name))
     const body={model:m.id,messages,think:false,stream:false,options:{temperature:rejected ? 0.2 : 0,seed:42+rejected,num_predict:220,num_ctx:4096},
       tools:available.map(({name,description,parameters})=>({type:'function',function:{name,description,parameters}}))}
+    const decode=task.mode==='lineage'?(await import('./lineage_format.mjs')).constrain(body,available):x=>x
     const res=await fetch(m.baseUrl,{method:'POST',redirect:'error',signal:o.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     if(!res.ok)throw Error('provider')
-    const data=await res.json(),msg=data.message
+    const data=await res.json(),msg=decode(data.message)
     const content=msg.content?[{type:'text',text:msg.content}]:[]
     const actions=msg.tool_calls||[]
     if(typeof action!=='undefined'&&action&&actions.length>1){rejected+=actions.length-1;actions.length=1}

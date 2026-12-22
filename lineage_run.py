@@ -14,7 +14,7 @@ class Tape:
         self.ids=set()
         self.index=0
         self.source=digest(b''.join((HERE/f).read_bytes().replace(b'\r\n',b'\n') for f in
-           ['lineage.mjs','personal-agent.mjs','inside.py','personal_agent.py']))
+           ['lineage.mjs','lineage_format.mjs','personal-agent.mjs','inside.py','personal_agent.py']))
     def __call__(self,p):
         key=digest(canonical(p))
         if self.index<len(self.entries):

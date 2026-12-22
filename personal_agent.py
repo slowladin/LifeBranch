@@ -79,8 +79,9 @@ def execute(root,mode,payload):
     shutil.copyfile(HERE/'booking.mjs',src/'booking.mjs')
     runtime={n:(src/n).read_bytes() for n in ('resident.mjs','booking.mjs','inside.py','task.json')}
     if mode=='lineage':
-        runtime['lineage.mjs']=(HERE/'lineage.mjs').read_bytes()
-        (src/'lineage.mjs').write_bytes(runtime['lineage.mjs'])
+        for n in ('lineage.mjs','lineage_format.mjs'):
+            runtime[n]=(HERE/n).read_bytes()
+            (src/n).write_bytes(runtime[n])
     record={}
     def created(name):record.update(sandbox=name)
     def inspect(phase,raw):
