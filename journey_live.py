@@ -145,7 +145,9 @@ def collect(producer,env):
 
 def replay(packet):
     env=packet['runtime']
-    require(env['code']==version(),'live study drift')
+    from legacy_mxc import original_launcher
+    current=version()
+    require(isinstance(env['code'],dict) and env['code'] in (current,original_launcher(current)),'live study drift')
     require(set(env)=={'code','model','node'} and all(re.fullmatch('[0-9a-f]{64}',env[k]) for k in ['model','node']),'runtime')
     def get(env,q):
         r=packet['receipts'][digest(canonical([env,q]))]['record']

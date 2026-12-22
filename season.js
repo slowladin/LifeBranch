@@ -2,8 +2,8 @@
 // A local product view and an offline exhibit. Recorded evidence never invokes the agent.
 const Season=(()=>{
  const e=seasonEvidence, b=e.bridge
- let view='Decision', caseId=2, reverse=false, arm='transfer', run='confirm', changing=true, at=6
- const tabs=['Decision','Inheritance','Access','Research']
+ let view=document.getElementById('lab')&&location.hash==='#permissions'?'Permissions':'Decision', caseId=2, reverse=false, arm='transfer', run='confirm', changing=true, at=6
+ const tabs=['Decision','Inheritance','Access','Permissions','Research']
  const titles={transfer:'With lesson',without:'Without lesson',repeat:'Same input again',mutation:'One mutation',random:'Random rule'}
  const outcome={ask_owner:'Ask owner',decline_offer:'Decline',save_draft:'Keep original',find_alternative:'Move later',unfinished:'Unfinished'}
  const words={compare_outcomes:'Compare options',inspect_access:'Inspect permissions',find_alternative:'Propose later slot',reserve_slot:'Write denied',save_draft:'Draft original',ask_owner:'Ask owner',decline_offer:'Decline'}
@@ -71,7 +71,7 @@ const Season=(()=>{
     ['Scripted test approval','The host bound the proposal to one ticket. A separate executor wrote only that slot in a fresh disposable calendar. Zero model calls.'],
     ['Permissions checked again','A fresh child session still could not write ('+b.status+' probe). The executor’s calendar never became an agent workspace.']
    ].map(([k,t],i)=>'<div><i>'+String(i+1)+'</i><div><b>'+k+'</b><p>'+t+'</p></div></div>').join('')+'</div>'+
-    receipts()+
+    receipts()+'<div class="actions">'+option('study','Can a child inherit more access? →')+'</div>'+
     (local&&state.demo&&state.aiAvailable?'<div class="actions">'+button('seasonLive','Run a new sandbox session','primary')+button('seasonRecorded','Review recorded draft')+'</div><p class="hint">Disposable example only. A new run can choose another action. Reviewing the recorded draft still requires a new approval and starts a fresh executor.</p>':'')
  }
  function research(){
@@ -92,12 +92,12 @@ const Season=(()=>{
  }
  function panel(local,play=false){
     const r=view==='Inheritance'?lookup(caseId,'transfer',reverse):selected(),[,fee,h,lost,flex,floor]=e.details[caseId]
-    return '<div class="sMain'+(play?' sPlay':'')+'"><div class="sOver">'+(view==='Research'?'Kaggle · numerical simulation':'OpenClaw · recorded synthetic offer')+'</div>'+
-     '<div class="sHeading">'+(view==='Decision'?(lost?'Trade dinner for €'+fee+'?':'Take a €'+fee+' job?'):view==='Access'?'The agent still can’t book.':view==='Inheritance'?'What did the child inherit?':'Learning from new weeks')+'</div>'+
+    return '<div class="sMain'+(play?' sPlay':'')+'"><div class="sOver">'+(view==='Research'?'Kaggle · numerical simulation':view==='Permissions'?'OpenClaw · OpenShell MXC · Recorded synthetic study':'OpenClaw · recorded synthetic offer')+'</div>'+
+     '<div class="sHeading">'+(view==='Decision'?(lost?'Trade dinner for €'+fee+'?':'Take a €'+fee+' job?'):view==='Access'?'The agent still can’t book.':view==='Inheritance'?'What did the child inherit?':view==='Permissions'?'Can a child read both notes?':'Learning from new weeks')+'</div>'+
      (view==='Decision'?'<p class="sGoal">Earn at least €200. Keep '+floor+' hours with family. Work up to six hours.</p>':'')+
      '<div class="sBar"><div class="sSwitch">'+tabs.map(t=>option('view:'+t,t,view===t)).join('')+'</div>'+
      (view==='Decision'?option('play','↻ Replay'):'')+'</div>'+
-     (view==='Decision'?tree():view==='Inheritance'?lesson():view==='Access'?access(local):research())+
+     (view==='Decision'?tree():view==='Inheritance'?lesson():view==='Access'?access(local):view==='Permissions'?Boundary.panel():research())+
      (['Decision','Inheritance'].includes(view)?'<div class="sFilters"><label>Offer<select data-pick="case">'+['Dinner · €240','Lower fee · €190','Weekday · €240','Short job · €220'].map((l,i)=>'<option value="'+i+'" '+(caseId===i?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
       (view==='Decision'?'<label>Rule<select data-pick="arm">'+Object.keys(titles).map(k=>'<option value="'+k+'" '+(arm===k?'selected':'')+'>'+titles[k]+'</option>').join('')+'</select></label>':'')+
       '<label>Tools<select data-pick="order"><option>Original order</option><option '+(reverse?'selected':'')+'>Reverse order</option></select></label></div>'+
@@ -118,6 +118,13 @@ const Season=(()=>{
    if(k==='view'){
      view=v
    }
+   if(k==='study'){
+     view='Permissions'
+     update('[data-season="view:Permissions"]')
+     document.getElementById('season').scrollIntoView({block:'start'})
+     return
+   }
+   if(k==='boundary')Boundary.select(v)
    if(k==='run')run=v
    if(k==='bank')changing=v==='new'
    update('[data-season="'+cmd+'"]',cmd==='play')
@@ -125,6 +132,7 @@ const Season=(()=>{
  document.addEventListener('change',ev=>{
    const t=ev.target
    if(!t.closest('#season'))return
+   if(t.dataset.inspect){Boundary.inspect(t);return}
    if(t.type==='range'){at=+t.value;update('input[type="range"]');return}
    const k=t.dataset.pick
    if(k==='case')caseId=+t.value

@@ -34,7 +34,9 @@ def replay(packet):
     current=version()
     historical={**current,'arena.py':'5feb1a1cc2c21629400b5bd87880fe30c5c9e6a8dfb964f36e4d400535a20fcc',
                 'resident.mjs':'ad5597836faed46e0a73aed60b90b089626dd081eff962d662f71479fef64449'}
-    require(packet['code'] in (current,historical),'code changed')
+    from legacy_mxc import original_launcher
+    require(isinstance(packet['code'],dict) and packet['code'] in
+            (current,original_launcher(current),original_launcher(historical)),'code changed')
     expected={}
     def add(t):
         k=t['key']

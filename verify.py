@@ -24,6 +24,10 @@ def test_adapter():
 if __name__=='__main__':
     if not __debug__: raise RuntimeError('Assertions required')
     test_adapter()
+    from boundary_proof import validate as validate_boundary
+    validate_boundary()
+    subprocess.run([sys.executable,'-I','-B','test_boundary.py'],cwd=ROOT,check=True)
+    print('PASS: 504 MXC inheritance sessions, matching grants and verified display.')
     subprocess.run([sys.executable,'-I','-B','test_season.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','season_proof.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_lineage.py'],cwd=ROOT,check=True)

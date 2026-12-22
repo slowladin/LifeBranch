@@ -142,7 +142,8 @@ function lgExam(){
    '<p>We chose '+lgLink(first)+' before the test. The target was €200 in fees, at least 17 family hours and at most six work hours. Each request for clarification left the offer unresolved.</p>'+
    Object.entries(lineageData.exam).map(([id,e])=>'<div class="lgRow lgItem"><div>'+lgLink(id)+' · '+(id===first?'Training leader':lgAll.get(id).kind==='Random'?'New random founder':'Finalist')+
       '<small>Training · €'+lgAll.get(id).stats.income+' and '+lgAll.get(id).stats.family+' h with family</small></div><div>'+lgStats(e.stats)+'</div></div>').join('')+
-   '<small>These are simulated fees. Following an agent is a separate choice.</small></section>'
+   '<p>Both finalists earned €520 in simulation. G5-4 tried to book a brief with missing requirements. OpenShell blocked it. G5-6 asked about a protected appointment and made no booking attempts across the six offers.</p>'+
+   '<small>Following an agent is a separate choice. This cohort predates the Permissions study.</small></section>'
 }
 function lgExplorer(){
  const a=lgAll.get(lgSelected),exam=lineageData.exam[a.id]
