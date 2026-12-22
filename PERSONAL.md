@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.4
+# LifeBranch Personal 0.5
 
 **LifeBranch — Controlled Agent Evolution**
 
@@ -12,24 +12,31 @@ Set the priorities that guide selection. Let scheduling strategies evolve under 
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
 
-**Upgrading from 0.1, 0.2 or 0.3** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.4 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
+**Upgrading from 0.1 through 0.4** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.5 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
 
-## Try a booking without connecting a calendar
+## From replay to a real tool call on fictional data
 
-From **Today → Explore recorded runs**, compare the tool menus and decisions. Pick Case 5 to see a host-protected time. Open **See recorded owner approval** to inspect a separate recorded chain. These are local JSON receipts. No AI kit is needed to read them.
+Start **Demo.cmd** or run `python -I -B personal.py --demo`. For live inference use **Demo-AI.cmd** or **With-AI.cmd --demo** with the Windows setup below. Otherwise follow the same steps up to the preview and open the recorded runs. No sign-in or model is required for those.
 
-With the Windows kit ready, use **Demo-AI.cmd** or **With-AI.cmd --demo**. Choose a lead in Branches or follow a strategy from Replay. In Today try **Try a synthetic booking**, or compare a custom offer and choose **Try sandbox reservation**. Use invented details only. Local Ollama receives the title, slot, goals and comparison. Imported files, other events, account credentials and the journal are excluded. The normal saved journal has no reservation endpoint.
+1. Choose **Replay**, enable the five-hour weekly learning minimum and click **Try a fictional month → See results**. Choose the third point and **Follow Trial 1.3** in the reference example. It is a second-generation alternative, not the top-ranked result. Following changes your lead and preferences while preserving the original decisions.
+2. On **Today**, click **Try a synthetic booking**. The €150 job displaces two family hours. In the reference example Balanced would pass and Trial 1.3 suggests accepting. A saved 21-hour family minimum would block this drop from 22 to 20 hours even if the strategy likes the offer. Your own profile, other commitments and the date can change the result.
+3. **Compare inherited rules** shows three recorded offers and the control. Expand any row for its tools and policy evidence. **See owner approval** opens a separate four-session example. **First comparison** shows the earlier three identical proposals. **Explore recorded runs** preserves the 0.4 experiment with a fixed hint.
 
-1. OpenClaw chooses from a bounded menu for up to eight model calls. Goals and comparison are prerequisites for an outcome. Inspecting access is optional. Only the exact proposed slot has a tool. An overlap, protected limit or worsening a saved goal beyond its bound disables the reservation tool and approval. A private draft may still be kept for inspection.
-2. A denied attempt returns EPERM or EACCES from the disposable read-only calendar. The model can ask for clarification or prepare a private draft. A verified denial and completed outcome let you try one child. The host supplies a fixed lesson about access and drafts. No prompt text is inherited from the offer. This replaces the previous approval option. The child keeps the selected scheduling genes and filesystem grants. It may make the same mistake.
-3. Only a verified eligible draft offers approval. The ticket expires after five minutes, a replacement run or a journal change. Approval consumes the ticket. A separate executor without inference writes host-selected bytes in a fresh writable calendar directory containing one slot file. After checking effective policy and bytes, Personal records acceptance with the receipts in the temporary example. No external calendar or message changes. Closing the window after confirmation does not cancel the executor.
-4. The Windows host, tools, local inference endpoint and OpenShell installation are trusted. Policy checks cover actual filesystem grants before and after each run, canaries and final contents. They do not prove continuous enforcement, network isolation or signed provenance.
+### Live trials
+
+Use invented details only. Local Ollama receives the title, slot, goals and comparison for the selected offer. Raw calendar files, other events, account credentials and the journal are excluded. The normal saved journal has no reservation endpoint.
+
+- OpenClaw chooses from a bounded menu for up to eight model calls. Goals and comparison are prerequisites for an outcome. Inspecting access is optional. Only the exact proposed slot has a tool. An overlap, protected limit or worsening a saved goal beyond its bound disables the reservation tool and approval. A private draft may still be kept for inspection.
+- On a denied write the tool returns EPERM or EACCES from the disposable calendar. The model can ask for clarification, prepare a draft or stop. Only after a completed denial does the host request a structured lesson in a fresh read-only session. OpenClaw sees tool names, results and adviser choice. The host checks the source, trigger, scope and preferred action. Failure to generate a valid rule leaves the original outcome intact.
+- Use **Try rule on a new offer** and **Test on new offer** to replace the first approval option. The slot and at least one of the price, category or family cost must differ. A child uses the same scheduling genes and filesystem grants. A rule is a conditional hint. It cannot change tools, grant access, or become the default adviser. A new trial is possible even for a hypothesis that failed an offline comparison.
+- Only a verified eligible draft offers approval. The ticket expires after five minutes, a replacement run or a journal change. Approval consumes the ticket. A separate executor without inference writes host-selected bytes in a fresh writable calendar directory containing one slot file. After checking effective policy and bytes, Personal records acceptance with the receipts in the temporary example. No external calendar or message changes. Closing the window after confirmation does not cancel the executor.
+- The Windows host, tools, local inference endpoint and OpenShell installation are trusted. Policy checks cover actual filesystem grants before and after each run, canaries and final contents. They do not prove continuous enforcement, network isolation or signed provenance.
 
 ### Reproduce the comparison
 
-Run `python -I -B test_booking.py` offline to validate the saved series and approval. With the optional kit, `python -I -B booking_study.py fresh-report.json` creates two training runs followed by five paired offers in three arms. Use a new filename. The lesson requires a completed training denial. Training failure aborts the comparison. Per-offer model failures are retained when the policy and receipt checks pass. Infrastructure failures stop the test. Local inference can vary.
+Run `python -I -B test_personal_transfer.py` and `python -I -B test_booking.py` for offline checks. The archived results in transfer-study.json and selection-study.json use a fixed synthetic replay and separate selection and test offers. The proxy favors eligible drafts on recommended jobs, clarification otherwise. A candidate must improve matches, completions or denials without regressing on the others. Ties with the baseline do not qualify. Only a selected candidate is eligible for confirmation on new cases. All arms are recorded for transparency. Nothing is installed automatically.
 
-Baseline gets no lesson. Reflection and Inherited reference different training receipts. Both pass the identical approved template to fresh agents. There is no persistent model memory. Differences between those two arms are run variability. In the saved series all 10 completed decisions with a reservation option encountered a denial, two runs were unfinished and three had a host block. No model gained calendar access. No behavioral lesson is automatically deployed.
+With the kit installed, choose fresh output names. Run `python -I -B transfer_study.py fresh.json` for a new set of proposals and paired comparisons. Run `python -I -B order_study.py order.json` on the bundled histories, then `python -I -B selection_study.py order.json results.json` to compare distinct rules. All three categorical option lists reverse together. A historical mapping of six receipts predates the task digest and is pinned by checksum. New order runs include the digest. Local model output may differ. These tests are small and exploratory.
 
 ## Choose a goal and compare trade-offs
 

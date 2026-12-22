@@ -111,3 +111,15 @@ dialog:has(.bkPair){width:min(820px,96%)}
 .bkTrace strong{color:#a44917;font-size:13px}
 .bkTrace h3{margin:12px 0;color:var(--green)}
 .bkTrace .row{gap:5px}
+.ruleCard{padding:16px 18px;border:1px solid #dfe5ec;border-radius:17px;margin:12px 0}
+.ruleCard .hint{margin:4px 0}.ruleCard summary{font-size:14px}
+.bkScores{padding:14px 18px;background:var(--soft);border-radius:16px;font-size:15px}
+.bkScores>div{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;align-items:center;padding:4px 0}
+.bkScores>div>*:not(:first-child){text-align:right}
+.bkScores>div:first-child{color:var(--gray);font-size:14px}
+.bkVariant{display:inline-flex;justify-content:space-between;width:94%;gap:8px;flex-wrap:wrap;font-weight:400}
+.bkVariant b{color:var(--green)}
+.bkVariant b.missed{color:#985018}
+@media(min-width:730px){.bkTrace:has(>p>b)>p:first-of-type{min-height:72px}}
+dialog:has(.bkVariant){width:min(820px,96%)}
+dialog:has(.bkPair) details{overflow-wrap:anywhere}

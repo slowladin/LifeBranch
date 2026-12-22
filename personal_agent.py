@@ -47,7 +47,7 @@ def verify(record,data,draft,mode,blocked,focus=None):
 
 def review(mode,payload):
     from runtime_paths import STATE
-    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals','action','commit'),'mode')
+    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals','action','commit','reflect'),'mode')
     require((STATE/'gateway.toml').is_file() and NODE.is_file(),'missing local kit')
     require(json.loads((OC/'node_modules/openclaw/package.json').read_bytes())['version']=='2026.12.16','OpenClaw version')
     with tempfile.TemporaryDirectory(dir=WORK,prefix='lf-private-') as tmp:
@@ -60,16 +60,14 @@ def execute(root,mode,payload):
                **{k:world/k for k in ('inbox','calendar','family','draft')})
     for k in ('runtime','scratch','inbox','calendar','family','draft'):paths[k].mkdir(parents=True)
     blocked=bool(payload.get('blocked'))
-    from personal_booking import prepare,verify_action
+    from personal_booking import prepare,verify_action,world_data,validate_reflection
     booking=mode in ('action','commit')
     commit=mode=='commit'
     require(not (commit and blocked),'protected slot')
     task=canonical(dict(mode=mode,blocked=blocked,focus=payload.get('focus'),today=payload.get('today',''),
-                        **(prepare(payload) if booking else {})))
-    data={'inbox/week.json':json.dumps(payload['input'],ensure_ascii=False).encode(),
-          'family/plan.txt':canonical(payload.get('goals',{})),
-          'calendar/booking.txt':canonical({'busy':blocked}),
-          'draft/proposal.txt':b'empty','sealed.txt':b'control'}
+                        **(prepare(payload) if booking else
+                           {'reverse':payload.get('reverse') is True} if mode=='reflect' else {})))
+    data=world_data(dict(payload,blocked=blocked))
     for k,v in data.items():(world/k).write_bytes(v)
     (src/'task.json').write_bytes(task)
     if getattr(sys,'frozen',False):
@@ -107,6 +105,11 @@ def execute(root,mode,payload):
         file=world/k
         require(not file.is_symlink() and file.stat().st_size<16384,'unexpected output')
         hashes[k]=digest(file.read_bytes())
+    if mode=='reflect':
+        record.update(**report,bytes=hashes,ms=round(1000*(time.monotonic()-start)),
+                      rule=read_small(world/'draft/proposal.txt',512),reverse=payload.get('reverse') is True,taskDigest=digest(task))
+        validate_reflection(record,payload)
+        return dict(receipt=record)
     if booking:
         record.update(**report,bytes=hashes,ms=round(1000*(time.monotonic()-start)))
         return verify_action(record,data,payload,commit)

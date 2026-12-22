@@ -119,31 +119,46 @@ class App:
               and time.monotonic()<x['expires'],'Replay expired or journal changed. Run Replay again.')
         return x
     def start_booking(self,op,value,rev,rows,day):
-        from personal_booking import learn
+        from personal_booking import inherited,verify_saved
         check(self.demo and self.ai_available and not self.inbox,'Open the fictional demo with the local AI kit.')
         check(not (self.worker and self.worker.is_alive()),'Wait for the current run.')
         life=Life(rows)
-        parent=ancestor=None
+        parent=ancestor=proposal=teacher=None
         lesson=None
         if op=='booking':
             source=value
         else:
             old=self.task
+            if op=='child':
+                check(type(value)==dict and set(value)=={'ticket','offer'},'Choose a new offer for this child.')
+                next_offer=value['offer']
+                value=value['ticket']
             check(old and old['mode']=='action' and old['status']=='ready' and old['rev']==rev
                   and time.monotonic()<old['expires'] and type(value)==str and value==old.get('ticket'),
                   'This result expired or was replaced. Run the offer again.')
             source=old['source']
             parent=old['result']['receipt']
             check(not parent['failure'] and parent['outcome'] in ('ask_owner','save_draft'))
+            proposal=old.get('proposal')
+            previous=booking_payload(life,source,day,parent['lesson'])
+            verify_saved(parent,previous)
             if op=='child':
-                check(not parent['lesson'],'This child already has the lesson.')
-                lesson=learn(parent)
+                check(not parent['lesson'] and proposal,'This session has no transferable rule.')
+                teacher=source
+                lesson=inherited(parent,previous,proposal)
+                source=next_offer
+                from personal_core import offer
+                offer(source)
+                check((source['date'],source['start'],source['end'])!=(teacher['date'],teacher['start'],teacher['end'])
+                      and any(source[k]!=teacher[k] for k in ('kind','lost','fee')),
+                      'Change the time and at least one of the fee, category or family cost.')
             else:
                 check(parent['outcome']=='save_draft' and not parent['blocked'],'Only an eligible draft can be approved.')
                 ancestor=old['parent']
                 if ancestor:
-                    check(parent['lesson']==learn(ancestor) and parent['slot']==ancestor['slot'] and
-                          parent['before']['effective']==ancestor['before']['effective'])
+                    teacher=old['teacher']
+                    check(parent['lesson']==inherited(ancestor,booking_payload(life,teacher,day),proposal)
+                          and parent['slot']!=ancestor['slot'] and parent['before']['effective']==ancestor['before']['effective'])
                 check(len(rows)<MAX_EVENTS)
         payload=booking_payload(life,source,day,lesson)
         mode='commit' if op=='approve' else 'action'
@@ -154,7 +169,7 @@ class App:
         ref=secrets.token_hex(16)
         self.task=dict(id=ref,status='running',mode=mode,rev=rev,expires=time.monotonic()+360,
                        adviser=life.active(),source=source,parent=parent,origin=rev,ancestor=ancestor,
-                       comparison=payload['input'])
+                       comparison=payload['input'],teacher=teacher,proposal=proposal)
         self.worker=threading.Thread(target=self.ai,args=(mode,payload,rev,ref),daemon=False)
         self.worker.start()
         return dict(id=ref)
@@ -162,6 +177,20 @@ class App:
     def ai(self,mode,payload,rev,ref):
         try:
             result=self.runner(mode,payload)
+            proposed=None
+            if mode in ('action','commit'):
+                from personal_booking import reflection,inherited,verify_saved
+                receipt=result['receipt']
+                verify_saved(receipt,payload,mode=='commit')
+                if (mode=='action' and not receipt['lesson'] and receipt['outcome']!='unfinished'
+                        and any(t['name']=='reserve_slot' for t in receipt['trace'])):
+                    try:
+                        candidate=self.runner('reflect',reflection(receipt,payload))['receipt']
+                        inherited(receipt,payload,candidate)
+                        proposed=candidate
+                    except Exception:
+                        # Keep a verified outcome, never synthesize a replacement rule.
+                        proposed=None
             with self.gate:
                 if self.store.read()[0]!=rev:raise Conflict()
                 if mode in ('action','commit'):
@@ -171,11 +200,15 @@ class App:
                           r['slot']==payload['slot'] and r['lesson']==payload.get('lesson') and
                           r['blocked']==payload['blocked'])
                     parent=self.task['parent']
-                    if parent:check(parent['sandbox']!=r['sandbox'])
+                    if proposed:self.task['proposal']=proposed
+                    check(all(q['sandbox']!=r['sandbox'] for q in
+                              (parent,self.task['ancestor'],self.task['proposal']) if q))
                     if mode=='commit':
                         life=Life(self.store.read()[1])
                         row=life.change('decision',dict(offer=self.task['source'],take=True))
-                        row['booking']=dict(draft=parent,executor=r,ancestor=self.task['ancestor'])
+                        row['booking']=dict(draft=parent,executor=r,ancestor=self.task['ancestor'],proposal=self.task['proposal'],
+                                context=dict(teacher=self.task['teacher'],offer=self.task['source'],adviser=self.task['adviser'],
+                                             genes=list(life.genes[self.task['adviser']]),priorities=life.preferences))
                         self.store.write(rev,[row])
                         self.task['rev']=self.store.read()[0]
                     elif not r['failure'] and r['outcome']!='unfinished':
@@ -310,6 +343,10 @@ class App:
                 return dict(id=ref)
             elif op!='read':
                 life=Life(rows)
+                if op=='booking_preview':
+                    check(self.demo and life.p,'Fictional demo only.')
+                    advice=booking_payload(life,value,day)['input']
+                    return dict(comparison=advice,choices=life.preview(value)['choices'])
                 if op=='preview':
                     check(life.p)
                     return life.preview(value)
@@ -343,6 +380,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         files={'/':('personal.html','text/html'),'/personal.js':('personal.js','text/javascript'),
                '/personal-booking.js':('personal-booking.js','text/javascript'),
+               '/selection-study.json':('selection-study.json','application/json'),
+               '/transfer-approval.json':('transfer-approval.json','application/json'),
+               '/transfer-study.json':('transfer-study.json','application/json'),
                '/booking-approval.json':('booking-approval.json','application/json'),
                '/booking-study.json':('booking-study.json','application/json'),
                '/personal-frontier.js':('personal-frontier.js','text/javascript'),

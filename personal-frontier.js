@@ -102,7 +102,8 @@ async function selectPoint(name,jump=false){
 async function pickPoint(name){
  if(!confirm('Follow '+name+' and save these priorities? They filter historical paths and flag gaps on future offers. No future target is guaranteed. Replay balances stay separate.'))return
  await change('pick',{token:rp.result.token,name},'Today')
- window.scrollTo(0,0)
+ if(state.demo)document.querySelector('.bkCard')?.scrollIntoView({block:'center'})
+ else window.scrollTo(0,0)
  toast('Following '+name+' · Priorities saved.')
 }
 function futureRules(x){

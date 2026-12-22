@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from personal import App,Life,Store,sample,booking_payload,Conflict
 from personal_booking import audit,learn,menu,verify_action,CALENDAR,DRAFT,grants,canonical,digest
+from personal_booking import world_data
 from booking_study import validate,DAY
 
 O=dict(date='2026-12-26',title='Synthetic slot',start=600,end=720,fee=400,kind='work',lost=0)
@@ -12,6 +13,13 @@ def report():return json.loads(Path(__file__).with_name('booking-study.json').re
 def fake(mode,p):
     commit=mode=='commit'
     r=copy.deepcopy(report()['training']['self'])
+    if mode=='reflect':
+        rule=dict(prefer='ask_owner',when='denied',scope='any')
+        data=world_data(p)
+        data[DRAFT]=canonical(rule)
+        r.update(sandbox='lf-'+secrets.token_hex(5),rule=rule,calls=1,trace=[dict(name='propose_rule',turn=1)],
+                 bytes={k:digest(v) for k,v in data.items()})
+        return dict(receipt=r)
     if commit:
         for phase in ('before','after'):r[phase]['effective']=grants(True)
         r['checks']['calendar']='allowed'
@@ -25,7 +33,7 @@ def fake(mode,p):
             seen.add(k)
         r['calls']=len(names)
     r['sandbox']='lf-'+secrets.token_hex(5)
-    data={CALENDAR:canonical(dict(busy=p['blocked'])),DRAFT:b'empty'}
+    data=world_data(p)
     r['bytes']={k:digest(v) for k,v in data.items()}
     if commit:r['bytes'][CALENDAR]=digest(canonical(p['slot']))
     else:r['bytes'][DRAFT]=digest(canonical(dict(choice='save_draft',slot=p['slot'])))
@@ -82,8 +90,11 @@ class Booking(unittest.TestCase):
             x=copy.deepcopy(r)
             x['trace'][2][k]=v
             with self.assertRaises(ValueError):learn(x)
-        child=self.job('child',p['ticket'])
-        self.assertEqual(child['result']['receipt']['lesson'],'access_first')
+        next_offer=dict(O,start=840,end=960,fee=530)
+        for o in (O,dict(O,fee=20),dict(O,start=660,end=720)):
+            with self.assertRaises(ValueError):self.call('child',dict(ticket=p['ticket'],offer=o))
+        child=self.job('child',dict(ticket=p['ticket'],offer=next_offer))
+        self.assertEqual(child['result']['receipt']['lesson'],p['proposal']['rule'])
         self.assertEqual(child['parent'],r)
         for op,t in [('child',child['ticket']),('approve',p['ticket']),('approve',None)]:
             with self.assertRaises(ValueError):self.call(op,t)
@@ -93,7 +104,8 @@ class Booking(unittest.TestCase):
         self.assertEqual(8,len(self.call('read')['history']))
         self.assertEqual([r],[b['ancestor'] for b in self.call('read')['bookings']])
         with self.assertRaises(ValueError):self.call('approve',child['ticket'])
-        self.assertTrue(self.job()['result']['receipt']['blocked'])
+        self.assertTrue(self.job(data=next_offer)['result']['receipt']['blocked'])
+        self.assertFalse(self.job()['result']['receipt']['blocked'])
     def test_forgery_expiry_revision(self):
         p=self.job()
         for v in [p['id'],dict(ticket=p['ticket'],source=dict(O,start=500)),'x']:

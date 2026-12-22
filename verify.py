@@ -27,6 +27,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-I','-B','test_personal.py'],cwd=ROOT,check=True)
     subprocess.run(['node','test-personal-agent.cjs'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_replay.py'],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'-I','-B','test_personal_transfer.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_booking.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_frontier.py'],cwd=ROOT,check=True)
     subprocess.run(['node','test-replay-calendar.cjs'],cwd=ROOT,check=True)
