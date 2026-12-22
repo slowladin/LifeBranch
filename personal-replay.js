@@ -3,6 +3,7 @@
 let rp=null,playback
 const modeName=m=>m==='priorities'?'My priorities':m==='learn'?'Learn from me':'Help me change'
 function trialDescription(name){
+ if(state.weekly?.branches[name])return 'Weekly transfer · '+esc(state.weekly.branches[name].label)+' from '+esc(state.weekly.branches[name].donor)+'.'
  if(state.lineages?.[name])return 'Inherited strategy · '+state.lineages[name].memory.length+' conditional lessons for OpenClaw.'
  const t=state.trials.find(x=>x.name===name)
  return t?.mode?t.source+' · '+modeName(t.mode)+(t.unknown?' · amounts incomplete':''):'Fitted to your past choices.'

@@ -96,15 +96,18 @@ def page(source):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'+
        '<meta name="viewport" content="width=device-width, initial-scale=1">'+
        '<title>LifeBranch | Controlled Agent Evolution</title><style>'+
-       '\n'.join((HERE/f).read_text(encoding='utf8') for f in ('personal.css','lineage.css'))+
-       '</style></head><body><header><div class="top"><b class="brand">LifeBranch <span>Personal 0.6</span></b>'+
+       '\n'.join((HERE/f).read_text(encoding='utf8') for f in ('personal.css','lineage.css','season.css'))+
+       '</style></head><body><header><div class="top"><b class="brand">LifeBranch <span>Personal 0.7</span></b>'+
        '<span class="hint">Recorded experiment · Synthetic data</span></div></header>'+
        '<main><div class="eyebrow">OpenClaw with NVIDIA OpenShell</div><h1>Controlled Agent Evolution</h1>'+
-       '<p>Six advisers face the same week. A new baby changes the goal in generation three. Which habits survive?</p>'+
-       '<div id="lab"></div></main><script>'+source+
+       '<section id="season"></section><div id="lab"></div></main><script>'+source+
+       '\n'+'\n'.join((HERE/f).read_text(encoding='utf8') for f in ('season-data.js','season-research.js','season.js'))+
        '\n'+(HERE/'personal-lineage.js').read_text(encoding='utf8')+'</script></body></html>')
 
 def publish(partial=False):
+    if not partial:
+        from season_proof import validate_assets
+        validate_assets()
     data=export(partial)
     text=serialize(data)
     pin=hashlib.sha256(text.encode()).hexdigest()
@@ -114,7 +117,10 @@ def publish(partial=False):
     require(genomes==COHORTS[CURRENT],'A changed cohort needs a new archive ID')
     (HERE/'lineage-data.js').write_bytes(text.encode())
     (HERE/'lineage_manifest.py').write_text('SHA256 = '+repr(pin)+'\n',encoding='ascii')
-    (HERE/'docs'/'lineage.html').write_bytes(page(text).encode())
+    from pages_view import landing
+    viewer=page(text)
+    (HERE/'docs'/'lineage.html').write_bytes(viewer.encode())
+    (HERE/'docs'/'index.html').write_bytes(landing(viewer).encode())
     print('Verified',data['checked'],'sessions',pin)
 
 if __name__=='__main__':publish('--partial' in sys.argv)

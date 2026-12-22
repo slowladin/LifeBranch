@@ -57,18 +57,29 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(404)
         self.reply(200,self.server.page,'text/html; charset=utf-8')
 
+    def reject_post(self,status):
+        # Windows can reset a connection with an unread request, hiding the error.
+        self.close_connection=True
+        self.reply(status)
+        try:
+            size=int(self.headers.get('Content-Length','0'))
+            if 0<size<=4096:
+                self.connection.settimeout(0.25)
+                self.rfile.read1(size)
+        except (ValueError,OSError):
+            pass
     def do_POST(self):
         if (self.path not in ('/blueprint','/proposal','/week-review','/week-status','/inbox') or self.headers.get('Host')!=self.server.host
             or self.headers.get('Origin')!='http://'+self.server.host
             or self.headers.get('X-LifeBranch')!=self.server.key
             or self.headers.get('Content-Type')!='application/json'):
-            return self.reply(403)
+            return self.reject_post(403)
         try:
             self.connection.settimeout(4)
             size=int(self.headers.get('Content-Length','0'))
             if not 1<=size<=4096: return self.reply(400)
             run=self.headers.get('X-Run','')
-            if not re.fullmatch('[a-f0-9]{16}',run):return self.reply(400)
+            if not re.fullmatch('[a-f0-9]{16}',run):return self.reject_post(400)
             raw=json.loads(self.rfile.read(size))
             if self.path=='/week-status':
                 if raw!={}:return self.reply(400)

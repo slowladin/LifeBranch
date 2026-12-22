@@ -171,10 +171,14 @@ class PersonalTest(unittest.TestCase):
                         headers={'Content-Type':'application/json','Origin':'http://'+srv.host,'X-LifeBranch':srv.key}
                         headers.update(extra)
                         c.request('POST','/personal',json.dumps(dict(op='read',day=DAY)),headers)
-                        return c.getresponse().status
+                        response=c.getresponse()
+                        data=response.read()
+                        if response.status==403:self.assertEqual(data,b'{}')
+                        return response.status
                     finally:c.close()
                 self.assertEqual(post(),200)
-                for args in [{'Host':'example.org'},{'Origin':'null'},{'X-LifeBranch':''}]:self.assertEqual(post(**args),403)
+                for _ in range(10):
+                    for args in [{'Host':'example.org'},{'Origin':'null'},{'X-LifeBranch':''}]:self.assertEqual(post(**args),403)
             finally:srv.shutdown();t.join()
 
 if __name__=='__main__':unittest.main()

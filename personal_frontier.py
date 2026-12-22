@@ -87,7 +87,11 @@ class Period:
             before=max(0,t[1])
             after=max(0,t[1]+(n if k==1 else 0)-lost)
             if lost>before or sum(t)-t[1]+after+(0 if k==1 else n)>10080:continue
-            if not recommend(g,policy_features(p,n,fee,KINDS[k],income[m],before,after,t[2])):continue
+            rule=g
+            if len(g)==4:
+                from personal_season import context
+                rule=g[context(day,lost)]
+            if not recommend(rule,policy_features(p,n,fee,KINDS[k],income[m],before,after,t[2])):continue
             t[k]+=n
             t[1]-=lost
             total[k]+=n

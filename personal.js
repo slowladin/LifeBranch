@@ -195,7 +195,8 @@ function detail(i){
   }).join(''))
 }
 function today(){
-  return '<section>'+metrics(state.paths.Reality.metrics)+'<p class="hint">Recorded plan · monthly income and week of '+showDate(monday(day))+'. Only known choices and your baseline are included.</p></section>'+
+  const start=state.demo?Season.card():weeklyPanel()
+  return start+'<section>'+metrics(state.paths.Reality.metrics)+'<p class="hint">Recorded plan · monthly income and week of '+showDate(monday(day))+'. Only known choices and your baseline are included.</p></section>'+
   '<section class="row"><div class="grow"><div class="eyebrow">Following '+state.active+'</div><h2>What are you deciding?</h2><p class="hint">See both outcomes before saying yes.</p></div><div class="actions tight">'+button('new','Compare an offer','primary')+button('sample','Saturday example')+'</div></section>'+
   pathTree()+lineageTeaser()+bookingCard()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
 }
@@ -207,7 +208,7 @@ function goals(){
    '<section><h2>Goal history</h2>'+state.goals.slice().reverse().map(({profile:g,stamp})=>'<div class="line">'+esc(new Date(stamp).toLocaleString())+' · '+cash(g.income)+' · '+g.work+' h work cap · '+g.family+' h family · '+g.learning+' h study</div>').join('')+'</section>'
 }
 function evolution(){
-  return lineagePage()+'<section><h2>Learn from your choices</h2><p>Compare 2,048 rules over 16 generations. We fit your accept and pass choices, then check against your most recent decisions. This measures agreement, not future success.</p>'+
+  return weeklyPanel()+Season.card()+lineagePage()+'<section><h2>Learn from your choices</h2><p>Compare 2,048 rules over 16 generations. We fit your accept and pass choices, then check against your most recent decisions. This measures agreement, not future success.</p>'+
    '<p class="hint">Income · family · learning · rest · time cost · acceptance threshold. Permissions are never inherited from a candidate.</p>'+
    '<p>'+state.eligible+' eligible decisions under the current goals. '+(state.eligible<6?'Record '+(6-state.eligible)+' more.':state.newCount?'Ready for a new trial.':'Add a new decision before another trial.')+'</p>'+
    (state.eligible>=6&&state.newCount?'<div class="actions">'+button('evolve','Evolve a strategy','primary')+'</div>':'')+'</section>'+
@@ -235,17 +236,18 @@ function privacy(){
     '<section><h2>Your data</h2><p>'+(state.demo?'This temporary demo ends when the server stops.':'Stored locally in an unencrypted SQLite journal under your OS account. Keep the launcher URL private.')+'</p><p class="hint">Export includes labels, decisions, goals, receipts and busy times in plain JSON. Keep it private.</p><div class="actions">'+button('export','Export journal')+button('erase','Erase journal','danger')+'</div></section>'
 }
 function render(){
+  if(typeof weeklySchedule==='function')weeklySchedule()
  if(typeof lgStop==='function'&&section!=='Evolution'){lgStop();lgStage=5}
   if(typeof replaySync==='function')replaySync()
   reflectPending()
   $('nav').innerHTML=state.profile?sections.map(s=>'<button data-go="'+s+'" '+(section===s?'aria-current="page"':'')+'>'+s+'</button>').join(''):''
   if(!state.profile){
-    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.6</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
+    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.7</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
     return
   }
   const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',section==='Replay'?'':picker())
   app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Replay:()=>replayPage(),Branches:branches,Decisions:()=>decisionHistory(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
-    '<footer>LifeBranch Personal 0.6 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+    '<footer>LifeBranch Personal 0.7 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
   if(section==='Replay'&&rp.result)frame(rp.count)
 }
 function noteBox(mode){
@@ -403,6 +405,7 @@ function submit(id){
 }
 let inboxRows=[]
 async function act(id,v,b){
+ if(id.startsWith('season'))return seasonAction(id)
  if(id.startsWith('lg'))return lineageAction(id,v)
  if(id.startsWith('bk'))return bookingAction(id,v)
  if(id.startsWith('rp'))return replayAction(id,v,b)

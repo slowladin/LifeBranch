@@ -58,7 +58,8 @@ def ai_payload(life,mode,data,day):
         # Send only the relevant numeric summaries. Never stage labels, timestamps or a calendar file.
         def metrics(z):return dict(income=z['income'],workMinutes=z['work'],familyMinutes=z['family'],studyMinutes=z['learning'],restMinutes=z['rest'],savings=z['savings'])
         p=life.p
-        g=life.genes[x['adviser']]
+        from personal_season import weights
+        g=weights(life.genes[x['adviser']],data)
         focus=('income','family','learning','rest')[max(range(4),key=g.__getitem__)]
         owner=life.preferences
         votes=[v for n,v in x['choices'].items() if n not in life.lineages or n==x['adviser']]
@@ -68,7 +69,7 @@ def ai_payload(life,mode,data,day):
         return dict(blocked=bool(x['limits']),focus=focus,
             goals=dict(monthlyIncome=p['income'],familyMinutes=60*p['family'],studyMinutes=60*p['learning'],
                        workCapMinutes=p['work']*60,minimumReserve=p['reserve'],strategy=x['adviser'],
-                       weights=life.genes[x['adviser']],**({'ownerPriorities':owner} if owner else {}),
+                       weights=g,**({'ownerPriorities':owner} if owner else {}),
                        **lineage_context(life,x)),
             input=dict(accept=metrics(x['accept']),skip=metrics(x['skip']),type=data['kind'],limits=x['limits'],
                        branchAdvice='accept' if x['advice'] else 'pass',
@@ -163,6 +164,8 @@ class App:
         self.gate=threading.RLock()
         self.last=0
         self.replay=None
+        from season_gate import Approval
+        self.transfer=Approval()
     def replay_ticket(self,rev,token):
         x=self.replay
         check(x and type(token)==str and x['id']==token and x['rev']==rev
@@ -282,7 +285,22 @@ class App:
             if self.task and self.task['mode']=='commit' and self.task['status']=='running':
                 check(op in ('read','export','preview'),'Wait for the approved slot.')
             if op in ('booking','child','approve'):return self.start_booking(op,value,rev,rows,day)
+            if op in ('season_run','season_recorded','season_deny','season_approve'):
+                from season_gate import request,commit_payload,audit,recorded
+                check(self.demo and self.ai_available and not self.inbox and not (self.worker and self.worker.is_alive()),
+                      'Open the fictional demo with the local AI kit and finish any current run.')
+                if op=='season_deny':
+                    self.transfer.pending=None
+                    return dict(cancelled=True)
+                if op in ('season_run','season_recorded'):
+                    self.transfer.pending=None
+                    draft=recorded() if op=='season_recorded' else self.runner('lineage',request())
+                    return self.transfer.issue(draft,rev)
+                draft,offer=self.transfer.consume(value,rev)
+                check(self.store.read()[0]==rev)
+                return audit(draft,offer,self.runner('commit',commit_payload(offer))['receipt'])
             if op in ('erase','example','leave_demo'):self.replay=None
+            if op in ('erase','example','leave_demo'):self.transfer.pending=None
             if op=='export':return dict(version=1,events=rows)
             if op=='leave_demo':
                 check(self.saved is not None and not (self.worker and self.worker.is_alive()),'Wait for the review to finish.')
@@ -355,6 +373,21 @@ class App:
                 check(len(rows)+len(changes)<=MAX_EVENTS,'Journal full.')
                 self.store.write(rev,changes)
                 self.replay=None
+            elif op=='weekly_sample':
+                from personal_season import sample_weeks
+                check(self.demo and not self.inbox and not (self.worker and self.worker.is_alive()))
+                self.store.write(rev,sample_weeks(rows))
+            elif op in ('weekly_auto','close_week','follow_week'):
+                from personal_season import close_week,adopt
+                life=Life(rows)
+                check(life.p and len(rows)<MAX_EVENTS and not (self.worker and self.worker.is_alive()))
+                if op=='weekly_auto':
+                    check(type(value)==bool)
+                    changes=[event(op,value)]
+                elif op=='close_week':
+                    changes=[close_week(life,value)]
+                else:changes=adopt(life,value)
+                self.store.write(rev,changes)
             elif op=='rank_agents':
                 from lineage_catalog import rank_cohort
                 check(type(value)==dict and set(value)=={'token','input'})
@@ -463,6 +496,11 @@ class Handler(BaseHTTPRequestHandler):
                '/personal-booking.js':('personal-booking.js','text/javascript'),
                '/lineage-data.js':('lineage-data.js','text/javascript'),
                '/personal-lineage.js':('personal-lineage.js','text/javascript'),
+               '/season.js':('season.js','text/javascript'),
+               '/weekly.js':('weekly.js','text/javascript'),
+               '/season-research.js':('season-research.js','text/javascript'),
+               '/season-data.js':('season-data.js','text/javascript'),
+               '/season.css':('season.css','text/css'),
                '/lineage.css':('lineage.css','text/css'),
                '/selection-study.json':('selection-study.json','application/json'),
                '/transfer-approval.json':('transfer-approval.json','application/json'),
@@ -485,7 +523,18 @@ class Handler(BaseHTTPRequestHandler):
         if (self.path!='/personal' or self.headers.get('Host')!=host or self.headers.get('Origin')!='http://'+host
             or self.headers.get('Content-Type')!='application/json' or
             not hmac.compare_digest(self.headers.get('X-LifeBranch','').encode(),self.server.key.encode())):
-            return self.reply(403,b'{}')
+            self.close_connection=True
+            self.reply(403,b'{}')
+            # Closing a socket with an unread POST can reset the response on Windows.
+            # Discard only a bounded body after refusal. Never parse or dispatch it.
+            try:
+                n=int(self.headers.get('Content-Length','0'))
+                if 0<n<=131072:
+                    self.connection.settimeout(0.25)
+                    self.rfile.read1(n)
+            except (ValueError,OSError):
+                pass
+            return
         try:
             n=int(self.headers.get('Content-Length','0'))
             check(1<=n<=131072,'Request too large.')

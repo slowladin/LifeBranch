@@ -24,6 +24,8 @@ def test_adapter():
 if __name__=='__main__':
     if not __debug__: raise RuntimeError('Assertions required')
     test_adapter()
+    subprocess.run([sys.executable,'-I','-B','test_season.py'],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'-I','-B','season_proof.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_lineage.py'],cwd=ROOT,check=True)
     from lineage_export import export as lineage_export,serialize as lineage_data,page as lineage_html
     dataset=lineage_export()
@@ -31,6 +33,10 @@ if __name__=='__main__':
     text=lineage_data(dataset)
     assert (ROOT/'lineage-data.js').read_text(encoding='ascii')==text
     assert (ROOT/'docs/lineage.html').read_text(encoding='utf8')==lineage_html(text)
+    from pages_view import landing
+    assert (ROOT/'docs/index.html').read_text(encoding='utf8')==landing(lineage_html(text))
+    for asset in ('demo.html','LifeBranch-EN.mp4','LifeBranch-EN.srt','personal-07.jpg','simulator.html'):
+        assert (ROOT/'docs'/asset).stat().st_size>0,asset
     print('All 1,051 lineage sessions, catalog and standalone exhibit verified.')
     subprocess.run([sys.executable,'-I','-B','test_personal.py'],cwd=ROOT,check=True)
     subprocess.run(['node','test-personal-agent.cjs'],cwd=ROOT,check=True)

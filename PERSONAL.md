@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.6
+# LifeBranch Personal 0.7
 
 **LifeBranch — Controlled Agent Evolution**
 
@@ -12,7 +12,16 @@ Set the priorities that guide selection. Let scheduling strategies evolve under 
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
 
-**Upgrading through 0.5** — stop the previous launcher and back up personal.sqlite3 first. Personal 0.6 reads existing journals. Older releases cannot read the new lineage event. Keep your backup for downgrades and run one version per journal.
+**Upgrading from 0.6 or earlier** — stop the previous launcher and back up personal.sqlite3 first. Personal 0.7 reads earlier journals. Older releases cannot read the weekly events. Keep your backup for downgrades and run one version per journal.
+
+## Try the weekly update
+
+1. In a fresh temporary demo go to **Evolution → Try two finished weeks**. This appends eight fictional passes on dinner shifts over two completed weeks. A skill from Family can help Balanced only on Thursday through Sunday offers with a family conflict. Look at the earlier choices and the four fresh ones. The comparison measures agreement with those decisions.
+2. Select **Review Week 2 → Follow this version**. A new adviser starts with your actual ledger. Try a new Thursday dinner shift and compare it with Monday. **Branches** can take you back. The temporary example does not touch a saved journal.
+3. For ongoing use choose **Enable weekly checks** or close a finished week manually under **Evolution**. The computer date decides when a week is over. Automatic checks run while the local page is open, including a catch-up after reopening. They pause during Replay, dialogs and pending decisions. No OS task or model is launched. The candidate must pass a new check and receive your confirmation. A changed goal starts a fresh learning period. Previously pinned versions remain pinned until you switch.
+4. On **Today → Access** in Demo-AI, **Run a new sandbox session** can return a draft, a question or a refusal. Only a draft can be approved. Alternatively **Review recorded draft** verifies the bundled synthetic receipt and requests new approval for a separate, temporary executor. It never writes to the journal or your calendar. This is separate from the editable booking example.
+
+The public exhibit is a recording with local interactive comparisons. The weekly feature learns numerical preferences. Ask OpenClaw uses context-specific weights for a weekly version. Only a followed recorded agent uses its frozen textual memory. See SEASON.md for precise scope and checks.
 
 ## Follow an OpenClaw descendant
 

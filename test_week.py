@@ -74,7 +74,8 @@ def test_server():
                 return r.status,r.read()
             finally:c.close()
         try:
-            assert post(signal,origin='https://invalid.example')[0]==403
+            for _ in range(20):
+                assert post(signal,origin='https://invalid.example')[0]==403
             assert post(dict(signal,title='private'))[0]==400
             assert post({},'/inbox')[0]==404
             srv.inbox=MagicMock()

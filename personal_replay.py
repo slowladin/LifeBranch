@@ -86,6 +86,8 @@ def starting_ledger(life,value):
                 ledger.take(item['offer'])
     return ledger
 
+from personal_season import weights
+
 def replay_genes(life,trial):
     genes=dict(START)
     if life.active() not in genes:genes[life.active()]=life.genes[life.active()]
@@ -111,7 +113,7 @@ def scenario(life,value,private=None):
                     check('Not enough planned family time' not in x['limits'] and 'Weekly time budget' not in x['limits'],
                           f'Row {i+1} exceeds available time. Check family displacement and baseline.')
                 if not x['limits']:samples.append((o['date'],f,take,goal_gain(p,o,x)))
-            else:take=decide(g,f,x)
+            else:take=decide(weights(g,o),f,x)
             if take:
                 ledger.take(o)
                 length=o['end']-o['start']
@@ -171,4 +173,4 @@ def review_context(life,value,index,name,trial):
         check(value['rows'][i]['fee'] is not None,'Confirm amounts through this decision before asking OpenClaw.')
         if i==events[index][0]:return o
         x=options(ledger,life.p,o,fixed)
-        if decide(life.genes[name],features(life.p,o,x),x):ledger.take(o)
+        if decide(weights(life.genes[name],o),features(life.p,o,x),x):ledger.take(o)

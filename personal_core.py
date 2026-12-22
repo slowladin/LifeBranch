@@ -203,10 +203,16 @@ class Life:
         self.previousFollow=None
         self.last_train=0
         self.preferences=None
+        self.epoch=0
+        self.observations={}
+        self.seasons=[]
+        self.automatic=False
+        self.weekly={}
         for row in events:self.apply(row)
     def active(self):
         return self.follow or self.p['focus']
     def apply(self,row):
+        from personal_season import observe,weights
         kind,v=row['type'],row['data']
         if kind=='profile':
             profile(v)
@@ -214,6 +220,8 @@ class Life:
                 check(self.p['currency']==v['currency'],'Currency is fixed after setup.')
                 check(self.p!=v,'Goals have not changed.')
             self.p=v
+            self.epoch+=1
+            self.observations={}
             self.preferences=None
             self.examples=[]
             self.last_train=0
@@ -221,7 +229,29 @@ class Life:
         check(self.p,'Set your goals first.')
         if kind=='preferences':
             from personal_frontier import validate
+            if self.preferences!=v:
+                self.epoch+=1
+                self.observations={}
             self.preferences=validate(v,self.p) if v is not None else None
+        elif kind=='weekly_auto':
+            check(type(v)==bool)
+            self.automatic=v
+        elif kind=='closed_week':
+            from personal_season import snapshot
+            check(self.observations and v['week']==min(self.observations)
+                  and canon(v)==canon(snapshot(self,v['week'])),'Week snapshot changed.')
+            self.seasons.append(v)
+            self.observations.pop(v['week'])
+        elif kind=='weekly_branch':
+            import copy
+            c=self.seasons[-1]['candidate']
+            name=v['name']
+            check(c and c['eligible'] and c['name']==name and c['id']==v['id'] and name not in self.genes
+                  and c['epoch']==self.epoch and c['parent']==self.active() and c['switches']==len(self.switches))
+            self.weekly[name]=c
+            self.paths[name]=copy.deepcopy(self.paths['Reality'])
+            self.lineageBirths[name]=len(self.history)
+            self.genes[name]=tuple(tuple(block) for block in c['blocks'])
         elif kind=='calendar':
             self.calendar.update(calendar_days(v))
         elif kind=='lineage':
@@ -258,13 +288,14 @@ class Life:
             x=options(self.paths['Reality'],self.p,o,self.calendar)
             check(not v['take'] or not x['limits'],'This choice conflicts with a protected limit.')
             f=features(self.p,o,x)
-            advice=decide(self.genes[self.active()],f,x)
+            advice=decide(weights(self.genes[self.active()],o),f,x)
+            observe(self,o,x,v['take'])
             if not x['limits']:self.examples.append([f,v['take']])
             for name,state in self.paths.items():
                 if name=='Reality':yes=v['take']
                 else:
                     own=options(state,self.p,o,self.calendar)
-                    yes=decide(self.genes[name],features(self.p,o,own),own)
+                    yes=decide(weights(self.genes[name],o),features(self.p,o,own),own)
                 state.moves.append(yes)
                 if yes:state.take(o)
             self.history.append(dict(v,adviser=self.active(),advice=advice,stamp=row['stamp'],
@@ -284,19 +315,21 @@ class Life:
                  self.p,self.preferences,self.calendar.get(o['date'],[])]
         return hashlib.sha256(canon(context).encode()).hexdigest()
     def preview(self,o):
+        from personal_season import weights
         offer(o)
         x=options(self.paths['Reality'],self.p,o,self.calendar)
         f=features(self.p,o,x)
-        choices={n:decide(g,f,x) for n,g in self.genes.items()}
+        choices={n:decide(weights(g,o),f,x) for n,g in self.genes.items()}
         selected=self.active()
-        contributions=[a*b for a,b in zip(self.genes[selected],f)]
+        contributions=[a*b for a,b in zip(weights(self.genes[selected],o),f)]
         return dict(**x,choices=choices,adviser=selected,advice=choices[selected],contributions=contributions)
     def view(self,day):
+        from personal_season import summary
         date(day)
         p=self.p
         if not p:return dict(profile=None,defaults=DEFAULT)
         real=self.paths['Reality']
-        return dict(profile=p,defaults=DEFAULT,active=self.active(),previous=self.previous,
+        return dict(profile=p,defaults=DEFAULT,weekly=summary(self),active=self.active(),previous=self.previous,
                     previousFollow=self.previousFollow,follow=self.follow,preferences=self.preferences,lineages=self.lineages,
                     lineageBirths=self.lineageBirths,
                     paths={n:dict(metrics=s.metrics(p,day),moves=s.moves,genes=self.genes.get(n))

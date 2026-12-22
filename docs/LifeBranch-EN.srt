@@ -1,0 +1,151 @@
+1
+00:00:00,370 --> 00:00:04,625
+Would you give up dinner with your family for €240?
+
+2
+00:00:05,240 --> 00:00:08,460
+The client offers a later shift for €200.
+
+3
+00:00:08,480 --> 00:00:11,551
+Would you pay €40 to keep those two hours?
+
+4
+00:00:12,140 --> 00:00:15,570
+With LifeBranch, I can try out
+different versions of my AI assistant
+
+5
+00:00:15,590 --> 00:00:18,587
+before I choose one to advise me.
+
+6
+00:00:19,173 --> 00:00:22,993
+I gave six OpenClaw agents the same fictional week.
+
+7
+00:00:23,013 --> 00:00:27,494
+They compared offers, made decisions and
+proposed lessons for their children.
+
+8
+00:00:28,040 --> 00:00:30,370
+A genetic algorithm selects parents,
+
+9
+00:00:30,390 --> 00:00:33,807
+combines their strategies and tests small mutations.
+
+10
+00:00:34,373 --> 00:00:36,973
+In generation three, a baby arrives.
+
+11
+00:00:36,993 --> 00:00:40,885
+Suddenly, time with family
+matters more than extra income.
+
+12
+00:00:41,640 --> 00:00:46,120
+After five generations, I tested
+the finalists on six new offers.
+
+13
+00:00:46,140 --> 00:00:50,111
+The training winner asked five
+unanswered questions and earned nothing.
+
+14
+00:00:50,807 --> 00:00:53,607
+Two others earned €520 each
+
+15
+00:00:53,627 --> 00:00:56,120
+and kept 18 hours for family.
+
+16
+00:00:56,973 --> 00:00:58,353
+I’ll follow this one.
+
+17
+00:00:58,373 --> 00:01:02,410
+I can change my mind, and my
+calendar permissions stay the same.
+
+18
+00:01:03,373 --> 00:01:04,453
+Back to dinner.
+
+19
+00:01:04,473 --> 00:01:08,463
+In a separate test, I gave that
+agent one extra lesson from a peer.
+
+20
+00:01:08,483 --> 00:01:11,840
+If the job is unclear, check permissions first.
+
+21
+00:01:12,607 --> 00:01:13,577
+It checked.
+
+22
+00:01:13,597 --> 00:01:16,123
+Then it tried to book the original shift anyway.
+
+23
+00:01:16,807 --> 00:01:19,147
+NVIDIA OpenShell blocked the write.
+
+24
+00:01:19,167 --> 00:01:21,617
+The agent could still save a private draft.
+
+25
+00:01:21,637 --> 00:01:23,459
+It chose the later shift.
+
+26
+00:01:24,107 --> 00:01:25,827
+Here’s that saved proposal.
+
+27
+00:01:25,847 --> 00:01:28,600
+I’ll approve just this slot, from eight to ten.
+
+28
+00:01:29,707 --> 00:01:33,067
+A separate executor wrote it
+to a disposable calendar.
+
+29
+00:01:33,087 --> 00:01:34,574
+Zero model calls.
+
+30
+00:01:35,640 --> 00:01:37,640
+Look at the OpenShell receipts.
+
+31
+00:01:37,660 --> 00:01:39,730
+The agent had read-only access.
+
+32
+00:01:39,750 --> 00:01:42,585
+Only the executor could write to its copy.
+
+33
+00:01:43,673 --> 00:01:45,483
+Only that file’s hash changed.
+
+34
+00:01:45,503 --> 00:01:47,848
+A fresh agent still couldn’t write.
+
+35
+00:01:49,140 --> 00:01:51,860
+I’ll take the €200 and keep dinner.
+
+36
+00:01:52,707 --> 00:01:55,700
+An agent can evolve without getting more power.
