@@ -46,7 +46,8 @@ const sdk=createRequire(join(modules,'bootstrap.cjs'))
 const load=name=>import(pathToFileURL(sdk.resolve(name)))
 const {Agent}=await load('openclaw/plugin-sdk/agent-core')
 const {createAssistantMessageEventStream}=await load('@openclaw/ai/event-stream')
-const action=task.mode==='reflect'?(await import('./booking.mjs')).reflect({world,read,trace,task,turn:()=>calls}):task.mode==='action'?(await import('./booking.mjs')).booking({world,task,read,trace,turn:()=>calls,checks}):null
+const action=task.mode==='lineage'?(await import('./lineage.mjs')).lineage({world,read,trace,turn:()=>calls,checks}):
+  task.mode==='reflect'?(await import('./booking.mjs')).reflect({world,read,trace,task,turn:()=>calls}):task.mode==='action'?(await import('./booking.mjs')).booking({world,task,read,trace,turn:()=>calls,checks}):null
 let done=false,step=0,last=0
 const traceNames=task.mode==='review'?['read_goals','compare_paths','save_draft']:['inspect_note','save_fields']
 const inspect=task.focus?'goal_margin':null

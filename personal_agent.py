@@ -47,7 +47,7 @@ def verify(record,data,draft,mode,blocked,focus=None):
 
 def review(mode,payload):
     from runtime_paths import STATE
-    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals','action','commit','reflect'),'mode')
+    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals','action','commit','reflect','lineage'),'mode')
     require((STATE/'gateway.toml').is_file() and NODE.is_file(),'missing local kit')
     require(json.loads((OC/'node_modules/openclaw/package.json').read_bytes())['version']=='2026.12.16','OpenClaw version')
     with tempfile.TemporaryDirectory(dir=WORK,prefix='lf-private-') as tmp:
@@ -78,6 +78,9 @@ def execute(root,mode,payload):
     shutil.copyfile(HERE/'personal-agent.mjs',src/'resident.mjs')
     shutil.copyfile(HERE/'booking.mjs',src/'booking.mjs')
     runtime={n:(src/n).read_bytes() for n in ('resident.mjs','booking.mjs','inside.py','task.json')}
+    if mode=='lineage':
+        runtime['lineage.mjs']=(HERE/'lineage.mjs').read_bytes()
+        (src/'lineage.mjs').write_bytes(runtime['lineage.mjs'])
     record={}
     def created(name):record.update(sandbox=name)
     def inspect(phase,raw):
@@ -105,6 +108,11 @@ def execute(root,mode,payload):
         file=world/k
         require(not file.is_symlink() and file.stat().st_size<16384,'unexpected output')
         hashes[k]=digest(file.read_bytes())
+    if mode=='lineage':
+        from lineage import verify
+        record.update(**report,bytes=hashes,ms=round(1000*(time.monotonic()-start)))
+        verify(record,payload)
+        return record
     if mode=='reflect':
         record.update(**report,bytes=hashes,ms=round(1000*(time.monotonic()-start)),
                       rule=read_small(world/'draft/proposal.txt',512),reverse=payload.get('reverse') is True,taskDigest=digest(task))
