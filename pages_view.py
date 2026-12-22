@@ -25,10 +25,10 @@ addEventListener('hashchange',oldDemo)
 </script>"""
     links="""<div class="publicLinks">
 <a class="repo" href="https://github.com/slowladin/LifeBranch">GitHub</a>
-<a class="get" href="https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0">Get v0.7</a>
+<a class="get" href="https://github.com/slowladin/LifeBranch/releases/tag/v0.8.0">Get v0.8</a>
 <a class="film" href="demo.html">Watch demo · 2 min</a>
 </div>"""
-    foot="""<footer><a href="https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0">Download Personal 0.7</a>
+    foot="""<footer><a href="https://github.com/slowladin/LifeBranch/releases/tag/v0.8.0">Download Personal 0.8</a>
 <a href="https://github.com/slowladin/LifeBranch">GitHub</a>
 <a href="simulator.html">Earlier simulator</a>
 <a href="controlled.html">Earlier trials</a></footer>"""

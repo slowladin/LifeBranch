@@ -1,6 +1,6 @@
 # Earlier LifeBranch experiments
 
-[Current release](README.md) · [Personal 0.7 demo](https://slowladin.github.io/LifeBranch/)
+[Current release](README.md) · [Current interactive demo](https://slowladin.github.io/LifeBranch/)
 
 **Earlier experiments** · [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/simulator.html#blueprint)
 

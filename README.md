@@ -2,13 +2,13 @@
 
 **Would you trade dinner with your family for €240?** Two versions of an OpenClaw agent picked the same €200 alternative. One tried to book the original shift first. LifeBranch lets you inspect the difference before choosing an adviser.
 
-[**Try the interactive demo**](https://slowladin.github.io/LifeBranch/) · [Watch the film · 2 min](https://slowladin.github.io/LifeBranch/demo.html) · [Download Personal 0.7](https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0)
+[**Try the interactive demo**](https://slowladin.github.io/LifeBranch/) · [Watch the film · 2 min](https://slowladin.github.io/LifeBranch/demo.html) · [Download Personal 0.8](https://github.com/slowladin/LifeBranch/releases/tag/v0.8.0)
 
 [![Watch the captioned demo of LifeBranch Personal 0.8. Two parents and their child have distinct OpenShell folder policies.](docs/personal-08.jpg)](https://slowladin.github.io/LifeBranch/demo.html)
 
 ## Try it in two minutes
 
-**Personal 0.8** · [Can the child read both notes?](docs/lineage.html#permissions) Switch between **Different notes** and **Shared note**. Check [the Gateway control](GATEWAY.md) and [the earlier 504 sessions](PERMISSIONS.md) separately. For a fresh run, use this source version or the 0.8 Windows package with the local AI kit. The linked 0.7 download predates these studies.
+**Personal 0.8** · [Can the child read both notes?](https://slowladin.github.io/LifeBranch/#permissions) Switch between **Different notes** and **Shared note**. Check [the Gateway control](GATEWAY.md) and [the earlier 504 sessions](PERMISSIONS.md) separately. For a fresh run, use this source version or the 0.8 Windows package with the local AI kit.
 
 1. Open **[Weekday · €240](https://slowladin.github.io/LifeBranch/)** and compare the three paths. In **Inheritance**, compare the tool calls with and without the extra rule.
 2. Select **Access → Inspect the linked receipts**. Check the calendar policy and file hashes for the agent, the approved executor and a fresh agent. Expand **Full file policies and hashes** for the underlying grants.
@@ -18,7 +18,7 @@ The web demo is an interactive replay of **recorded OpenClaw sessions on synthet
 
 ## Use Personal locally
 
-- **Windows** — extract the [portable ZIP](https://github.com/slowladin/LifeBranch/releases/tag/v0.7.0) completely and open **Demo.cmd** for a disposable week. The unsigned build includes Python. The optional AI kit is separate.
+- **Windows** — extract the [portable ZIP](https://github.com/slowladin/LifeBranch/releases/tag/v0.8.0) completely and open **Demo.cmd** for a disposable week. The unsigned build includes Python. The optional AI kit is separate.
 - **From source** — with Python 3.10+ and SQLite, run `python -I -B personal.py --demo`. Omit `--demo` for a persistent journal. The journal is local and unencrypted. Back it up before upgrading.
 
 Choose **Explore agents → G5-4 → Follow G5-4**. You can change advisers in **Branches**. Local comparisons use the selected agent’s weights. With the optional Windows AI kit, **Ask OpenClaw** uses its behavioral traits and conditional memory in a new sandbox.
