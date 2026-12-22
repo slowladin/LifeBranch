@@ -189,7 +189,7 @@ function today(){
 }
 function goals(){
  const p=state.profile
- return '<section><div class="row"><h2>Your blueprint</h2>'+button('edit','Edit goals','primary')+'</div>'+
+ return (state.preferences?'<section><h2>Your priorities</h2><p>'+esc(describeRules(state.preferences))+'</p><p class="hint">These preferences filter Replay and flag gaps on new offers. Editing the blueprint resets them.</p><div class="actions">'+button('adjustPreferences','Adjust in Replay')+''+button('clearPrefs','Clear priorities','link')+'</div></section>':'')+'<section><div class="row"><h2>Your blueprint</h2>'+button('edit','Edit goals','primary')+'</div>'+
    [['Income target',cash(p.income)+' / month'],['Work limit',p.work+' h / week'],['Family minimum',p.family+' h / week'],['Learning minimum',p.learning+' h / week'],['No work after',clock(p.cutoff)],['Cash floor',cash(p.reserve)],['Starting preference',p.focus]].map(([k,v])=>'<div class="row line">'+k+'<b>'+v+'</b></div>').join('')+
    '<p class="hint">A new blueprint updates the current plan. Recorded decisions and their original goals stay in history. A manually followed adviser stays selected.</p></section>'+
    '<section><h2>Goal history</h2>'+state.goals.slice().reverse().map(({profile:g,stamp})=>'<div class="line">'+esc(new Date(stamp).toLocaleString())+' · '+cash(g.income)+' · '+g.work+' h work cap · '+g.family+' h family · '+g.learning+' h study</div>').join('')+'</section>'
@@ -219,7 +219,7 @@ function privacy(){
     (state.inbox?button('inbox','Review inbox','link'):'')+
     '<p class="hint">See PERSONAL.md for optional setup and private storage details.</p></section>'+
     '<section><h2>Saved AI receipts</h2>'+(!state.reviews.length?'<p class="hint">Use the review button on a comparison and choose Save receipt.</p>':'')+
-    state.reviews.slice().reverse().map(v=>'<div class="line"><b>'+v.adviser+' · '+esc(v.draft.choice)+'</b><p>'+esc(new Date(v.stamp).toLocaleString())+' · '+esc(v.draft.reason)+'</p><p class="hint">'+esc(v.comparison.type)+' · '+cash(v.comparison.accept.income-v.comparison.skip.income)+' · work if accepted '+hours(v.comparison.accept.workMinutes)+'</p>'+proof(v.receipt)+'</div>').join('')+'</section>'+
+    state.reviews.slice().reverse().map(v=>'<div class="line"><b>'+v.adviser+' · '+esc(v.draft.choice)+'</b><p>'+esc(new Date(v.stamp).toLocaleString())+' · '+esc(v.draft.reason)+'</p><p class="hint">'+esc(v.comparison.type)+' · '+cash(v.comparison.accept.income-v.comparison.skip.income)+' · work if accepted '+hours(v.comparison.accept.workMinutes)+'</p>'+ (v.priorities?'<p class="hint">'+esc(describeRules(v.priorities))+'</p>':'')+proof(v.receipt)+'</div>').join('')+'</section>'+
     '<section><h2>Your data</h2><p>'+(state.demo?'This temporary demo ends when the server stops.':'Stored locally in an unencrypted SQLite journal under your OS account. Keep the launcher URL private.')+'</p><p class="hint">Export includes labels, decisions, goals, receipts and busy times in plain JSON. Keep it private.</p><div class="actions">'+button('export','Export journal')+button('erase','Erase journal','danger')+'</div></section>'
 }
 function render(){
@@ -227,12 +227,12 @@ function render(){
   reflectPending()
   $('nav').innerHTML=state.profile?sections.map(s=>'<button data-go="'+s+'" '+(section===s?'aria-current="page"':'')+'>'+s+'</button>').join(''):''
   if(!state.profile){
-    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.2</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
+    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.3</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
     return
   }
   const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',section==='Replay'?'':picker())
   app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Replay:()=>replayPage(),Branches:branches,Decisions:()=>decisionHistory(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
-    '<footer>LifeBranch Personal 0.2 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+    '<footer>LifeBranch Personal 0.3 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
   if(section==='Replay'&&rp.result)frame(rp.count)
 }
 function noteBox(mode){
@@ -316,7 +316,7 @@ function preview(){
     if(o.lost)msg+=' '+cash(o.fee)+' for '+hours(o.lost)+' of family time.'
   }
   openBox(o.title,'<p class="hint">'+showDate(o.date)+' · '+clock(o.start)+'–'+clock(o.end)+' · '+esc(o.kind)+'</p><div class="'+(x.limits.length?'warnbox':'note')+'"><b>'+x.adviser+' suggests '+pick(x.advice).toLowerCase()+'</b><p>'+esc(msg)+'</p></div>'+
-  comparison(x.skip,x.accept,'Pass',x.limits.length?'Blocked':'Accept')+
+  futureRules(x)+comparison(x.skip,x.accept,'Pass',x.limits.length?'Blocked':'Accept')+
   '<p class="hint">Both options start from Reality. No future offers are assumed.</p>'+
   '<details><summary>Other advisers on the same facts</summary>'+Object.entries(x.choices).map(([name,v])=>'<div class="line row">'+name+' <b>'+pick(v)+'</b>'+(name!==x.adviser?button('switchOffer','Follow '+name,'link',name):'')+'</div>').join('')+'</details>'+
   '<div class="actions">'+(state.aiAvailable?button('review','Ask OpenClaw','dark'):'')+button('revise','Edit offer','link')+'</div>'+
@@ -403,6 +403,8 @@ async function act(id,v,b){
   }
   case 'leave':stopWatch();await change('leave_demo',null,'Today');lastOffer=proposal=lastAI=null;break
   case 'example':await change('example',null,'Today');break
+  case 'adjustPreferences':rp={...(rp||freshReplay()),mode:'priorities',rules:defaultRules(),result:null,paths:null,events:null,input:null};section='Replay';render();document.querySelector('.priorityForm').scrollIntoView({block:'center'});break
+  case 'clearPrefs':await change('preferences',null,'Goals');break
   case 'edit':edit();break
   case 'new':offerBox();break
   case 'sample':offerBox({title:'Saturday freelance project',date:plus(monday(day),5),start:600,end:1080,fee:350,kind:'work',lost:480});break

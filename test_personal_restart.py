@@ -68,8 +68,16 @@ def main(exe,previous=None):
             assert snapshot['trials'][0]['mode']=='change'
             assert snapshot['trials'][0]['source']=='My decisions'
             assert len(call('export')['events'])==6
+            from test_frontier import fixture03
+            z=call('replay',fixture03())
+            option=z['priorities']['front'][0]['name']
+            call('pick',dict(token=z['token'],name=option))
+        with local(folder,exe) as call:
+            snapshot=call()
+            assert snapshot['history']==r['history'] and snapshot['active']==option
+            assert snapshot['preferences']==fixture03()['priorities']
             call('erase','ERASE')
         with local(folder,exe) as call:
             assert call()['profile'] is None and not call('export')['events']
-        print('PASS: sample isolation, five launches, journal, replay adoption, switch, calendar, export and erase')
+        print('PASS: six launches, demo, upgrade, replay, preferences, follow, calendar, export and erase')
 if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else None,sys.argv[2] if len(sys.argv)>2 else None)

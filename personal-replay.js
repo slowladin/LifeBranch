@@ -1,7 +1,7 @@
 'use strict'
 // Replay drafts are scoped to one journal revision. Never store labels outside the tab.
 let rp=null,playback
-const modeName=m=>m==='learn'?'Learn from me':'Help me change'
+const modeName=m=>m==='priorities'?'My priorities':m==='learn'?'Learn from me':'Help me change'
 function trialDescription(name){
  const t=state.trials.find(x=>x.name===name)
  return t?.mode?t.source+' · '+modeName(t.mode)+(t.unknown?' · amounts incomplete':''):'Fitted to your past choices.'
@@ -18,7 +18,7 @@ function replaySync(){
  if(rp&&state.rev!==rp.rev)rp=null
 }
 function freshReplay(){
- return {rev:state.rev,...lastMonth(),mode:'change',rows:[],origin:'',result:null}
+ return {rev:state.rev,...lastMonth(),mode:'priorities',rules:defaultRules(),rows:[],origin:'',result:null}
 }
 function periodValid(start,end){
  const days=1+(Date.parse(end)-Date.parse(start))/86400000
@@ -37,17 +37,18 @@ function replayPage(){
  '<div class="actions tight">'+button('rpApply','Apply dates')+['Last 7 days','Last month','Last 90 days'].map((l,i)=>button('rpPeriod',l,'link',i)).join('')+'</div>'+
  '<div class="actions">'+button('rpFile','Import .ics','primary')+button('rpJournal','Use my journal')+button('rpNew','Add a decision')+
  '<input type="file" id="rpICS" accept=".ics,text/calendar" hidden></div>'+
- '<p class="hint">Calendar labels stay in this tab. The simulation runs locally. Only following an evolved strategy saves its weights, scores, source and test dates. Changing the range clears the draft. Reloading discards it. '+(calendarHandle?'The weekly file watcher pauses here.':'')+'</p>'+
+ '<p class="hint">Calendar labels stay in this tab. The simulation runs locally. The fictional month uses 24 Nov – 21 Dec 2026 when available. Save priorities or follow a strategy to keep your settings. Following a new strategy saves its weights and a summary. Changing the range clears the draft. Reloading discards it. '+(calendarHandle?'The weekly file watcher pauses here.':'')+'</p>'+
  '<details><summary>What counts as a decision?</summary><p>Fixed events protect a time slot. Include regular work and routine activities in your baseline only once. Mark extra activities as optional. Add invitations you declined by hand. Calendar imports and journal loads replace the current draft.</p>'+
  '<p>Journal mode carries earlier accepted decisions into the starting balances and limits. Other sources start from your current baseline alone. Journal mode uses recorded offers and the latest saved busy intervals for these dates. We replay by scheduled start, using input order for ties. This approximates when offers arrived. The simulation assumes fixed commitments were known and the same opportunities would still arrive.</p></details></section>'+
  (d?'<section><div class="row"><div><h2>'+esc(rp.origin)+' · '+n+' decisions</h2><p class="hint">'+d+' rows · '+rp.rows.filter(r=>r.kind==='fixed').length+' protected · '+rp.rows.filter(r=>r.kind==='ignore').length+' ignored</p></div>'+button('rpReset','Clear draft','link')+'</div>'+
  '<p class="hint">Check what you could decline. Fixed blocks only reserve time. Choose Ignore for duplicates. All-day and overnight blocks stay protected unless ignored.</p>'+
  '<div class="rpRows">'+rp.rows.map(rowSummary).join('')+'</div></section>':'')+
  '<section><h2>What should your adviser learn?</h2><div class="grid rpMode">'+
- [['learn','Fit your recorded accept and pass decisions.'],['change','Seek progress toward today’s goals, even when your choices differed.']].map(([k,desc])=>
+ [['priorities','Choose a goal, a tie-breaker and required limits. Compare the Pareto frontier.'],['learn','Fit your recorded accept and pass decisions.'],['change','Use the original points formula to balance money, family, study, rest and work.']].map(([k,desc])=>
  '<button data-action="rpMode" data-value="'+k+'" aria-pressed="'+(k===rp.mode)+'"><b>'+modeName(k)+'</b><small>'+desc+'</small></button>').join('')+'</div>'+
+ (rp.mode==='priorities'?priorityControls():'')+
  '<p class="hint">'+cash(p.income)+' monthly target · '+p.family+' h family · '+p.learning+' h study · '+p.work+' h work cap · '+p.focus+' preference. Baseline per month '+cash(p.base)+', per week '+p.regular+' h work, '+p.planned+' h family, '+p.study+' h study. Opening cash '+cash(p.savings)+'.</p>'+
- '<p class="hint">'+(m?'Agreement measures imitation.':'Goal points reward closing income, family and study gaps, give extra weight to your preferred goal and charge for work time.')+' A trial needs 6 eligible choices across at least 3 days, including 2 in training, 1 in selection and 2 in the final test. Shorter histories still show the starting strategies.</p>'+
+ (rp.mode==='priorities'?'<p class="hint">With at least 6 offers on 3 dates, evolution adds 2,048 candidates. The frontier compares the full history. No fixed exchange rate between time and money.</p>':'<p class="hint">'+(m?'Agreement measures imitation.':'Goal points reward closing income, family and study gaps, give extra weight to your preferred goal and charge for work time.')+' A trial needs 6 eligible choices across at least 3 days, including 2 in training, 1 in selection and 2 in the final test. Shorter histories still show the starting strategies.</p>')+
  (d?'<div class="actions">'+button('rpRun','Run Replay','primary')+'</div>':'')+'<p id="rpErr" class="warn" role="alert"></p></section>'
 }
 function rowSummary(r,i){
@@ -100,7 +101,7 @@ function saveRow(i){
  btn.scrollIntoView({block:'nearest'})
 }
 function fictional(){
- const end=endYesterday(),start=plus(end,-27),rows=[],usage=new Map(),p=state.profile
+ const end=endYesterday()>='2026-12-21'?'2026-12-21':endYesterday(),start=plus(end,-27),rows=[],usage=new Map(),p=state.profile
  for(let k=0;k<4;k++){
    const specs=[
     ['Language class',0,9,2,'learning',0,0,false],
@@ -130,7 +131,7 @@ function replaceDraft(){
 }
 function setupRange(start,end){
  periodValid(start,end)
- if((start!==rp.start||end!==rp.end)&&replaceDraft())rp={...freshReplay(),mode:rp.mode,start,end}
+ if((start!==rp.start||end!==rp.end)&&replaceDraft())rp={...freshReplay(),mode:rp.mode,rules:rp.rules,start,end}
  render()
 }
 function journalDraft(){
@@ -164,7 +165,7 @@ function requestRows(){
  periodValid(rp.start,rp.end)
  const rows=rp.rows.filter(r=>r.kind!=='ignore')
  if(!rows.some(r=>r.kind!=='fixed'))throw Error('Edit a block and choose an optional category, or add a decision.')
- const input={source:rp.origin,start:rp.start,end:rp.end,mode:rp.mode,rows:rows.map(({date,start,end,kind,fee,lost,take})=>({date,start,end,kind,fee,lost,take}))}
+ const input={...(rp.mode==='priorities'?{priorities:rp.rules}:{}),source:rp.origin,start:rp.start,end:rp.end,mode:rp.mode,rows:rows.map(({date,start,end,kind,fee,lost,take})=>({date,start,end,kind,fee,lost,take}))}
  return {input,rows}
 }
 async function runReplay(){
@@ -179,13 +180,16 @@ async function runReplay(){
  if(draft!==rp||section!=='Replay')return
  const events=result.order.map(i=>rows[i])
  const paths=Object.fromEntries(Object.entries(result.paths).map(([name,steps])=>[name,{moves:steps.map(s=>s.take)}]))
- Object.assign(rp,{input,events,result,paths,count:0,selected:result.trial?.name||state.active})
+ const lead=result.priorities?.front[0]?.name
+ Object.assign(rp,{input,events,result,paths,count:0,selected:lead||result.trial?.name||state.active,
+   extra:lead&&!state.paths[lead]?lead:null})
  render()
  window.scrollTo(0,0)
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)frame(events.length)
  else play()
 }
 function trialInfo(t){
+ if(t.mode==='priorities')return '<h3>'+t.name+' · My priorities</h3><p>'+esc(t.source)+' · '+esc(describeRules(t.settings))+'</p><p>Historical option '+t.rank+' · '+hours(t.totals.family)+' family Δ · '+(t.unknown?'fees incomplete':cash(t.totals.net))+'</p><p class="hint">Generation '+t.generation+' · '+(t.parents.length?'Crossover and mutation':'Random candidate')+' · weights '+t.genes.join(' · ')+'</p>'
  const learn=t.mode==='learn',unit=learn?' matches':' points'
  return '<h3>'+t.name+' · '+modeName(t.mode)+'</h3><p class="hint">'+esc(t.source)+(t.unknown?' · amounts incomplete':'')+' · one decision at a time from the recorded history. Full paths also include training days.</p><p>On '+t.holdout+' held-out decisions, '+t.name+' scored <b>'+t.hits+unit+'</b> and Balanced scored '+t.reference+'. '+(learn?'': 'Your choices scored '+t.real+'. ')+(t.hits>t.reference?'Ahead on this sample only.':'No improvement over Balanced.')+'</p>'+
  '<details><summary>How this strategy was selected</summary><p>2,048 candidates · 16 generations. Training on '+t.train+' choices scored '+t.matches+unit+'. From '+t.validationStart+', '+t.validation+' validation choices ranked the top 64. The winner scored '+t.validScore+unit+'. The final '+t.holdout+' choices from '+t.testStart+' were hidden until selection ended.</p>'+
@@ -247,13 +251,13 @@ function play(){
 const signed=(v,format)=>v>0?'+'+format(v):format(v)
 function report(){
  const {paths,trial,unknown,eligible}=rp.result
- const name=rp.selected
+ const name=rp.selected,f=rp.result.priorities
  const a=paths.Reality.at(-1),b=paths[name].at(-1)
  const blocked=paths.Reality.flatMap((step,i)=>step.limits.length?[{step,i}]:[])
  const changes=rp.events.map((r,i)=>({r,i})).filter(({r,i})=>r.take!==paths[name][i].take)
  const delta=(key,fmt)=>signed(b[key]-a[key],fmt)
  const summary=changes.length?'<p class="rpDelta">'+delta('family',hours)+' family · '+delta('work',hours)+' work'+(unknown?'':' · '+delta('net',cash))+'</p>':'<p>All choices match your history.</p>'
- return '<section><h2>How your paths compare</h2><p class="hint">Changes from optional decisions in this period. Fixed routines and regular salary are excluded. Compare each row with Reality. Select an adviser for details.</p>'+
+ return frontierPanel(f)+'<section><h2>How your paths compare</h2><p class="hint">Changes from optional decisions in this period. Fixed routines and regular salary are excluded. Compare each row with Reality. Select an adviser for details.</p>'+
  (blocked.length?'<details><summary>'+blocked.length+' choices excluded by current limits · '+blocked.filter(x=>x.step.take).length+' originally accepted</summary>'+blocked.map(({step,i})=>'<p class="hint">'+showDate(rp.events[i].date)+' · '+esc(rp.events[i].title)+' · '+esc(step.limits.join(', '))+'</p>').join('')+'</details>':'')+
  (unknown?'<p class="warnbox">Missing amounts. Money totals are hidden. Unknown fees are treated as neutral for scoring, so income and reserve checks are incomplete.</p>':'')+
  '<div class="rpScroll"><table class="rpTable"><thead><tr><th>Path</th><th>Net fees</th><th>Work</th><th>Family Δ</th><th>Study</th><th>Rest</th></tr></thead><tbody>'+
@@ -261,10 +265,11 @@ function report(){
   const z=steps.at(-1)
   return '<tr class="'+(k===name?'rpChosen':'')+'"><td>'+(k==='Reality'?'<b>Reality</b>':button('rpSelect',k,'link',k))+'</td><td>'+(unknown?'—':cash(z.net))+'</td>'+['work','family','learning','rest'].map(f=>'<td>'+hours(z[f])+'</td>').join('')+'</tr>'
  }).join('')+'</tbody></table></div><p class="hint">Family Δ is time gained or displaced relative to the recurring family baseline. Negative values mean time displaced. Other hours are additions.</p></section>'+
- '<section><div class="row"><h2 id="rpCompare" tabindex="-1">'+name+' vs Reality</h2>'+(name===state.active?tag('Following'):button('rpFollow','Follow '+name,'primary',name))+'</div>'+summary+
+ '<section><div class="row"><h2 id="rpCompare" tabindex="-1">'+name+' vs Reality</h2>'+(f?(f.front.some(z=>z.name===name||z.ties.includes(name))?button('rpPick','Follow '+name,'primary',name):tag(f.reason==='missing'?'Not ranked':f.checks[name]?.length?'Missed a limit':'Dominated')):name===state.active?tag('Following'):button('rpFollow','Follow '+name,'primary',name))+'</div>'+summary+
  '<p class="hint">'+changes.length+' different choices · '+(b.minutes<=a.minutes?hours(a.minutes-b.minutes)+' less':hours(b.minutes-a.minutes)+' more')+' committed to optional activities.</p>'+
  (trial&&name===trial.name?'<div class="note">'+trialInfo(trial)+'</div>':'')+
- (trial?'':'<p class="hint">'+eligible+' eligible choices. Use at least six across three or more days, with two in training, one in selection and two in the test. The starting strategies are available now.</p>')+
+ (f?.checks[name]?.length?'<p class="warnbox">'+missesText(f.checks[name])+'</p>':'')+
+ (trial||f?'':'<p class="hint">'+eligible+' eligible choices. Use at least six across three or more days, with two in training, one in selection and two in the test. The starting strategies are available now.</p>')+
  (changes.length?'<h3 class="rpHeading">Key decisions</h3><p class="hint">First split first, followed by the largest time differences. Each row shows the direct impact of one choice.</p><div class="rpRows">'+
   [changes[0],...changes.slice(1).sort((a,b)=>(b.r.end-b.r.start)-(a.r.end-a.r.start))].map(({r,i})=>{
     const dir=r.take?-1:1,step=paths[name][i]
@@ -285,7 +290,7 @@ async function replayAsk(i,b){
  b.disabled=true
  box.textContent='Reviewing this decision in OpenShell…'
  try{
-  const {id}=await request('replay_ai',{token:rp.result.token,input:rp.input,index:i,name:rp.selected})
+  const {id}=await request('replay_ai',{token:rp.result.token,input:rp.input,index:i,name:rp.selected,...(rp.extra?{selected:rp.extra}:{})})
   observeJob(id)
   while(box.isConnected&&modal.open){
    await new Promise(resolve=>setTimeout(resolve,1250))
@@ -305,10 +310,19 @@ async function replayAction(id,v,b){
  try{
   if($('rpStart')&&!['rpApply','rpPeriod','rpReset','rpDemo'].includes(id)&&
      ($('rpStart').value!==rp.start||$('rpEnd').value!==rp.end))throw Error('Choose Apply dates first.')
+  if($('pref-first')&&!['rpRestore','rpReset','rpMode'].includes(id))rp.rules=readRules()
   switch(id){
+   case 'rpPoint':return selectPoint(v)
+   case 'rpJump':return selectPoint(v,true)
+   case 'rpPick':return pickPoint(v)
+   case 'rpRestore':rp.rules={first:'family',second:'net',income:state.profile.income,learning:null,family:null,work:state.profile.work};render();break
+   case 'rpRemember':
+     state=await request('preferences',rp.rules)
+     rp.rev=state.rev
+     render();toast('Saved for future offers and Replay.');break
    case 'rpApply':setupRange($('rpStart').value,$('rpEnd').value);break
    case 'rpDemo':if(replaceDraft()){
-    rp={...freshReplay(),mode:rp.mode,...fictional(),origin:'Fictional month'}
+    rp={...freshReplay(),mode:rp.mode,rules:rp.rules,...fictional(),origin:'Fictional month'}
     render();await runReplay()
    }break
    case 'rpPeriod':{

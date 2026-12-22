@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.2
+# LifeBranch Personal 0.3
 
 **Which version of you should advise on the next decision?** Compare a paid shift against your actual commitments. Follow a different strategy without touching a booking or rewriting a choice.
 
@@ -10,20 +10,39 @@
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
 
+**Upgrading from 0.1 or 0.2** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.3 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
+
+## Choose a goal and compare trade-offs
+
+In **Replay**, the default **My priorities** mode lets you choose any two distinct objectives. Increase family time, net fees, study or rest, or decrease work. The first is maximized (or minimized for work). Equal results are settled by the second. There is no conversion between euros and hours in this ranking.
+
+1. For the reference result start a fresh **Demo.cmd** or **Demo-AI.cmd**. In Replay choose **Try a fictional month**, then **See results**. The fixed sample covers 24 November through 21 December 2026 on computers past that date. Earlier systems use the preceding 28 days. It uses the active profile. Your own goals may produce different results.
+2. With the example's €4,090 recurring income, choose family first and net fees second. Keep the €4,000 minimum and 40-hour work cap. **Family** leads. Its +8 hours are relative to the recurring calendar, +24 hours relative to the fictional choices. The frontier includes 4 different pairs. Compare any dot or table row. Other metrics are visible and do not break a tie. A selected alternative joins the tree. Open **Inspect** on a disagreement to request an optional local OpenClaw opinion.
+3. Choose **Adjust priorities**, check the 5-hour weekly study minimum and run again. **Balanced** leads. Family only studies 3 hours per week. Balanced spends €120 over the replay period. Its lowest month is €4,000 after the recurring income. Swap the two objectives to rank by fees first. If nothing meets all limits the app displays a failed example and offers no automatic exception.
+4. Save priorities to flag gaps on future comparisons. Following a point also saves the priorities and pins the strategy even if it is the current default. Your historical settings and candidate results are local. Only the chosen rule and summary cross into the journal, never the alternative balance. **Goals** can clear or change these priorities. Editing the blueprint clears the preference settings. Future offers are evaluated by the selected rule. Minimums filter historical paths and warn about shortfalls on new offers. They cannot guarantee future outcomes. Calendar conflicts, the profile work cap, cut-off and reserve continue to block unsafe offers.
+
+### Reading a frontier
+
+For six or more optional offers across three or more dates, the search breeds 128 candidates per generation over 16 generations. It uses the earlier dates, excluding the last quarter of scheduled days rounded down with a minimum of one day. It ranks candidate outcomes by Pareto layers and draws parents from up to 64 rules. Existing and active rules join the comparison. Shorter histories only compare existing rules. Generated candidates include random founders, random additions and offspring. Swapping the two goals or adjusting Replay thresholds leaves the candidate pool unchanged for the same profile and history.
+
+The host simulates each rule from its own preceding choices. It applies the selected minimums to every touched calendar month or Monday-based week, including empty and partial periods with their full recurring baseline. The optional Replay cap can tighten the work threshold used to select paths. It cannot loosen the profile cap. Unknown amounts disable a financial ranking or a required income check. Time-only comparisons can still run with unknown money treated as zero and incomplete reserve information.
+
+The chart shows the nondominated pairs among **tested feasible strategies**. It compares the full history, including training dates. No claim of global optimality, future success or crossover advantage follows. A point is dominated if another feasible rule is as good in both objectives and strictly better in at least one. Equal coordinates share a representative, preferring an existing strategy. Other existing strategies tied on the frontier can be followed from the table. The chart connects discrete outcomes as a visual guide. Intermediate points are not offers. All simulated decisions use the profile's planning rules. The owner chooses which outcomes to compare.
+
 ## Replay a past month
 
 Open **Replay** after setting goals or starting the demo. Try **Try a fictional month** for a 28-day example using your current baseline. This example adjusts family displacement and accepted activities to the available time. Its amounts are fictional whole units in your chosen currency.
 
 1. Choose last month, the last seven or 90 days, or enter two dates and press **Apply dates**. The allowed range is 1–93 past days. Pick one source. **Use my journal** loads decisions and the latest weekly busy snapshots for that period. It carries earlier accepted decisions into the opening balance, work cap and goals. **Import .ics** and **Add a decision** start from your current recurring baseline alone. Changing the range or loading another source replaces the draft with confirmation.
 2. Calendar blocks start protected. Open **Edit** and mark activities that could have been declined as work, family, learning or rest. Confirm what actually happened. Check **Apply ... to all** only for identical occurrences of one series. Add missed opportunities manually as Passed. Fixed events only protect a time interval. Include routine hours in the profile. Avoid counting them twice. Use Ignore for duplicates. Enter 0 for unpaid, a negative fee for a cost or leave an unknown amount blank. Missing fees disable net totals, enter scoring as zero and make cash checks incomplete.
-3. Choose **Learn from me** to fit recorded choices or **Help me change** to fit a goal score. Select **Run Replay**. Pause, scrub, select a branch or jump to **See results**. Compare optional net fees and time by path. Family Δ measures additional minutes less the family time displaced. Changes are relative to the recurring baseline. Direct effects in **Key decisions** exclude downstream consequences. Open **Inspect** for the selected branch. A verified local AI review is optional when fees through the decision are known.
+3. Use **My priorities** as described above, or choose **Learn from me** to fit recorded choices or **Help me change** to fit a goal score. Select **Run Replay**. Pause, scrub, select a branch or jump to **See results**. Compare optional net fees and time by path. Family Δ measures additional minutes less the family time displaced. Changes are relative to the recurring baseline. Direct effects in **Key decisions** exclude downstream consequences. Open **Inspect** for the selected branch. A verified local AI review is optional when fees through the decision are known.
 4. Following a new trial saves the strategy, ancestry, scores, test split dates, source category and missing-fee flag with your selection. Only a host-produced rule tied to this revision can be adopted. Another run, a changed journal or one hour since calculation requires recalculation. History and balances are preserved. Selecting a built-in adviser saves the switch only. **Edit inputs** keeps the draft. Reloading, clearing Replay or updating the journal discards the active draft. The review dialog can be closed while its bounded task finishes.
 
 ### Assumptions and limits
 
 The simulation uses present-day goals on every date. It assumes all fixed commitments were known ahead of time. Optional offers arrive in scheduled order, with ties in input order. The calendar usually cannot tell us when an invitation arrived or which offers were missed. Each strategy sees the same sequence and its own earlier choices. Actual choices that exceed today's limits can remain in Reality and are excluded from training. Overlapping accepted activities and overdrawn time budgets need correction before replay. Partial weeks and months retain the full recurring baseline.
 
-The search needs at least six feasible decisions across at least three dates. Boundaries are frozen from scheduled dates before filtering. Three suitable calendar months form training, validation and test periods. Otherwise a chronological split approximates 50%, 25%, 25% of dates. Whole days stay together. At least two training, one validation and two test choices must remain eligible. Only training data seeds and ranks 2,048 proposals across 16 generations. Validation selects among the best 64. The final slice compares the winner with Balanced. One-step tests start each decision from Reality's preceding choices. The retrospective tree applies the selected rule from the beginning and includes training events. Repeated trials reuse history.
+In **Learn from me** and **Help me change**, the search needs at least six feasible decisions across at least three dates. Boundaries are frozen from scheduled dates before filtering. Three suitable calendar months form training, validation and test periods. Otherwise a chronological split approximates 50%, 25%, 25% of dates. Whole days stay together. At least two training, one validation and two test choices must remain eligible. Only training data seeds and ranks 2,048 proposals across 16 generations. Validation selects among the best 64. The final slice compares the winner with Balanced. One-step tests start each decision from Reality's preceding choices. The retrospective tree applies the selected rule from the beginning and includes training events. Repeated trials reuse history.
 
 Learn from me scores one point per match. Help me change rewards family, study and rest minutes plus net income converted at one hour per 1/120 of the target (rounded down with a 10-unit minimum). Progress up to income, family and study targets counts fourfold. The preferred category counts twice and work costs two points per minute. Passing scores zero. The weights and conversion are design assumptions. The result cannot establish an improvement in wellbeing or a causal advantage for crossover.
 
@@ -73,13 +92,16 @@ From the source folder run the following with synthetic inputs. Browser tests us
 python -I -B test_personal.py
 node test-personal-agent.cjs
 python -I -B test_replay.py
+python -I -B test_frontier.py
 node test-replay-calendar.cjs
 python -I -B test_personal_restart.py
 node personal-browser.cjs
 node replay-browser.cjs
+node frontier-browser.cjs
 python -I -B check_personal_ai.py
 node personal-browser.cjs --ai
 node replay-browser.cjs --ai
+node frontier-browser.cjs --ai
 ```
 
-The last three commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.
+The last four commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.

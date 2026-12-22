@@ -72,6 +72,26 @@ input[type=date]{min-width:0}input[type=time]{min-width:0}small,.hint{font-size:
 #rpTree button[aria-pressed=true]{background:#edf4ff;color:#035ab4}
 #rpTree button:disabled{opacity:1;cursor:default}
 #rpCompare:focus{outline:none}
+.rpMode.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.priorityForm{background:#f6f8fa;border-radius:20px;padding:2px 20px 16px}
+.priorityForm h3{margin:18px 0 8px}
+.limits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.limits>div{display:flex;flex-direction:column;justify-content:space-between}
+.limits input:disabled{opacity:.55}
+.tradeGrid{display:grid;grid-template-columns:1.04fr 1fr;gap:32px;margin:26px 0}
+.tradePlot{padding:0 10px;min-width:0}
+.tradeCanvas{position:relative;height:188px;margin:8px 0}
+.tradeCanvas svg{width:100%;height:100%}
+.point{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid #1664bc;color:#075bbc;padding:0;width:29px;height:29px;font-size:13px}
+.point[aria-pressed=true]{background:#0866d3;border-color:#0866d3;color:white;box-shadow:0 0 0 5px #1664bc24;z-index:1}
+.tradeList{max-height:250px;overflow:auto;padding:4px}
+.tradeHead{display:grid;grid-template-columns:1.5fr 1fr 1fr;text-align:right;font-size:13px;font-weight:600;gap:4px;padding:4px 12px;color:#586172}
+.tradeHead span:first-child{text-align:left}
+.tradeList button{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;padding:14px 12px;text-align:right;font-size:15px;background:white;border-radius:12px}
+.tradeList button span:first-child{text-align:left}
+.tradeList [aria-pressed=true]{background:#e8f2ff;color:#075bbc}
+@media(max-width:860px){.tradeGrid{grid-template-columns:1fr;gap:14px}.limits{grid-template-columns:1fr 1fr}.rpMode.grid{grid-template-columns:1fr}}
+@media(max-width:430px){.tradeList button{font-size:13px;padding:13px 5px}.limits{grid-template-columns:1fr}.priorityForm{padding:2px 12px 12px}.point{width:24px;height:24px}.tradePlot{padding:0}}
 #rpCaption{min-height:77px;overflow-wrap:anywhere}
 .rpScroll{overflow:auto}
 .rpTable{min-width:570px}

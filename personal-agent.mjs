@@ -69,10 +69,15 @@ function compare(){
   const key={income:'income',family:'familyMinutes',learning:'studyMinutes',rest:'workMinutes'}[task.focus]
   const bound={income:'monthlyIncome',family:'familyMinutes',learning:'studyMinutes',rest:'workCapMinutes'}[task.focus]
   const delta=choice=>task.focus==='rest'?target[bound]-paths[choice][key]:paths[choice][key]-target[bound]
+  const first=target.ownerPriorities?.first
+  const noFloor=first&&target.ownerPriorities[first==='net'?'income':first]===null
+  const margin=first==='rest'?'Extra rest minutes: accept '+paths.accept.restMinutes+', pass '+paths.skip.restMinutes+'.':
+      noFloor?' Maximize '+key+' without a minimum. Accept '+paths.accept[key]+', pass '+paths.skip[key]+'.':
+      (key?' Lead priority '+(task.focus==='rest'?(first==='work'?'work allowance':'rest (remaining work allowance)'):task.focus)+' margin (negative is below the goal): accept '+delta('accept')+', pass '+delta('skip')+'.':'')
   return 'Owner goals and lead strategy: '+JSON.stringify(target)+
       '. Weights in order: income, family, study, rest, time cost, acceptance threshold. Time in minutes per week. Income per month. '+
       'Comparison: '+JSON.stringify(paths)+
-      (key?' Lead priority '+(task.focus==='rest'?'rest (remaining work allowance)':task.focus)+' margin (negative is below the goal): accept '+delta('accept')+', pass '+delta('skip')+'.':'')+
+      (first?' First '+first+', tie-break '+target.ownerPriorities.second+'. net = higher fees, work = fewer hours. In ownerPriorities time is weekly hours, income monthly money. Null means no minimum. Other profile goals are benchmarks only. ':'')+margin+
       '. Call save_draft now. Set choice to one of '+(task.blocked?'pass, clarify':'accept, pass, clarify')+
       '. Set reason to one word from this list: limit, income, time, priorities, uncertain. No extra fields.'
 }

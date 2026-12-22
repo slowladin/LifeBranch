@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
 from personal_core import Life,DEFAULT,check,canon,event,date,week,MAX_EVENTS
-from personal_replay import scenario,review_context
+from personal_replay import scenario,review_context,front_path
 import hashlib
 
 class Store:
@@ -56,14 +56,18 @@ def ai_payload(life,mode,data,day):
         check(life.p,'Set goals first.')
         x=life.preview(data)
         # Send only the relevant numeric summaries. Never stage labels, timestamps or a calendar file.
-        def metrics(z):return dict(income=z['income'],workMinutes=z['work'],familyMinutes=z['family'],studyMinutes=z['learning'],savings=z['savings'])
+        def metrics(z):return dict(income=z['income'],workMinutes=z['work'],familyMinutes=z['family'],studyMinutes=z['learning'],restMinutes=z['rest'],savings=z['savings'])
         p=life.p
         g=life.genes[x['adviser']]
         focus=('income','family','learning','rest')[max(range(4),key=g.__getitem__)]
+        owner=life.preferences
+        if owner:focus={'net':'income','family':'family','learning':'learning','work':'rest','rest':'rest'}[owner['first']]
+        if owner:
+            p=dict(p,**{k:owner[k] for k in ('income','work','family','learning') if owner[k] is not None})
         return dict(blocked=bool(x['limits']),focus=focus,
             goals=dict(monthlyIncome=p['income'],familyMinutes=60*p['family'],studyMinutes=60*p['learning'],
                        workCapMinutes=p['work']*60,minimumReserve=p['reserve'],strategy=x['adviser'],
-                       weights=life.genes[x['adviser']]),
+                       weights=life.genes[x['adviser']],**({'ownerPriorities':owner} if owner else {})),
             input=dict(accept=metrics(x['accept']),skip=metrics(x['skip']),type=data['kind'],limits=x['limits'],
                        branchAdvice='accept' if x['advice'] else 'pass',
                        votesForAccept=sum(x['choices'].values()),agents=len(x['choices'])))
@@ -155,13 +159,38 @@ class App:
                       self.task['status']=='ready' and self.task['mode']=='review' and time.monotonic()<=self.task['expires'])
                 check(len(rows)<MAX_EVENTS)
                 self.store.write(rev,[event('review',dict(self.task['result'],adviser=self.task['adviser'],comparison=self.task['comparison'],
-                             decisionCount=self.task['count'],stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))])
+                             priorities=self.task.get('priorities'),decisionCount=self.task['count'],stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))])
                 self.task=None
             elif op=='replay':
-                result=scenario(Life(rows),value)
+                choices={}
+                result=scenario(Life(rows),value,choices)
                 self.replay=dict(id=secrets.token_hex(16),rev=rev,expires=time.monotonic()+3600,
-                                 trial=result['trial'],digest=hashlib.sha256(canon(value).encode()).hexdigest())
+                                 trial=result['trial'],choices=choices,settings=value.get('priorities'),
+                                 allowed=[n for z in result.get('priorities',{}).get('front',[]) for n in [z['name'],*z['ties']]],digest=hashlib.sha256(canon(value).encode()).hexdigest())
                 return dict(result,token=self.replay['id'])
+            elif op=='front_path':
+                check(type(value)==dict and set(value)=={'token','input','name'} and type(value['name'])==str)
+                ticket=self.replay_ticket(rev,value['token'])
+                check(ticket['digest']==hashlib.sha256(canon(value['input']).encode()).hexdigest())
+                chosen=ticket['choices'].get(value['name'])
+                check(chosen)
+                return front_path(Life(rows),value['input'],chosen)
+            elif op=='pick':
+                check(type(value)==dict and set(value)=={'name','token'})
+                ticket=self.replay_ticket(rev,value['token'])
+                name=value['name']
+                check(name in ticket['allowed'],'Choose a strategy from the verified frontier.')
+                life=Life(rows)
+                changes=[life.change('preferences',ticket['settings'])]
+                if name in ticket['choices']:
+                    check(len(life.trials)<24,'Trial limit reached.')
+                    born=event('trial',ticket['choices'][name])
+                    life.apply(born)
+                    changes.append(born)
+                if name!=life.follow:changes.append(life.change('follow',name))
+                check(len(rows)+len(changes)<=MAX_EVENTS,'Journal full.')
+                self.store.write(rev,changes)
+                self.replay=None
             elif op=='adopt':
                 trial=self.replay_ticket(rev,value)['trial']
                 life=Life(rows)
@@ -177,10 +206,13 @@ class App:
                       'A review is already running. Try again shortly.')
                 life=Life(rows)
                 if op=='replay_ai':
-                    check(type(value)==dict and set(value)=={'token','input','index','name'})
+                    check(type(value)==dict and set(value) in ({'token','input','index','name'},{'token','input','index','name','selected'}))
                     ticket=self.replay_ticket(rev,value['token'])
                     check(ticket['digest']==hashlib.sha256(canon(value['input']).encode()).hexdigest())
-                    source=review_context(life,value['input'],value['index'],value['name'],ticket['trial'])
+                    chosen=ticket['trial']
+                    if 'selected' in value:chosen=ticket['choices'].get(value['selected'])
+                    source=review_context(life,value['input'],value['index'],value['name'],chosen)
+                    life.preferences=value['input'].get('priorities')
                     mode='review'
                 else:
                     check(type(value)==dict and set(value)=={'mode','source'})
@@ -191,7 +223,9 @@ class App:
                 self.task=dict(id=ref,status='running',mode=mode,rev=rev,expires=time.monotonic()+360,
                                adviser=life.active() if life.p else None,count=len(life.history))
                 if op=='replay_ai':self.task['mode']='replay'
-                elif mode=='review':self.task['comparison']=payload['input']
+                elif mode=='review':
+                    self.task['comparison']=payload['input']
+                    self.task['priorities']=life.preferences
                 self.worker=threading.Thread(target=self.ai,args=(mode,payload,rev,ref),daemon=False)
                 self.worker.start()
                 return dict(id=ref)
@@ -227,6 +261,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         files={'/':('personal.html','text/html'),'/personal.js':('personal.js','text/javascript'),
+               '/personal-frontier.js':('personal-frontier.js','text/javascript'),
                '/personal-replay.js':('personal-replay.js','text/javascript'),
                '/personal.css':('personal.css','text/css'),'/calendar.js':('calendar.js','text/javascript')}
         if self.headers.get('Host')!=self.server.host or self.path not in files:return self.reply(404,b'{}')

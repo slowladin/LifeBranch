@@ -1,13 +1,14 @@
 """Transient historical scenarios. Only a host-produced rule can cross into the journal."""
+from personal_frontier import search
 from personal_core import (START, KINDS, Ledger, breed, check, date, decide, features,
                            number, offer, options, recommend)
 
 def prepare(value):
-    check(type(value)==dict and set(value)=={'start','end','mode','rows','source'})
+    check(type(value)==dict and set(value)==({'start','end','mode','rows','source'}|({'priorities'} if value.get('mode')=='priorities' else set())))
     check(value['source'] in ('Fictional month','Journal snapshot','Calendar','My decisions'))
     start,end=date(value['start']),date(value['end'])
     check(0<=(end-start).days<93,'Select between 1 and 93 days.')
-    check(value['mode'] in ('learn','change'))
+    check(value['mode'] in ('learn','change','priorities'))
     rows=value['rows']
     check(type(rows)==list and 0<len(rows)<=650,'Add events or choose a range with up to 650 blocks.')
     fixed={}
@@ -91,7 +92,7 @@ def replay_genes(life,trial):
     if trial:genes[trial['name']]=tuple(trial['genes'])
     return genes
 
-def scenario(life,value):
+def scenario(life,value,private=None):
     events,fixed=prepare(value)
     p=life.p
     check(p,'Choose goals first.')
@@ -121,12 +122,41 @@ def scenario(life,value):
             steps.append(dict(take=take,limits=x['limits'],**total))
         return steps
     paths={'Reality':run(None)}
+    if value['mode']=='priorities':
+        genes=replay_genes(life,None)
+        results,trials=search(life,value,events,fixed,starting_ledger(life,value),genes)
+        if private is not None:private.update(trials)
+        for name,g in genes.items():paths[name]=run(g)
+        if results['front']:
+            name=results['front'][0]['name']
+            if name in trials:paths[name]=run(trials[name]['genes'])
+        return dict(order=[i for i,_,_ in events],paths=paths,trial=None,priorities=results,
+                    eligible=len(samples),fixed=len(value['rows'])-len(events),unknown=unknown)
     trial=fit(samples,value['mode'],'Trial '+str(len(life.trials)+1),[o['date'] for _,o,_ in events])
     if trial:trial.update(source=value['source'],unknown=unknown)
     genes=replay_genes(life,trial)
     for name,g in genes.items():paths[name]=run(g)
     return dict(order=[i for i,_,_ in events],paths=paths,trial=trial,eligible=len(samples),
                 fixed=len(value['rows'])-len(events),unknown=unknown)
+
+def front_path(life,value,trial):
+    events,fixed=prepare(value)
+    state=starting_ledger(life,value)
+    total=dict(net=0,work=0,family=0,learning=0,rest=0,minutes=0)
+    steps=[]
+    for _,o,_ in events:
+        x=options(state,life.p,o,fixed)
+        take=decide(trial['genes'],features(life.p,o,x),x)
+        if take:
+            state.take(o)
+            length=o['end']-o['start']
+            total['net']+=o['fee']
+            total[o['kind']]+=length
+            total['family']-=o['lost']
+            total['minutes']+=length
+        steps.append(dict(take=take,limits=x['limits'],**total))
+    check(all(total[k]==v for k,v in trial['totals'].items()),'Historical comparison mismatch.')
+    return steps
 
 def review_context(life,value,index,name,trial):
     """Recreate just the chosen branch's prefix. Never stage raw replay rows."""

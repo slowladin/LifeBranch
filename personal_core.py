@@ -110,17 +110,18 @@ def options(state,p,o,calendar):
 
 def features(p,o,x):
     before=x['skip']
-    minutes=o['end']-o['start']
-    money=o['fee']
+    return policy_features(p,o['end']-o['start'],o['fee'],o['kind'],before['income'],
+                           before['family'],x['accept']['family'],before['learning'])
+
+def policy_features(p,minutes,money,kind,income,prior,after,study):
     unit=max(10,p['income']//120)
-    reduced=min(max(0,p['income']-before['income']),max(0,money))
+    reduced=min(max(0,p['income']-income),max(0,money))
     credit=(money+2*reduced)*60//unit
-    family=x['accept']['family']-before['family']
-    deficit=lambda m:max(0,p['family']*60-m['family'])
-    family+=2*(deficit(before)-deficit(x['accept']))
-    learn=minutes*(o['kind']=='learning')
-    learn+=min(learn,max(0,p['learning']*60-before['learning']))
-    return (credit,family,learn,minutes*(o['kind']=='rest'),-minutes,-60)
+    goal=p['family']*60
+    family=after-prior+2*(max(0,goal-prior)-max(0,goal-after))
+    learn=minutes*(kind=='learning')
+    learn+=min(learn,max(0,p['learning']*60-study))
+    return (credit,family,learn,minutes*(kind=='rest'),-minutes,-60)
 
 def recommend(g,f):
     return sum(a*b for a,b in zip(g,f))>0
@@ -148,12 +149,12 @@ def evolve(examples,count):
                 train=len(train),matches=hits(winner,train),holdout=size,hits=hits(winner,test),
                 reference=hits(START['Balanced'],test),**ancestry[winner])
 
-def breed(seed,score):
+def breed(seed,score,select=None):
     rng=random.Random(int(hashlib.sha256(canon(seed).encode()).hexdigest()[:16],16))
     bank={}
     ancestry={}
     for generation in range(1,17):
-        best=sorted(bank,key=bank.get,reverse=True)[:64]
+        best=select(bank) if select else sorted(bank,key=bank.get,reverse=True)[:64]
         for slot in range(128):
             for attempt in range(120):
                 if generation==1 or slot<24 or attempt>80:
@@ -171,7 +172,7 @@ def breed(seed,score):
             else:raise ValueError('Search exhausted.')
             bank[g]=score(g)
             ancestry[g]=dict(generation=generation,parents=parents,cut=cut,edit=edit)
-    return sorted(bank,key=bank.get,reverse=True)[:64],ancestry
+    return (select(bank) if select else sorted(bank,key=bank.get,reverse=True)[:64]),ancestry
 
 def calendar_days(payload):
     check(type(payload)==dict and set(payload)=={'monday','blocks'} and week(payload['monday'])==payload['monday'])
@@ -198,6 +199,7 @@ class Life:
         self.follow=None
         self.previous=None
         self.last_train=0
+        self.preferences=None
         for row in events:self.apply(row)
     def active(self):
         return self.follow or self.p['focus']
@@ -209,11 +211,15 @@ class Life:
                 check(self.p['currency']==v['currency'],'Currency is fixed after setup.')
                 check(self.p!=v,'Goals have not changed.')
             self.p=v
+            self.preferences=None
             self.examples=[]
             self.last_train=0
             return
         check(self.p,'Set your goals first.')
-        if kind=='calendar':
+        if kind=='preferences':
+            from personal_frontier import validate
+            self.preferences=validate(v,self.p) if v is not None else None
+        elif kind=='calendar':
             self.calendar.update(calendar_days(v))
         elif kind=='trial':
             # Born from Reality now, never from a hypothetical bank balance.
@@ -224,7 +230,7 @@ class Life:
             if 'mode' not in v:self.last_train=len(self.examples)
         elif kind=='follow':
             check((v is None and self.follow is not None) or
-                  (type(v)==str and v in self.genes and v!=self.active()),'Select another branch.')
+                  (type(v)==str and v in self.genes and v!=self.follow),'Select another branch.')
             self.previous=self.active()
             self.follow=v
             self.switches.append(dict(before=self.previous,after=self.active(),at=len(self.history),stamp=row['stamp']))
@@ -260,7 +266,7 @@ class Life:
         p=self.p
         if not p:return dict(profile=None,defaults=DEFAULT)
         real=self.paths['Reality']
-        return dict(profile=p,defaults=DEFAULT,active=self.active(),previous=self.previous,follow=self.follow,
+        return dict(profile=p,defaults=DEFAULT,active=self.active(),previous=self.previous,follow=self.follow,preferences=self.preferences,
                     paths={n:dict(metrics=s.metrics(p,day),moves=s.moves,genes=self.genes.get(n))
                            for n,s in self.paths.items()},history=self.history,trials=self.trials,
                     reviews=self.reviews[-15:],switches=self.switches,eligible=len(self.examples),
@@ -272,7 +278,7 @@ class Life:
             check(self.p and len(self.examples)>self.last_train and len(self.trials)<24,'Log new choices before evolving again. Limit 24 trials.')
             value=evolve(self.examples,len(self.trials))
             kind='trial'
-        else:check(kind in ('profile','follow','decision','calendar'))
+        else:check(kind in ('profile','follow','decision','calendar','preferences'))
         row=event(kind,value)
         self.apply(row)
         return row
