@@ -1,8 +1,10 @@
-# LifeBranch
+# LifeBranch — Controlled Agent Evolution
+
+Evolve an agent’s decision rules while its permissions stay fixed. Set the priorities, compare generations of scheduling strategies and choose which adviser to follow. Replay shows where their decisions diverge.
 
 **New · [LifeBranch Personal 0.3](PERSONAL.md)** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, open **Replay** and try the fictional month. Replay up to 93 days of calendar events or journal decisions, compare alternative choices and follow an adviser. **My priorities** ranks feasible strategies by your chosen objective and tie-breaker. Select a point on the Pareto frontier to inspect its decisions or follow that strategy. Back up your journal before upgrading. Select **Learn from me** for agreement or **Help me change** for a goal-based trial. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
 
-**Controlled Evolution for AI agents.** [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
+**Earlier experiments** · [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
 
 [Alex just became a parent](https://slowladin.github.io/LifeBranch/controlled.html). Compare 30 generations before and after the life event, change an offer yourself and trace planner #561 to its parents. The [study and replication](CONTROLLED.md) compare crossover against mutation alone. The apparent benefit shrank from +3.52 to +0.29 percentage points on 100 fresh seeds. The [five-day OpenClaw experiment](https://slowladin.github.io/LifeBranch/controlled.html#agents) records 49 unique sandboxes plus 36 follow-up sessions.
 

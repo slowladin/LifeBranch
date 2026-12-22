@@ -1,6 +1,8 @@
 # LifeBranch Personal 0.3
 
-**Which version of you should advise on the next decision?** Compare a paid shift against your actual commitments. Follow a different strategy without touching a booking or rewriting a choice.
+**LifeBranch — Controlled Agent Evolution**
+
+Set the priorities that guide selection. Let scheduling strategies evolve under fixed permissions. Use Replay to inspect their decisions before choosing an adviser for your next offer.
 
 ## Start
 
