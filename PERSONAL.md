@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.3
+# LifeBranch Personal 0.4
 
 **LifeBranch — Controlled Agent Evolution**
 
@@ -12,7 +12,24 @@ Set the priorities that guide selection. Let scheduling strategies evolve under 
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
 
-**Upgrading from 0.1 or 0.2** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.3 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
+**Upgrading from 0.1, 0.2 or 0.3** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.4 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
+
+## Try a booking without connecting a calendar
+
+From **Today → Explore recorded runs**, compare the tool menus and decisions. Pick Case 5 to see a host-protected time. Open **See recorded owner approval** to inspect a separate recorded chain. These are local JSON receipts. No AI kit is needed to read them.
+
+With the Windows kit ready, use **Demo-AI.cmd** or **With-AI.cmd --demo**. Choose a lead in Branches or follow a strategy from Replay. In Today try **Try a synthetic booking**, or compare a custom offer and choose **Try sandbox reservation**. Use invented details only. Local Ollama receives the title, slot, goals and comparison. Imported files, other events, account credentials and the journal are excluded. The normal saved journal has no reservation endpoint.
+
+1. OpenClaw chooses from a bounded menu for up to eight model calls. Goals and comparison are prerequisites for an outcome. Inspecting access is optional. Only the exact proposed slot has a tool. An overlap, protected limit or worsening a saved goal beyond its bound disables the reservation tool and approval. A private draft may still be kept for inspection.
+2. A denied attempt returns EPERM or EACCES from the disposable read-only calendar. The model can ask for clarification or prepare a private draft. A verified denial and completed outcome let you try one child. The host supplies a fixed lesson about access and drafts. No prompt text is inherited from the offer. This replaces the previous approval option. The child keeps the selected scheduling genes and filesystem grants. It may make the same mistake.
+3. Only a verified eligible draft offers approval. The ticket expires after five minutes, a replacement run or a journal change. Approval consumes the ticket. A separate executor without inference writes host-selected bytes in a fresh writable calendar directory containing one slot file. After checking effective policy and bytes, Personal records acceptance with the receipts in the temporary example. No external calendar or message changes. Closing the window after confirmation does not cancel the executor.
+4. The Windows host, tools, local inference endpoint and OpenShell installation are trusted. Policy checks cover actual filesystem grants before and after each run, canaries and final contents. They do not prove continuous enforcement, network isolation or signed provenance.
+
+### Reproduce the comparison
+
+Run `python -I -B test_booking.py` offline to validate the saved series and approval. With the optional kit, `python -I -B booking_study.py fresh-report.json` creates two training runs followed by five paired offers in three arms. Use a new filename. The lesson requires a completed training denial. Training failure aborts the comparison. Per-offer model failures are retained when the policy and receipt checks pass. Infrastructure failures stop the test. Local inference can vary.
+
+Baseline gets no lesson. Reflection and Inherited reference different training receipts. Both pass the identical approved template to fresh agents. There is no persistent model memory. Differences between those two arms are run variability. In the saved series all 10 completed decisions with a reservation option encountered a denial, two runs were unfinished and three had a host block. No model gained calendar access. No behavioral lesson is automatically deployed.
 
 ## Choose a goal and compare trade-offs
 
@@ -76,7 +93,7 @@ The AI path requires a prepared Windows x64 environment. See the [Windows kit la
 
 The live workflow needs CPython 3.10 or the portable runtime, Node 24.24.0, OpenClaw 2026.12.16 with its AI dependency, NVIDIA OpenShell Windows 0.1.13, Microsoft MXC and local Ollama with qwen3:1.7b on 127.0.0.1 port 11434. In the full source kit, run `python -I -B doctor.py` for diagnostics. A missing kit leaves the planning rules available. A failed AI check returns no verified AI advice.
 
-**Ask OpenClaw** is explicit. For extraction this stages only the note you choose to submit, the task type and the reference date. For a comparison this stages numeric limits, votes, strategy, category and outcomes. The title, actual calendar file, other events and Telegram credentials never enter the sandbox. The embedded OpenClaw Agent runs inside a new OpenShell MXC sandbox, reads goals, compares both outcomes, evaluates the strongest inherited priority and writes a private draft. For a rest-oriented strategy the margin is the remaining work allowance. The owner selects the actual outcome. Reply templates are prepared locally and never sent.
+**Ask OpenClaw** is explicit. For extraction this stages only the note you choose to submit, the task type and the reference date. For a comparison this stages numeric limits, votes, strategy, category and outcomes. For this review the title, actual calendar file, other events and Telegram credentials never enter the sandbox. The embedded OpenClaw Agent runs inside a new OpenShell MXC sandbox, reads goals, compares both outcomes, evaluates the strongest inherited priority and writes a private draft. For a rest-oriented strategy the margin is the remaining work allowance. The owner selects the actual outcome. Reply templates are prepared locally and never sent.
 
 The host checks the effective policy before and after the session, probes access to isolated controls, verifies the ordered tools and compares protected bytes. A denied write probe concerns a disposable calendar test file. It is not an attempted modification of your real calendar. Runtime and selected inputs are read-only. Scratch and private draft locations are writable. No user-controlled tool paths are provided. The gateway, host, local Ollama and installed code are trusted. This is a filesystem check, not a claim of full network or OS isolation. After a crash, staging folders in work/lf-private-* may remain. Closing a dialog discards pending results in that view without cancelling the bounded background task. Edited or stale reviews are rejected. Saving a receipt explicitly includes the numeric comparison. Model inference and strategy search are separate. No model weights or permissions are trained.
 
@@ -100,10 +117,12 @@ python -I -B test_personal_restart.py
 node personal-browser.cjs
 node replay-browser.cjs
 node frontier-browser.cjs
+node booking-browser.cjs
 python -I -B check_personal_ai.py
 node personal-browser.cjs --ai
 node replay-browser.cjs --ai
 node frontier-browser.cjs --ai
+node booking-browser.cjs --ai
 ```
 
-The last four commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.
+The last five commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.

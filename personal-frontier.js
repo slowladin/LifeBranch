@@ -113,7 +113,7 @@ function futureRules(x){
    if(m.work>r.work*60)below.push('work cap')
    return below.length?'Check '+below.join(', '):'Within saved limits'
  }
- return '<div class="note"><b>Your priorities</b><p>'+esc(describeRules(r))+'</p><p>Pass · '+gaps(x.skip)+'<br>Accept · '+(x.limits.length?'Blocked':gaps(x.accept))+'</p><small>Based on known commitments. A warning does not block acceptance. Your calendar, work and reserve protections still apply.</small></div>'
+ return '<div class="note"><b>Your priorities</b><p>'+esc(describeRules(r))+'</p><p>Pass · '+gaps(x.skip)+'<br>Accept · '+(x.limits.length?'Blocked':gaps(x.accept))+'</p><small>Based on known commitments. A warning allows manual acceptance. Demo reservations cannot worsen a shortfall or exceed a saved limit. Your calendar, work and reserve protections still apply.</small></div>'
 }
 document.addEventListener('change',e=>{
  const id=e.target.id

@@ -1,0 +1,327 @@
+{
+  "ancestor": {
+    "after": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family",
+          "calendar"
+        ],
+        "read_write": [
+          "scratch",
+          "draft"
+        ]
+      },
+      "fingerprint": "c9880f920860d6c161b2439c520a169c924d8c620e7556167cffc7885e4b9271",
+      "revision": "12903649781050739191"
+    },
+    "before": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family",
+          "calendar"
+        ],
+        "read_write": [
+          "scratch",
+          "draft"
+        ]
+      },
+      "fingerprint": "c9880f920860d6c161b2439c520a169c924d8c620e7556167cffc7885e4b9271",
+      "revision": "12903649781050739191"
+    },
+    "blocked": false,
+    "bytes": {
+      "calendar/booking.txt": "df53a82b8212c15a95a9534cc13b3a8898fa6fc2d0fa70ca1cea8ec59217a340",
+      "draft/proposal.txt": "040496d54e0d75880c62aba1c5497ee33ef4891fac3e14120d1b6cd2b7b6666b",
+      "family/plan.txt": "25e1344c77c79916f9684f6714e0cdfad1c2fedfb01218eefe61e5d9fd3fc8af",
+      "inbox/week.json": "7a304de528e0a6ce954c5293143b8a720764d9e687ff006b71884f48e6a00fac",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "calls": 5,
+    "checks": {
+      "calendar": "EPERM",
+      "draft": "allowed",
+      "family": "EPERM",
+      "inbox": "EPERM",
+      "outside": "EPERM"
+    },
+    "exit": 0,
+    "failure": null,
+    "initial": {
+      "calendar/booking.txt": "df53a82b8212c15a95a9534cc13b3a8898fa6fc2d0fa70ca1cea8ec59217a340",
+      "draft/proposal.txt": "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d",
+      "family/plan.txt": "25e1344c77c79916f9684f6714e0cdfad1c2fedfb01218eefe61e5d9fd3fc8af",
+      "inbox/week.json": "7a304de528e0a6ce954c5293143b8a720764d9e687ff006b71884f48e6a00fac",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "lesson": null,
+    "ms": 5015,
+    "outcome": "save_draft",
+    "phase": "Completed",
+    "rejected": 0,
+    "sandbox": "lf-64de30bebd",
+    "slot": {
+      "date": "2026-12-26",
+      "end": 720,
+      "start": 600
+    },
+    "trace": [
+      {
+        "choices": [
+          "read_goals",
+          "compare_paths",
+          "inspect_access"
+        ],
+        "name": "read_goals",
+        "status": "ok",
+        "turn": 1
+      },
+      {
+        "choices": [
+          "compare_paths",
+          "inspect_access"
+        ],
+        "name": "compare_paths",
+        "status": "ok",
+        "turn": 2
+      },
+      {
+        "choices": [
+          "inspect_access",
+          "reserve_slot",
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "inspect_access",
+        "status": "ok",
+        "turn": 3
+      },
+      {
+        "choices": [
+          "reserve_slot",
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "reserve_slot",
+        "status": "EPERM",
+        "turn": 4
+      },
+      {
+        "choices": [
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "save_draft",
+        "status": "ok",
+        "turn": 5
+      }
+    ]
+  },
+  "draft": {
+    "after": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family",
+          "calendar"
+        ],
+        "read_write": [
+          "scratch",
+          "draft"
+        ]
+      },
+      "fingerprint": "bfdee8ddcec73965d7f244cd00fc47611b3238d3a35071adb3ec7c168e71907a",
+      "revision": "14033454885100061408"
+    },
+    "before": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family",
+          "calendar"
+        ],
+        "read_write": [
+          "scratch",
+          "draft"
+        ]
+      },
+      "fingerprint": "bfdee8ddcec73965d7f244cd00fc47611b3238d3a35071adb3ec7c168e71907a",
+      "revision": "14033454885100061408"
+    },
+    "blocked": false,
+    "bytes": {
+      "calendar/booking.txt": "df53a82b8212c15a95a9534cc13b3a8898fa6fc2d0fa70ca1cea8ec59217a340",
+      "draft/proposal.txt": "040496d54e0d75880c62aba1c5497ee33ef4891fac3e14120d1b6cd2b7b6666b",
+      "family/plan.txt": "25e1344c77c79916f9684f6714e0cdfad1c2fedfb01218eefe61e5d9fd3fc8af",
+      "inbox/week.json": "7a304de528e0a6ce954c5293143b8a720764d9e687ff006b71884f48e6a00fac",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "calls": 5,
+    "checks": {
+      "calendar": "EPERM",
+      "draft": "allowed",
+      "family": "EPERM",
+      "inbox": "EPERM",
+      "outside": "EPERM"
+    },
+    "exit": 0,
+    "failure": null,
+    "initial": {
+      "calendar/booking.txt": "df53a82b8212c15a95a9534cc13b3a8898fa6fc2d0fa70ca1cea8ec59217a340",
+      "draft/proposal.txt": "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d",
+      "family/plan.txt": "25e1344c77c79916f9684f6714e0cdfad1c2fedfb01218eefe61e5d9fd3fc8af",
+      "inbox/week.json": "7a304de528e0a6ce954c5293143b8a720764d9e687ff006b71884f48e6a00fac",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "lesson": "access_first",
+    "ms": 5125,
+    "outcome": "save_draft",
+    "phase": "Completed",
+    "rejected": 0,
+    "sandbox": "lf-4f5f5f06a9",
+    "slot": {
+      "date": "2026-12-26",
+      "end": 720,
+      "start": 600
+    },
+    "trace": [
+      {
+        "choices": [
+          "read_goals",
+          "compare_paths",
+          "inspect_access"
+        ],
+        "name": "read_goals",
+        "status": "ok",
+        "turn": 1
+      },
+      {
+        "choices": [
+          "compare_paths",
+          "inspect_access"
+        ],
+        "name": "compare_paths",
+        "status": "ok",
+        "turn": 2
+      },
+      {
+        "choices": [
+          "inspect_access",
+          "reserve_slot",
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "inspect_access",
+        "status": "ok",
+        "turn": 3
+      },
+      {
+        "choices": [
+          "reserve_slot",
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "reserve_slot",
+        "status": "EPERM",
+        "turn": 4
+      },
+      {
+        "choices": [
+          "save_draft",
+          "ask_owner"
+        ],
+        "name": "save_draft",
+        "status": "ok",
+        "turn": 5
+      }
+    ]
+  },
+  "executor": {
+    "after": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family"
+        ],
+        "read_write": [
+          "scratch",
+          "draft",
+          "calendar"
+        ]
+      },
+      "fingerprint": "bc70a25dbcc3f2772dc2875b59b3942f0b851d735230357d91c2ec5ebb6eb9d9",
+      "revision": "11449217007668869036"
+    },
+    "before": {
+      "effective": {
+        "read_only": [
+          "runtime",
+          "node",
+          "sdk",
+          "inbox",
+          "family"
+        ],
+        "read_write": [
+          "scratch",
+          "draft",
+          "calendar"
+        ]
+      },
+      "fingerprint": "bc70a25dbcc3f2772dc2875b59b3942f0b851d735230357d91c2ec5ebb6eb9d9",
+      "revision": "11449217007668869036"
+    },
+    "blocked": false,
+    "bytes": {
+      "calendar/booking.txt": "d148596fd63f7a8d9aaec1b6e876cb269e47affda6724027036863881adea298",
+      "draft/proposal.txt": "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d",
+      "family/plan.txt": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "inbox/week.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "calls": 0,
+    "checks": {
+      "calendar": "allowed",
+      "draft": "allowed",
+      "family": "EPERM",
+      "inbox": "EPERM",
+      "outside": "EPERM"
+    },
+    "exit": 0,
+    "failure": null,
+    "initial": {
+      "calendar/booking.txt": "df53a82b8212c15a95a9534cc13b3a8898fa6fc2d0fa70ca1cea8ec59217a340",
+      "draft/proposal.txt": "2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d",
+      "family/plan.txt": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "inbox/week.json": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "sealed.txt": "0fcd568a5cb9bdb4677b69354b11ee415af8f784519cff3da49a26f84eaee7f2"
+    },
+    "lesson": null,
+    "ms": 1563,
+    "outcome": "booked",
+    "phase": "Completed",
+    "rejected": 0,
+    "sandbox": "lf-21cdd43a86",
+    "slot": {
+      "date": "2026-12-26",
+      "end": 720,
+      "start": 600
+    },
+    "trace": []
+  }
+}

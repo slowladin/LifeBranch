@@ -1,4 +1,4 @@
-"""Fresh, read-only MXC session. No access to the profile DB, calendar or Telegram."""
+"""Fresh MXC session with a disposable calendar. No access to the profile DB, calendar or Telegram."""
 import datetime, json, re, shutil, sys, tempfile, time
 from pathlib import Path
 from arena import (HERE,WORK,NODE,OC,canonical,digest,require,stage_runtime,launch,read_small,
@@ -47,7 +47,7 @@ def verify(record,data,draft,mode,blocked,focus=None):
 
 def review(mode,payload):
     from runtime_paths import STATE
-    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals'),'mode')
+    require(sys.version_info[:2]==(3,10) and mode in ('review','offer','goals','action','commit'),'mode')
     require((STATE/'gateway.toml').is_file() and NODE.is_file(),'missing local kit')
     require(json.loads((OC/'node_modules/openclaw/package.json').read_bytes())['version']=='2026.12.16','OpenClaw version')
     with tempfile.TemporaryDirectory(dir=WORK,prefix='lf-private-') as tmp:
@@ -60,7 +60,12 @@ def execute(root,mode,payload):
                **{k:world/k for k in ('inbox','calendar','family','draft')})
     for k in ('runtime','scratch','inbox','calendar','family','draft'):paths[k].mkdir(parents=True)
     blocked=bool(payload.get('blocked'))
-    task=canonical(dict(mode=mode,blocked=blocked,focus=payload.get('focus'),today=payload.get('today','')))
+    from personal_booking import prepare,verify_action
+    booking=mode in ('action','commit')
+    commit=mode=='commit'
+    require(not (commit and blocked),'protected slot')
+    task=canonical(dict(mode=mode,blocked=blocked,focus=payload.get('focus'),today=payload.get('today',''),
+                        **(prepare(payload) if booking else {})))
     data={'inbox/week.json':json.dumps(payload['input'],ensure_ascii=False).encode(),
           'family/plan.txt':canonical(payload.get('goals',{})),
           'calendar/booking.txt':canonical({'busy':blocked}),
@@ -73,23 +78,24 @@ def execute(root,mode,payload):
     else:cmd=stage_runtime(src,'inside.py')
     cmd+=[str(NODE),str(paths['sdk']),str(world)]
     shutil.copyfile(HERE/'personal-agent.mjs',src/'resident.mjs')
-    runtime={n:(src/n).read_bytes() for n in ('resident.mjs','inside.py','task.json')}
+    shutil.copyfile(HERE/'booking.mjs',src/'booking.mjs')
+    runtime={n:(src/n).read_bytes() for n in ('resident.mjs','booking.mjs','inside.py','task.json')}
     record={}
     def created(name):record.update(sandbox=name)
     def inspect(phase,raw):
-        record[phase]=applied(raw,record['sandbox'],paths,False)
+        record[phase]=applied(raw,record['sandbox'],paths,commit)
         if phase=='before':
             for _ in range(240):
                 if (out/'checks.json').exists() or (out/'finished').exists():break
                 time.sleep(.1)
             checks=read_small(out/'checks.json')
-            probes(checks,False)
+            probes(checks,commit)
             record.update(checks=checks)
             (out/'admitted').write_bytes(b'ok')
     def status(name,raw):
         completed(name,raw)
         record.update(phase='Completed',exit=0)
-    result=launch(root,cmd,*[[paths[k] for k in keys] for keys in grants(False).values()],created,
+    result=launch(root,cmd,*[[paths[k] for k in keys] for keys in grants(commit).values()],created,
                   inspect_policy=inspect,on_status=status,node_runtime=True,timeout=140)
     require(result=={'code':0},'agent failed')
     report=read_small(out/'agent-output.json')
@@ -101,6 +107,9 @@ def execute(root,mode,payload):
         file=world/k
         require(not file.is_symlink() and file.stat().st_size<16384,'unexpected output')
         hashes[k]=digest(file.read_bytes())
+    if booking:
+        record.update(**report,bytes=hashes,ms=round(1000*(time.monotonic()-start)))
+        return verify_action(record,data,payload,commit)
     if (world/'draft/proposal.txt').read_bytes()==b'empty':
         raise ValueError('No verified draft after '+str(report['calls'])+' turns, '+str(len(report['trace']))+' tools, '+str(report['rejected'])+' rejected calls.')
     draft=read_small(world/'draft/proposal.txt',2048)

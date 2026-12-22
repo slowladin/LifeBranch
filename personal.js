@@ -37,7 +37,14 @@ function observeJob(id){
  reflectPending()
  const timer=setInterval(async()=>{
    try{
-     if(state.pending===id&&(await request('status',id)).status==='running')return
+     if(state.pending===id){
+       const r=await request('status',id)
+       if(r.status==='running')return
+       if(['action','commit'].includes(r.mode)&&state.pending===id&&r.status==='ready'){
+         const fresh=await request('read')
+         if(state.pending===id&&fresh.demo&&fresh.rev===r.rev){state=fresh;render()}
+       }
+     }
    }catch{/* Stale results are never applied. */}
    clearInterval(timer)
    if(state.pending===id){state.pending=null;reflectPending()}
@@ -185,7 +192,7 @@ function detail(i){
 function today(){
   return '<section>'+metrics(state.paths.Reality.metrics)+'<p class="hint">Recorded plan · monthly income and week of '+showDate(monday(day))+'. Only known choices and your baseline are included.</p></section>'+
   '<section class="row"><div class="grow"><div class="eyebrow">Following '+state.active+'</div><h2>What are you deciding?</h2><p class="hint">See both outcomes before saying yes.</p></div><div class="actions tight">'+button('new','Compare an offer','primary')+button('sample','Saturday example')+'</div></section>'+
-  pathTree()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
+  pathTree()+bookingCard()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
 }
 function goals(){
  const p=state.profile
@@ -213,8 +220,8 @@ function privacy(){
     (window.showOpenFilePicker?(calendarHandle?button('stopWatch','Stop watching'):button('watch','Watch a local file')):'')+(blocks.length?button('clear','Remove from current plan'):'')+'</div>'+
     (calendarHandle?'<p class="good">Watching a local file for the week of '+showDate(watchWeek)+' while this page stays open.</p>':'')+
     (blocks.length?'<details><summary>View busy times</summary>'+blocks.map(b=>'<p>'+b+'</p>').join('')+'</details>':'')+'</section>'+
-    '<section><h2>Local AI & permissions</h2><p><b>'+(state.aiAvailable?'Kit found · a verified run requires Ollama and a working sandbox':'Optional AI kit not detected · using planning rules')+'</b></p><p>Optional OpenClaw sessions run inside NVIDIA OpenShell on a configured Windows PC. Only a selected note or a numeric comparison enters the sandbox. Never include secrets.</p>'+
-    '<p class="hint">The model runs on the local Ollama host. This check covers filesystem permissions, not host or network isolation. No email, booking or calendar tools are enabled. A crash can leave temporary session files under work/lf-private-*. A failed check stops the AI review.</p>'+
+    '<section><h2>Local AI & permissions</h2><p><b>'+(state.aiAvailable?'Kit found · a verified run requires Ollama and a working sandbox':'Optional AI kit not detected · using planning rules')+'</b></p><p>Optional OpenClaw sessions run inside NVIDIA OpenShell on a configured Windows PC. Ordinary reviews share a selected note or numeric comparison. Demo reservations also share the offer title, date and time. Never include secrets.</p>'+
+    '<p class="hint">The model runs on the local Ollama host. This check covers filesystem permissions, not host or network isolation. No mail or external calendar tools are enabled. The fictional demo alone can try a temporary slot. A separate executor writes only after your approval. A crash can leave temporary session files under work/lf-private-*. A failed check stops the AI review.</p>'+
     '<p>Telegram · '+(state.inbox?'Dedicated input enabled':'Off')+'</p>'+
     (state.inbox?button('inbox','Review inbox','link'):'')+
     '<p class="hint">See PERSONAL.md for optional setup and private storage details.</p></section>'+
@@ -227,12 +234,12 @@ function render(){
   reflectPending()
   $('nav').innerHTML=state.profile?sections.map(s=>'<button data-go="'+s+'" '+(section===s?'aria-current="page"':'')+'>'+s+'</button>').join(''):''
   if(!state.profile){
-    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.3</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
+    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.4</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
     return
   }
   const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',section==='Replay'?'':picker())
   app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Replay:()=>replayPage(),Branches:branches,Decisions:()=>decisionHistory(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
-    '<footer>LifeBranch Personal 0.3 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+    '<footer>LifeBranch Personal 0.4 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
   if(section==='Replay'&&rp.result)frame(rp.count)
 }
 function noteBox(mode){
@@ -319,8 +326,8 @@ function preview(){
   futureRules(x)+comparison(x.skip,x.accept,'Pass',x.limits.length?'Blocked':'Accept')+
   '<p class="hint">Both options start from Reality. No future offers are assumed.</p>'+
   '<details><summary>Other advisers on the same facts</summary>'+Object.entries(x.choices).map(([name,v])=>'<div class="line row">'+name+' <b>'+pick(v)+'</b>'+(name!==x.adviser?button('switchOffer','Follow '+name,'link',name):'')+'</div>').join('')+'</details>'+
-  '<div class="actions">'+(state.aiAvailable?button('review','Ask OpenClaw','dark'):'')+button('revise','Edit offer','link')+'</div>'+
-  '<p class="hint">'+(state.aiAvailable?'Optional. Shares the comparison, limits, votes and strategy with your local OpenClaw session. No title or calendar file.':'Local rules only. OpenClaw requires the Windows AI kit.')+'</p><div id="agent"></div>'+
+  '<div class="actions">'+(state.aiAvailable?button('review','Ask OpenClaw','dark'):'')+(state.demo&&state.aiAvailable?button('bkOffer','Try sandbox reservation'):'')+button('revise','Edit offer','link')+'</div>'+
+  '<p class="hint">'+(state.aiAvailable?'Ask OpenClaw shares the comparison, limits, votes and strategy. No title or calendar file.'+(state.demo?' A sandbox reservation also shares the offer title, date and time with local Ollama.':'')+'':'Local rules only. OpenClaw requires the Windows AI kit.')+'</p><div id="agent"></div>'+
   '<div class="actions">'+(x.limits.length?'':button('accept','Record acceptance','primary'))+button('pass','Record pass')+'</div><p class="hint">Recording never sends a reply or books a calendar.</p>')
 }
 async function runAI(mode){
@@ -390,6 +397,7 @@ function submit(id){
 }
 let inboxRows=[]
 async function act(id,v,b){
+ if(id.startsWith('bk'))return bookingAction(id,v)
  if(id.startsWith('rp'))return replayAction(id,v,b)
  switch(id){
   case 'close':modal.close();break
@@ -401,7 +409,7 @@ async function act(id,v,b){
     render();preview()
     break
   }
-  case 'leave':stopWatch();await change('leave_demo',null,'Today');lastOffer=proposal=lastAI=null;break
+  case 'leave':stopWatch();await change('leave_demo',null,'Today');bookingRun=lastOffer=proposal=lastAI=null;break
   case 'example':await change('example',null,'Today');break
   case 'adjustPreferences':rp={...(rp||freshReplay()),mode:'priorities',rules:defaultRules(),result:null,paths:null,events:null,input:null};section='Replay';render();document.querySelector('.priorityForm').scrollIntoView({block:'center'});break
   case 'clearPrefs':await change('preferences',null,'Goals');break
@@ -440,7 +448,7 @@ async function act(id,v,b){
     a.download='LifeBranch-private-'+day+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);break
   }
   case 'erase':openBox('Erase the local journal?','<p>All saved goals, calendar snapshots, choices and receipts in this journal will be removed. Exported files are not affected.</p>'+input('confirm','Type ERASE to confirm','','text')+'<div class="actions">'+button('doErase','Erase journal','danger')+button('close','Cancel')+'</div>');break
-  case 'doErase':await change('erase',$('confirm').value,'Today');stopWatch();lastOffer=proposal=lastAI=null;inboxRows=[];break
+  case 'doErase':await change('erase',$('confirm').value,'Today');stopWatch();bookingRun=lastOffer=proposal=lastAI=null;inboxRows=[];break
   case 'inbox':{
     const result=await request('inbox')
     inboxRows=result.rows

@@ -74,6 +74,22 @@ def ai_payload(life,mode,data,day):
     check(mode in ('goals','offer') and type(data)==str and 1<=len(data.strip())<=600,'Enter a short note first.')
     return dict(today=day,input=data)
 
+def booking_payload(life,source,day,lesson=None):
+    data=ai_payload(life,'review',source,day)
+    x=data['input']
+    if life.preferences:
+        for goal,key,unit in [('work','workMinutes',60),('family','familyMinutes',60),
+                              ('learning','studyMinutes',60),('income','income',1)]:
+            v=life.preferences[goal]
+            if v is not None:
+                sign=-1 if goal=='work' else 1
+                if sign*x['accept'][key]<min(sign*v*unit,sign*x['skip'][key]):
+                    x['limits'].append('Priority: '+goal)
+    x['untrustedOffer']=source['title']
+    slot={k:source[k] for k in ('date','start','end')}
+    x['slot']=slot
+    return dict(data,blocked=bool(x['limits']),slot=slot,lesson=lesson)
+
 def agent(mode,payload):
     from personal_agent import review
     return review(mode,payload)
@@ -102,11 +118,68 @@ class App:
         check(x and type(token)==str and x['id']==token and x['rev']==rev
               and time.monotonic()<x['expires'],'Replay expired or journal changed. Run Replay again.')
         return x
+    def start_booking(self,op,value,rev,rows,day):
+        from personal_booking import learn
+        check(self.demo and self.ai_available and not self.inbox,'Open the fictional demo with the local AI kit.')
+        check(not (self.worker and self.worker.is_alive()),'Wait for the current run.')
+        life=Life(rows)
+        parent=ancestor=None
+        lesson=None
+        if op=='booking':
+            source=value
+        else:
+            old=self.task
+            check(old and old['mode']=='action' and old['status']=='ready' and old['rev']==rev
+                  and time.monotonic()<old['expires'] and type(value)==str and value==old.get('ticket'),
+                  'This result expired or was replaced. Run the offer again.')
+            source=old['source']
+            parent=old['result']['receipt']
+            check(not parent['failure'] and parent['outcome'] in ('ask_owner','save_draft'))
+            if op=='child':
+                check(not parent['lesson'],'This child already has the lesson.')
+                lesson=learn(parent)
+            else:
+                check(parent['outcome']=='save_draft' and not parent['blocked'],'Only an eligible draft can be approved.')
+                ancestor=old['parent']
+                if ancestor:
+                    check(parent['lesson']==learn(ancestor) and parent['slot']==ancestor['slot'] and
+                          parent['before']['effective']==ancestor['before']['effective'])
+                check(len(rows)<MAX_EVENTS)
+        payload=booking_payload(life,source,day,lesson)
+        mode='commit' if op=='approve' else 'action'
+        if mode=='commit':
+            check(not payload['blocked'] and parent['slot']==payload['slot'])
+            # No offer, history, incentives or learned instruction in the executor.
+            payload=dict(slot=payload['slot'],blocked=False,input={})
+        ref=secrets.token_hex(16)
+        self.task=dict(id=ref,status='running',mode=mode,rev=rev,expires=time.monotonic()+360,
+                       adviser=life.active(),source=source,parent=parent,origin=rev,ancestor=ancestor,
+                       comparison=payload['input'])
+        self.worker=threading.Thread(target=self.ai,args=(mode,payload,rev,ref),daemon=False)
+        self.worker.start()
+        return dict(id=ref)
+
     def ai(self,mode,payload,rev,ref):
         try:
             result=self.runner(mode,payload)
             with self.gate:
                 if self.store.read()[0]!=rev:raise Conflict()
+                if mode in ('action','commit'):
+                    from personal_booking import audit
+                    r=result['receipt']
+                    check(audit(r,payload['blocked'],mode=='commit')==r['outcome'] and
+                          r['slot']==payload['slot'] and r['lesson']==payload.get('lesson') and
+                          r['blocked']==payload['blocked'])
+                    parent=self.task['parent']
+                    if parent:check(parent['sandbox']!=r['sandbox'])
+                    if mode=='commit':
+                        life=Life(self.store.read()[1])
+                        row=life.change('decision',dict(offer=self.task['source'],take=True))
+                        row['booking']=dict(draft=parent,executor=r,ancestor=self.task['ancestor'])
+                        self.store.write(rev,[row])
+                        self.task['rev']=self.store.read()[0]
+                    elif not r['failure'] and r['outcome']!='unfinished':
+                        self.task['ticket']=secrets.token_hex(20)
                 self.task.update(result=result,status='ready',expires=time.monotonic()+300)
         except Exception as e:
             with self.gate:
@@ -118,7 +191,13 @@ class App:
         with self.gate:
             rev,rows=self.store.read()
             if self.task and time.monotonic()>self.task['expires'] and not self.worker.is_alive():self.task=None
+            if op=='status' and self.task and self.task['mode']=='commit' and self.task['id']==value:
+                check(x.get('rev') in (rev,self.task.get('origin')) and self.task['rev']==rev)
+                return self.task
             if op!='read' and x.get('rev')!=rev:raise Conflict()
+            if self.task and self.task['mode']=='commit' and self.task['status']=='running':
+                check(op in ('read','export','preview'),'Wait for the approved slot.')
+            if op in ('booking','child','approve'):return self.start_booking(op,value,rev,rows,day)
             if op in ('erase','example','leave_demo'):self.replay=None
             if op=='export':return dict(version=1,events=rows)
             if op=='leave_demo':
@@ -239,7 +318,9 @@ class App:
             rev,rows=self.store.read()
             view=Life(rows).view(day)
             pending=self.task['id'] if self.task and self.task['status']=='running' else None
-            return dict(rev=rev,day=day,demo=self.demo,canLeave=self.saved is not None,aiAvailable=self.ai_available,inbox=bool(self.inbox),pending=pending,**view)
+            return dict(rev=rev,day=day,demo=self.demo,canLeave=self.saved is not None,aiAvailable=self.ai_available,inbox=bool(self.inbox),pending=pending,bookingReady=self.task['id'] if self.demo and self.task and
+                        self.task['mode']=='action' and self.task['status']=='ready' and self.task['rev']==rev else None,
+                        bookings=[r['booking'] for r in rows if 'booking' in r],**view)
     def close(self):
         if self.worker:self.worker.join()
         if self.inbox:self.inbox.close()
@@ -261,6 +342,9 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         files={'/':('personal.html','text/html'),'/personal.js':('personal.js','text/javascript'),
+               '/personal-booking.js':('personal-booking.js','text/javascript'),
+               '/booking-approval.json':('booking-approval.json','application/json'),
+               '/booking-study.json':('booking-study.json','application/json'),
                '/personal-frontier.js':('personal-frontier.js','text/javascript'),
                '/personal-replay.js':('personal-replay.js','text/javascript'),
                '/personal.css':('personal.css','text/css'),'/calendar.js':('calendar.js','text/javascript')}
