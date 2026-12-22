@@ -1,0 +1,30 @@
+"""Build the portable Windows folder from a clean CPython 3.10 install with PyInstaller."""
+import sys, subprocess, tempfile, shutil
+from pathlib import Path
+src=Path(__file__).resolve().parent
+sys.path.insert(0,str(src))
+from isolation import stage_runtime
+if __name__=='__main__':
+    if sys.version_info[:2]!=(3,10) or sys.platform!='win32':
+        raise SystemExit('Build on Windows with Python 3.10')
+    dest=Path(sys.argv[1]).resolve()
+    if (dest/'LifeBranch-Personal').exists():raise SystemExit('Choose a new output directory')
+    dest.mkdir(exist_ok=True,parents=True)
+    with tempfile.TemporaryDirectory(dir=dest,prefix='lb-build-') as tmp:
+        temp=Path(tmp)
+        tree=temp/'mxc-runtime'
+        tree.mkdir()
+        stage_runtime(tree,'inside.py')
+        args=[sys.executable,'-I','-B','-m','PyInstaller','--onedir','--noupx','--name','LifeBranch-Personal',
+              '--log-level','WARN','--distpath',str(dest),'--workpath',str(temp/'out'),'--specpath',str(temp)]
+        for f in ('personal.html','personal.css','personal.js','calendar.js','personal-agent.mjs'):
+            args+=['--add-data',str(src/f)+';.']
+        subprocess.run(args+[str(src/'personal.py')],check=True,cwd=src)
+        out=dest/'LifeBranch-Personal'
+        shutil.copytree(tree,out/'_internal'/'mxc-runtime')
+        shutil.copyfile(Path(sys.base_prefix)/'LICENSE.txt',out/'PYTHON-LICENSE.txt')
+        shutil.copyfile(src/'With-AI.cmd',out/'With-AI.cmd')
+        (out/'Demo-AI.cmd').write_text('@echo off\ncall "%~dp0With-AI.cmd" --demo\n',encoding='ascii')
+        (out/'Demo.cmd').write_text('@echo off\ncd /d "%~dp0"\nLifeBranch-Personal.exe --demo\n',encoding='ascii')
+        if (src/'PERSONAL.md').exists():shutil.copyfile(src/'PERSONAL.md',out/'PERSONAL.md')
+        print('Built',out)

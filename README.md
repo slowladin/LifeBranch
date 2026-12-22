@@ -1,5 +1,7 @@
 # LifeBranch
 
+**New · [LifeBranch Personal 0.1](PERSONAL.md)** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, compare the Saturday offer and follow Financial or Family without rewriting your actual decisions. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
+
 **Controlled Evolution for AI agents.** [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
 
 [Alex just became a parent](https://slowladin.github.io/LifeBranch/controlled.html). Compare 30 generations before and after the life event, change an offer yourself and trace planner #561 to its parents. The [study and replication](CONTROLLED.md) compare crossover against mutation alone. The apparent benefit shrank from +3.52 to +0.29 percentage points on 100 fresh seeds. The [five-day OpenClaw experiment](https://slowladin.github.io/LifeBranch/controlled.html#agents) records 49 unique sandboxes plus 36 follow-up sessions.
