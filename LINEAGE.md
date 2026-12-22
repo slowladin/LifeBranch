@@ -18,3 +18,5 @@ For the oldest surviving G5 lesson (ties by agent ID then trigger), compare five
 ## Exploratory follow-up, defined after observing the main ablation
 
 The original intervention left an active income-gap rule recommending the same draft. Its removal of the family-cost rule left the final action unchanged. For all five descendants carrying that rule from G1-5, start at €240, above the €200 floor. Hold the ledger fixed and compare with and without that single conditional suggestion on three new family conflicts in both menu orders. Log every pair. Alternate condition order. Report changes in terminal action and tool path. No inference of benefit or prediction of wellbeing.
+
+After observing 8 differences in 30 pairs, replay the 30 intact requests once each, in the same order, to measure disagreement with unchanged inputs. This later diagnostic shares observations with the deletion comparisons. It is not a randomized causal test.
