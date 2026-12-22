@@ -137,12 +137,19 @@ def evolve(examples,count):
     check(len(data)>=6,'Log six available decisions under your current goals first.')
     size=max(2,len(data)//4)
     train,test=data[:-size],data[-size:]
-    rng=random.Random(int(hashlib.sha256(canon(train).encode()).hexdigest()[:16],16))
     def hits(g,rows):
         return sum(recommend(g,f)==choice for f,choice in rows)
     # Agreement drives selection. Keep the final chronological slice unseen until selection.
     def score(g):
         return hits(g,train),-sum(abs(x-y) for x,y in zip(g,START['Balanced']))
+    finalists,ancestry=breed(train,score)
+    winner=finalists[0]
+    return dict(name='Trial '+str(count+1),genes=list(winner),tested=len(ancestry),
+                train=len(train),matches=hits(winner,train),holdout=size,hits=hits(winner,test),
+                reference=hits(START['Balanced'],test),**ancestry[winner])
+
+def breed(seed,score):
+    rng=random.Random(int(hashlib.sha256(canon(seed).encode()).hexdigest()[:16],16))
     bank={}
     ancestry={}
     for generation in range(1,17):
@@ -164,10 +171,7 @@ def evolve(examples,count):
             else:raise ValueError('Search exhausted.')
             bank[g]=score(g)
             ancestry[g]=dict(generation=generation,parents=parents,cut=cut,edit=edit)
-    winner=max(bank,key=bank.get)
-    return dict(name='Trial '+str(count+1),genes=list(winner),tested=len(bank),
-                train=len(train),matches=hits(winner,train),holdout=size,hits=hits(winner,test),
-                reference=hits(START['Balanced'],test),**ancestry[winner])
+    return sorted(bank,key=bank.get,reverse=True)[:64],ancestry
 
 def calendar_days(payload):
     check(type(payload)==dict and set(payload)=={'monday','blocks'} and week(payload['monday'])==payload['monday'])
@@ -217,7 +221,7 @@ class Life:
             self.paths[v['name']]=copy.deepcopy(self.paths['Reality'])
             self.genes[v['name']]=tuple(v['genes'])
             self.trials.append(dict(v,born=len(self.history)))
-            self.last_train=len(self.examples)
+            if 'mode' not in v:self.last_train=len(self.examples)
         elif kind=='follow':
             check((v is None and self.follow is not None) or
                   (type(v)==str and v in self.genes and v!=self.active()),'Select another branch.')

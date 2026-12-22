@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.1
+# LifeBranch Personal 0.2
 
 **Which version of you should advise on the next decision?** Compare a paid shift against your actual commitments. Follow a different strategy without touching a booking or rewriting a choice.
 
@@ -9,6 +9,25 @@
 - Keep the launcher open. It prints a private link to a loopback-only server and opens your browser. The link authorizes access to your journal. Do not send it to anyone. Ctrl+C in the launcher stops the service. Closing the browser alone leaves the service running. The app is for one trusted local user.
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
+
+## Replay a past month
+
+Open **Replay** after setting goals or starting the demo. Try **Try a fictional month** for a 28-day example using your current baseline. This example adjusts family displacement and accepted activities to the available time. Its amounts are fictional whole units in your chosen currency.
+
+1. Choose last month, the last seven or 90 days, or enter two dates and press **Apply dates**. The allowed range is 1–93 past days. Pick one source. **Use my journal** loads decisions and the latest weekly busy snapshots for that period. It carries earlier accepted decisions into the opening balance, work cap and goals. **Import .ics** and **Add a decision** start from your current recurring baseline alone. Changing the range or loading another source replaces the draft with confirmation.
+2. Calendar blocks start protected. Open **Edit** and mark activities that could have been declined as work, family, learning or rest. Confirm what actually happened. Check **Apply ... to all** only for identical occurrences of one series. Add missed opportunities manually as Passed. Fixed events only protect a time interval. Include routine hours in the profile. Avoid counting them twice. Use Ignore for duplicates. Enter 0 for unpaid, a negative fee for a cost or leave an unknown amount blank. Missing fees disable net totals, enter scoring as zero and make cash checks incomplete.
+3. Choose **Learn from me** to fit recorded choices or **Help me change** to fit a goal score. Select **Run Replay**. Pause, scrub, select a branch or jump to **See results**. Compare optional net fees and time by path. Family Δ measures additional minutes less the family time displaced. Changes are relative to the recurring baseline. Direct effects in **Key decisions** exclude downstream consequences. Open **Inspect** for the selected branch. A verified local AI review is optional when fees through the decision are known.
+4. Following a new trial saves the strategy, ancestry, scores, test split dates, source category and missing-fee flag with your selection. Only a host-produced rule tied to this revision can be adopted. Another run, a changed journal or one hour since calculation requires recalculation. History and balances are preserved. Selecting a built-in adviser saves the switch only. **Edit inputs** keeps the draft. Reloading, clearing Replay or updating the journal discards the active draft. The review dialog can be closed while its bounded task finishes.
+
+### Assumptions and limits
+
+The simulation uses present-day goals on every date. It assumes all fixed commitments were known ahead of time. Optional offers arrive in scheduled order, with ties in input order. The calendar usually cannot tell us when an invitation arrived or which offers were missed. Each strategy sees the same sequence and its own earlier choices. Actual choices that exceed today's limits can remain in Reality and are excluded from training. Overlapping accepted activities and overdrawn time budgets need correction before replay. Partial weeks and months retain the full recurring baseline.
+
+The search needs at least six feasible decisions across at least three dates. Boundaries are frozen from scheduled dates before filtering. Three suitable calendar months form training, validation and test periods. Otherwise a chronological split approximates 50%, 25%, 25% of dates. Whole days stay together. At least two training, one validation and two test choices must remain eligible. Only training data seeds and ranks 2,048 proposals across 16 generations. Validation selects among the best 64. The final slice compares the winner with Balanced. One-step tests start each decision from Reality's preceding choices. The retrospective tree applies the selected rule from the beginning and includes training events. Repeated trials reuse history.
+
+Learn from me scores one point per match. Help me change rewards family, study and rest minutes plus net income converted at one hour per 1/120 of the target (rounded down with a 10-unit minimum). Progress up to income, family and study targets counts fourfold. The preferred category counts twice and work costs two points per minute. Passing scores zero. The weights and conversion are design assumptions. The result cannot establish an improvement in wellbeing or a causal advantage for crossover.
+
+Replay supports 250 optional decisions and 650 total submitted rows. Calendar files are limited to 1 MB and 500 expanded daily segments. Local civil time, daily and weekly recurrences and EXDATE are supported. Export expanded events for other recurrence types or overrides. Midnight and all-day segments are fixed unless ignored. Labels remain in the browser. The loopback server receives only intervals, categories, numeric assumptions, outcomes and source type. The weekly watcher pauses on Replay. OpenClaw receives a numeric comparison on one branch, including votes computed on that branch's context. A review does not modify the replay or enter the journal. Calendar file access, model inference, selection and Follow are separate steps.
 
 ## Try a decision in two minutes
 
@@ -53,10 +72,14 @@ From the source folder run the following with synthetic inputs. Browser tests us
 ```powershell
 python -I -B test_personal.py
 node test-personal-agent.cjs
+python -I -B test_replay.py
+node test-replay-calendar.cjs
 python -I -B test_personal_restart.py
 node personal-browser.cjs
+node replay-browser.cjs
 python -I -B check_personal_ai.py
 node personal-browser.cjs --ai
+node replay-browser.cjs --ai
 ```
 
-The last two commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.
+The last three commands perform live sessions. To build the Windows portable folder use a clean CPython 3.10 installation with PyInstaller 6.11 and run `python -I -B pack_personal.py path-to-new-output`. The app is unsigned. The portable folder contains the Python runtime and its license. Keep it intact.

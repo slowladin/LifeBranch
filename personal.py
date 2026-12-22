@@ -5,6 +5,8 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
 from personal_core import Life,DEFAULT,check,canon,event,date,week,MAX_EVENTS
+from personal_replay import scenario,review_context
+import hashlib
 
 class Store:
     def __init__(self,path):
@@ -90,6 +92,12 @@ class App:
         self.worker=None
         self.gate=threading.RLock()
         self.last=0
+        self.replay=None
+    def replay_ticket(self,rev,token):
+        x=self.replay
+        check(x and type(token)==str and x['id']==token and x['rev']==rev
+              and time.monotonic()<x['expires'],'Replay expired or journal changed. Run Replay again.')
+        return x
     def ai(self,mode,payload,rev,ref):
         try:
             result=self.runner(mode,payload)
@@ -107,6 +115,7 @@ class App:
             rev,rows=self.store.read()
             if self.task and time.monotonic()>self.task['expires'] and not self.worker.is_alive():self.task=None
             if op!='read' and x.get('rev')!=rev:raise Conflict()
+            if op in ('erase','example','leave_demo'):self.replay=None
             if op=='export':return dict(version=1,events=rows)
             if op=='leave_demo':
                 check(self.saved is not None and not (self.worker and self.worker.is_alive()),'Wait for the review to finish.')
@@ -148,19 +157,41 @@ class App:
                 self.store.write(rev,[event('review',dict(self.task['result'],adviser=self.task['adviser'],comparison=self.task['comparison'],
                              decisionCount=self.task['count'],stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))])
                 self.task=None
-            elif op=='ai':
+            elif op=='replay':
+                result=scenario(Life(rows),value)
+                self.replay=dict(id=secrets.token_hex(16),rev=rev,expires=time.monotonic()+3600,
+                                 trial=result['trial'],digest=hashlib.sha256(canon(value).encode()).hexdigest())
+                return dict(result,token=self.replay['id'])
+            elif op=='adopt':
+                trial=self.replay_ticket(rev,value)['trial']
+                life=Life(rows)
+                check(trial and len(life.trials)<24 and len(rows)+2<=MAX_EVENTS,'Trial or journal limit reached.')
+                born=event('trial',trial)
+                life.apply(born)
+                switch=life.change('follow',trial['name'])
+                self.store.write(rev,[born,switch])
+                self.replay=None
+            elif op in ('ai','replay_ai'):
                 check(self.ai_available,'Install the optional Windows AI kit first.')
-                check(type(value)==dict and set(value)=={'mode','source'})
                 check(not (self.worker and self.worker.is_alive()) and time.monotonic()-self.last>2,
                       'A review is already running. Try again shortly.')
-                mode=value['mode']
                 life=Life(rows)
-                payload=ai_payload(life,mode,value['source'],day)
+                if op=='replay_ai':
+                    check(type(value)==dict and set(value)=={'token','input','index','name'})
+                    ticket=self.replay_ticket(rev,value['token'])
+                    check(ticket['digest']==hashlib.sha256(canon(value['input']).encode()).hexdigest())
+                    source=review_context(life,value['input'],value['index'],value['name'],ticket['trial'])
+                    mode='review'
+                else:
+                    check(type(value)==dict and set(value)=={'mode','source'})
+                    mode,source=value['mode'],value['source']
+                payload=ai_payload(life,mode,source,day)
                 self.last=time.monotonic()
                 ref=secrets.token_hex(10)
                 self.task=dict(id=ref,status='running',mode=mode,rev=rev,expires=time.monotonic()+360,
                                adviser=life.active() if life.p else None,count=len(life.history))
-                if mode=='review':self.task['comparison']=payload['input']
+                if op=='replay_ai':self.task['mode']='replay'
+                elif mode=='review':self.task['comparison']=payload['input']
                 self.worker=threading.Thread(target=self.ai,args=(mode,payload,rev,ref),daemon=False)
                 self.worker.start()
                 return dict(id=ref)
@@ -196,6 +227,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         files={'/':('personal.html','text/html'),'/personal.js':('personal.js','text/javascript'),
+               '/personal-replay.js':('personal-replay.js','text/javascript'),
                '/personal.css':('personal.css','text/css'),'/calendar.js':('calendar.js','text/javascript')}
         if self.headers.get('Host')!=self.server.host or self.path not in files:return self.reply(404,b'{}')
         name,mime=files[self.path]
@@ -208,7 +240,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,b'{}')
         try:
             n=int(self.headers.get('Content-Length','0'))
-            check(1<=n<=32768,'Request too large.')
+            check(1<=n<=131072,'Request too large.')
             obj=json.loads(self.rfile.read(n))
             result=self.server.app.dispatch(obj)
             data=canon(result).encode()

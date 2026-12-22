@@ -1,5 +1,7 @@
 // Read a bounded iCalendar subset. Return only merged [weekday, start, end] minutes.
-function readBusyICS(text,start,zone){
+function readBusyICS(text,start,zone,replayDays=0){
+ if(!Number.isInteger(replayDays)||replayDays<0||replayDays>93)throw Error('Choose up to 93 days.')
+ const span=replayDays||7,segments=[]
  const DAY=86400000,MIN=60000,base=Date.parse(start+'T00:00:00Z')
  const fail=msg=>{throw Error(msg||'Unsupported calendar format. Export individual events or enter these hours manually.')}
  if(typeof text!=='string'||text.length>1000000||!Number.isFinite(base))fail()
@@ -52,6 +54,9 @@ function readBusyICS(text,start,zone){
      const type=stack.pop()
      if(type!==value.toUpperCase())fail()
      if(type==='VEVENT'){events.push(item);item=null}
+   }else if(replayDays&&stack.at(-1)==='VEVENT'&&k==='SUMMARY'){
+     // Keep the label in the browser for classification. Never include it in a request.
+     item.label=value.slice(0,96)
    }else if(stack.at(-1)==='VEVENT'&&['DTSTART','DTEND','DURATION','RRULE','EXDATE','RDATE','EXRULE','RECURRENCE-ID','STATUS','TRANSP'].includes(k)){
      if(k==='EXDATE'){
        item.ex??=[]
@@ -65,7 +70,7 @@ function readBusyICS(text,start,zone){
  if(stack.length||!found||!events.length)fail('No complete calendar events found.')
  const result=Array.from({length:7},()=>[])
  let operations=0
- for(const e of events){
+ for(const [series,e] of events.entries()){
    if(e.RDATE||e.EXRULE||e['RECURRENCE-ID'])fail('This file uses recurrence exceptions. Export expanded events or add busy hours manually.')
    if(e.STATUS?.value.toUpperCase()==='CANCELLED'||e.TRANSP?.value.toUpperCase()==='TRANSPARENT')continue
    if(!e.DTSTART||e.DURATION&&e.DTEND)fail()
@@ -88,7 +93,7 @@ function readBusyICS(text,start,zone){
    for(const entry of e.ex||[]){
      const x=parse(entry,a.tz)
      // Only occurrences overlapping this week can be excluded. Allow for zone offsets.
-     if(x.v+length<base-4*DAY||x.v>base+11*DAY)continue
+     if(x.v+length<base-4*DAY||x.v>base+(span+4)*DAY)continue
      exclusions.add(x.date?x.v:wall(instant(x.v,x.tz),a.tz))
    }
    const rule=Object.create(null)
@@ -111,7 +116,7 @@ function readBusyICS(text,start,zone){
    const until=rule.UNTIL?parse({key:'',value:rule.UNTIL},a.tz):null
    const last=until&&!until.date?wall(instant(until.v,until.tz),a.tz):until?.v
    const from=freq?Math.max(0,Math.floor((base-a.v-length)/DAY)-2):0
-   for(let n=from;n<=(freq?Math.ceil((base-a.v)/DAY)+9:0);n++){
+   for(let n=from;n<=(freq?Math.ceil((base-a.v)/DAY)+span+2:0);n++){
      if(++operations>80000)fail('Calendar is too complex. Use a smaller export.')
      const v=a.v+n*DAY
      if(last!==undefined&&v>last)break
@@ -122,7 +127,7 @@ function readBusyICS(text,start,zone){
        const ordinal=week/interval*by.length+by.filter(d=>at(d)<=day).length-by.filter(d=>at(d)<first).length
        if(ordinal>count)continue
      }
-     if(exclusions.has(v)||v>base+9*DAY||v+length<base-2*DAY)continue
+     if(exclusions.has(v)||v>base+(span+2)*DAY||v+length<base-2*DAY)continue
      let firstWall=v,lastWall=v+length
      if(!a.date){
        const begin=instant(v,a.tz),end=instant(v+length-elapsed,a.tz)+elapsed
@@ -133,12 +138,17 @@ function readBusyICS(text,start,zone){
      }
      const lo=Math.floor((firstWall-base)/MIN),hi=Math.ceil((lastWall-base)/MIN)
      if(hi<=lo)fail('An event crosses a clock change. Enter that busy block manually.')
-     for(let i=0;i<7;i++){
+     for(let i=Math.max(0,Math.floor(lo/1440));i<span&&1440*i<hi;i++){
        const x=Math.max(0,lo-1440*i),y=Math.min(1440,hi-1440*i)
-       if(x<y)result[i].push([x,y])
+       if(x<y&&replayDays){
+         if(segments.length>=500)fail('More than 500 calendar blocks. Try a shorter period.')
+         segments.push({offset:i,start:x,end:y,series:series+1,label:e.label||'Calendar block',
+           locked:a.date||lo<1440*i||hi>1440*(i+1)})
+       }else if(x<y)result[i].push([x,y])
      }
    }
  }
+ if(replayDays)return segments.sort((a,b)=>a.offset-b.offset||a.start-b.start)
  const merged=[]
  result.forEach((blocks,d)=>{
    for(const [x,y] of blocks.sort((a,b)=>a[0]-b[0])){

@@ -40,13 +40,13 @@ def local(folder,exe):
         p.wait(timeout=12)
         p.stdout.close()
 
-def main(exe):
+def main(exe,previous=None):
     with tempfile.TemporaryDirectory() as temp:
         folder=Path(temp).resolve()
-        with local(folder,exe) as call:
+        with local(folder,previous or exe) as call:
             assert call()['profile'] is None
             assert call('example')['canLeave']
-        with local(folder,exe) as call:
+        with local(folder,previous or exe) as call:
             assert call()['profile'] is None
             call('profile',DEFAULT)
             call('follow','Financial')
@@ -59,8 +59,17 @@ def main(exe):
             call('follow','Family')
             assert 'Already busy' in call('preview',O)['limits']
             assert len(call('export')['events'])==4
+            from test_replay import fixture
+            replay=call('replay',fixture())
+            call('adopt',replay['token'])
+        with local(folder,exe) as call:
+            snapshot=call()
+            assert snapshot['history']==r['history'] and snapshot['active']=='Trial 1'
+            assert snapshot['trials'][0]['mode']=='change'
+            assert snapshot['trials'][0]['source']=='My decisions'
+            assert len(call('export')['events'])==6
             call('erase','ERASE')
         with local(folder,exe) as call:
             assert call()['profile'] is None and not call('export')['events']
-        print('PASS: sample isolation, four launches, committed journal, switch, calendar, export and erase')
-if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else None)
+        print('PASS: sample isolation, five launches, journal, replay adoption, switch, calendar, export and erase')
+if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else None,sys.argv[2] if len(sys.argv)>2 else None)

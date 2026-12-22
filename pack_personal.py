@@ -17,7 +17,7 @@ if __name__=='__main__':
         stage_runtime(tree,'inside.py')
         args=[sys.executable,'-I','-B','-m','PyInstaller','--onedir','--noupx','--name','LifeBranch-Personal',
               '--log-level','WARN','--distpath',str(dest),'--workpath',str(temp/'out'),'--specpath',str(temp)]
-        for f in ('personal.html','personal.css','personal.js','calendar.js','personal-agent.mjs'):
+        for f in ('personal.html','personal.css','personal.js','personal-replay.js','calendar.js','personal-agent.mjs'):
             args+=['--add-data',str(src/f)+';.']
         subprocess.run(args+[str(src/'personal.py')],check=True,cwd=src)
         out=dest/'LifeBranch-Personal'

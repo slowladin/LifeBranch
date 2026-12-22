@@ -1,6 +1,6 @@
 # LifeBranch
 
-**New · [LifeBranch Personal 0.1](PERSONAL.md)** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, compare the Saturday offer and follow Financial or Family without rewriting your actual decisions. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
+**New · [LifeBranch Personal 0.2](PERSONAL.md)** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, open **Replay** and try the fictional month. Replay up to 93 days of calendar events or journal decisions, compare alternative choices and follow an adviser. Select **Learn from me** for agreement or **Help me change** for a goal-based trial. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
 
 **Controlled Evolution for AI agents.** [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
 

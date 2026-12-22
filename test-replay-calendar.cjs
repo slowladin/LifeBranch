@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict')
+const read=require('./calendar.js')
+const calendar=(...events)=>['BEGIN:VCALENDAR','VERSION:2.0',...events.map(s=>'BEGIN:VEVENT\n'+s+'\nEND:VEVENT'),'END:VCALENDAR'].join('\r\n')
+const s=calendar('SUMMARY:Test\nDTSTART:20260101T100000Z\nDURATION:PT1H\nRRULE:FREQ=WEEKLY;COUNT=13\nEXDATE:20260226T100000Z',
+ 'SUMMARY:Private\nDTSTART:20260101T110000Z\nDTEND:20260101T120000Z')
+const a=read(s,'2026-01-01','UTC',90)
+assert.equal(a.length,13)
+assert.equal(a[0].end,a[1].start)
+assert.equal(a.at(-1).offset,84)
+assert(!a.some(r=>r.offset===56))
+assert.equal(a.filter(r=>r.series===1).length,12)
+assert.deepEqual(read(s,'2026-01-01','UTC'),[[0,600,720]])
+const t=read(calendar('DTSTART;VALUE=DATE:20260101\nDTEND;VALUE=DATE:20260103','DTSTART:20260103T233000Z\nDURATION:PT1H'),'2026-01-01','UTC',4)
+assert.deepEqual(t.map(x=>[x.offset,x.start,x.end,x.locked]),[[0,0,1440,true],[1,0,1440,true],[2,1410,1440,true],[3,0,30,true]])
+assert.throws(()=>read(s,'2026-01-01','UTC',94))
+assert.throws(()=>read(calendar('DTSTART;TZID=Europe/Prague:20260329T023000\nDURATION:PT1H'),'2026-01-01','Europe/Prague',90))
+assert.throws(()=>read(calendar('DTSTART:20260101T120000Z\nDURATION:PT1H\nRRULE:FREQ=MONTHLY'),'2026-01-01','UTC',90))
+for(let n=1;n<=93;n++){
+ const days=read(s,'2026-01-01','UTC',n)
+ assert(days.every(r=>r.offset<n))
+ assert.equal(days.length,a.filter(r=>r.offset<n).length)
+}
+console.log('PASS: 1–93 day recurrence, exclusions, adjacent meetings, merged compatibility, midnight and DST')

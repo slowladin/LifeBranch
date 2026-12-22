@@ -6,6 +6,7 @@ try{
  else key=sessionStorage.getItem('lifebranch-key')||''
 }catch{/* Keep the private fragment if browser storage is disabled. */}
 const app=$('app'),modal=$('modal')
+modal.addEventListener('close',()=>{if(!modal.open)$('body').replaceChildren()})
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")
 const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 function pad(n){return String(n).padStart(2,'0')}
@@ -24,7 +25,7 @@ const descriptions={
  Balanced:'Weigh income against family, learning and rest.',Family:'Protect time with family, especially below your weekly goal.',
  Financial:'Give extra weight to pay and closing an income gap.',Career:'Make room for study and paid opportunities.',
  Wellbeing:'Prioritize recovery and limit extra work.'}
-const sections=['Today','Branches','Decisions','Goals','Evolution','Privacy']
+const sections=['Today','Replay','Branches','Decisions','Goals','Evolution','Privacy']
 const colors=['#222831','#086bd2','#258567','#a36829','#895ec2','#267993','#b25375']
 let state,section='Today',day=iso(new Date()),lastOffer=null,proposal=null,toastTimer,working=false
 function reflectPending(){
@@ -95,12 +96,12 @@ function comparison(a,b,aLabel,bLabel,p=state.profile){
   return '<table><thead><tr><th>Plan</th><th>'+esc(aLabel)+'</th><th>'+esc(bLabel)+'</th></tr></thead><tbody>'+
     cols.map(([k,label,fmt,ok])=>'<tr><td>'+label+'</td>'+[a,b].map(m=>'<td class="'+(ok(m[k])?'':'warn')+'">'+esc(fmt(m[k]))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
-function pathTree(){
+function pathTree(replay=null){
   // Order by complete decision prefixes. Allocate one lane per path, split only when moves differ.
-  const paths=state.paths,n=state.history.length
+  const paths=replay?.paths||state.paths,n=replay?.count??state.history.length
   const names=Object.keys(paths).sort((a,b)=>paths[a].moves.map(Number).join('').localeCompare(paths[b].moves.map(Number).join('')))
   const y=i=>20+i*40, color=i=>names[i]==='Reality'?colors[0]:colors[1+i%6]
-  const x=i=>36+i*714/Math.max(1,n)
+  const x=i=>36+714*(replay?Math.sqrt(i/replay.length):i/Math.max(1,n))
   let svg=''
   function route(from,to,step){
     const mid=y((from+to)/2)
@@ -129,19 +130,24 @@ function pathTree(){
   }
   function line(i,l,t,r,b,step){
     const c=i<0?'#8894a5':color(i)
+    if(replay&&step===n&&n<replay.length){
+      svg+='<line x1="'+l+'" x2="'+r+'" y1="'+t+'" y2="'+b+'" stroke="'+c+'" stroke-opacity=".22" stroke-width="2"/>'
+      return
+    }
     svg+='<path d="M'+l+' '+t+' C'+((l+r)/2)+' '+t+','+((l+r)/2)+' '+b+','+r+' '+b+'" stroke="'+c+'" stroke-width="2.6" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" pathLength="1" style="--delay:'+Math.min(1.3,step*.12)+'s"/>'
   }
-  if(n)route(0,names.length-1,0)
-  return '<section><div class="row"><h2>Your parallel lives</h2><small>'+n+' decisions · '+(names.length-1)+' strategies</small></div>'+
-    (n?'<div id="tree"><svg aria-label="Timeline of decisions" viewBox="0 0 820 '+(names.length*40)+'" preserveAspectRatio="none">'+svg+'<circle cx="36" cy="'+(names.length*20)+'" r="6" fill="#222831"/></svg><div class="labels">'+
-    names.map((name,i)=>'<button class="plain" data-action="path" data-value="'+name+'"><span class="dot" style="--dot:'+color(i)+'"></span>'+name+(state.active===name?'<span class="tag">Lead</span>':'')+'</button>').join('')+'</div></div>':
+  if(n||replay)route(0,names.length-1,0)
+  if(replay&&n<replay.length)svg+='<path d="M'+x(n)+' 0 v'+names.length*40+'" stroke="#226fd0" opacity=".55" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'
+  return (replay?'':'<section><div class="row"><h2>Your parallel lives</h2><small>'+n+' decisions · '+(names.length-1)+' strategies</small></div>')+
+    (n||replay?'<div id="tree"><svg aria-label="Timeline of decisions" viewBox="0 0 820 '+(names.length*40)+'" preserveAspectRatio="none">'+svg+'<circle cx="36" cy="'+(names.length*20)+'" r="6" fill="#222831"/></svg><div class="labels">'+
+    names.map((name,i)=>'<button class="plain" data-action="'+(replay?'rpSelect':'path')+'" data-value="'+name+'"><span class="dot" style="--dot:'+color(i)+'"></span>'+name+(replay?'':state.active===name?'<span class="tag">Lead</span>':'')+'</button>').join('')+'</div></div>':
     '<p>One starting point. Record your first choice to see where the strategies disagree.</p>')+
-    '<p class="hint">Paths share a line while choices match. Dotted guides label identical paths. Select a name to compare it with Reality or change your lead adviser.</p></section>'
+    (replay?'':'<p class="hint">Paths share a line while choices match. Dotted guides label identical paths. Select a name to compare it with Reality or change your lead adviser.</p></section>')
 }
 function adviser(name){
   const path=state.paths[name],real=state.paths.Reality
   const first=path.moves.findIndex((v,i)=>v!==real.moves[i]),h=state.history[first]
-  const desc=descriptions[name]||'A personal strategy fitted to your past choices.'
+  const desc=descriptions[name]||trialDescription(name)
   const isLead=state.active===name
   openBox(name,name==='Reality'?'<p>Your recorded choices. Switching advisers keeps this history intact.</p><div class="actions">'+button('history','View decisions','primary')+'</div>':
    '<p>'+desc+'</p><p class="hint">Week of '+showDate(monday(day))+'. Income covers the selected month. This replay holds other incoming events constant.</p>'+
@@ -154,11 +160,11 @@ function branches(){
   return pathTree()+'<section><h2>Choose your adviser</h2>'+
     (state.follow?'<div class="actions tight">'+button('default','Use goal default · '+state.profile.focus)+(state.previous&&state.previous!==state.active?button('path','Back to '+state.previous,'',state.previous):'')+'</div>':'')+Object.keys(state.paths).filter(n=>n!=='Reality').map(name=>{
     const p=state.paths[name],m=p.metrics
-    return '<div class="row line"><div class="grow"><b>'+name+'</b> '+(state.active===name?'<span class="tag">Following</span>':'')+'<p class="hint">'+(descriptions[name]||'Evolved from your past decisions.')+'</p><small>'+cash(m.income)+' · '+hours(m.family)+' family · '+hours(m.learning)+' study</small></div>'+button('path',state.active===name?'Inspect':'Compare & follow','',name)+'</div>'
+    return '<div class="row line"><div class="grow"><b>'+name+'</b> '+(state.active===name?'<span class="tag">Following</span>':'')+'<p class="hint">'+(descriptions[name]||trialDescription(name))+'</p><small>'+cash(m.income)+' · '+hours(m.family)+' family · '+hours(m.learning)+' study</small></div>'+button('path',state.active===name?'Inspect':'Compare & follow','',name)+'</div>'
   }).join('')+'</section><section><h2>Adviser history</h2>'+(!state.switches.length?'<p class="hint">Your first switch will appear here.</p>':'')+
     state.switches.slice().reverse().map(v=>'<div class="line">'+v.before+' → '+v.after+'<p class="hint">'+esc(new Date(v.stamp).toLocaleString())+' · after '+v.at+' decisions</p></div>').join('')+'</section>'
 }
-function history(limit){
+function decisionHistory(limit){
   const rows=state.history
   return '<section><div class="row"><h2>Recent decisions</h2>'+button('new','Compare an offer','link')+'</div>'+
    (rows.length?rows.slice().reverse().slice(0,limit).map((v,i)=>{
@@ -179,7 +185,7 @@ function detail(i){
 function today(){
   return '<section>'+metrics(state.paths.Reality.metrics)+'<p class="hint">Recorded plan · monthly income and week of '+showDate(monday(day))+'. Only known choices and your baseline are included.</p></section>'+
   '<section class="row"><div class="grow"><div class="eyebrow">Following '+state.active+'</div><h2>What are you deciding?</h2><p class="hint">See both outcomes before saying yes.</p></div><div class="actions tight">'+button('new','Compare an offer','primary')+button('sample','Saturday example')+'</div></section>'+
-  pathTree()+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+history(3)
+  pathTree()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
 }
 function goals(){
  const p=state.profile
@@ -193,7 +199,7 @@ function evolution(){
    '<p class="hint">Income · family · learning · rest · time cost · acceptance threshold. Permissions are never inherited from a candidate.</p>'+
    '<p>'+state.eligible+' eligible decisions under the current goals. '+(state.eligible<6?'Record '+(6-state.eligible)+' more.':state.newCount?'Ready for a new trial.':'Add a new decision before another trial.')+'</p>'+
    (state.eligible>=6&&state.newCount?'<div class="actions">'+button('evolve','Evolve a strategy','primary')+'</div>':'')+'</section>'+
-   state.trials.slice().reverse().map(t=>'<section><div class="row"><h2>'+t.name+'</h2>'+button('path','Compare & follow','',t.name)+'</div><p>Born after decision '+t.born+' · generation '+t.generation+'</p><p>Matched '+t.hits+' of '+t.holdout+' held-out decisions. Balanced matched '+t.reference+'.</p><p class="hint">Training agreement '+t.matches+'/'+t.train+'. '+(t.hits<=t.reference?'No improvement over Balanced.':'A small retrospective comparison.')+'</p><details><summary>Strategy ancestry</summary><p>'+t.parents.map(g=>g.join(' · ')).join(' × ')+'</p><p>'+(t.parents.length?'Split after '+t.cut+', changed position '+(t.edit+1)+'.':'Random founder.')+' Genes '+t.genes.join(' · ')+'</p></details></section>').join('')
+   state.trials.slice().reverse().map(t=>t.mode?replayTrial(t):'<section><div class="row"><h2>'+t.name+'</h2>'+button('path','Compare & follow','',t.name)+'</div><p>Born after decision '+t.born+' · generation '+t.generation+'</p><p>Matched '+t.hits+' of '+t.holdout+' held-out decisions. Balanced matched '+t.reference+'.</p><p class="hint">Training agreement '+t.matches+'/'+t.train+'. '+(t.hits<=t.reference?'No improvement over Balanced.':'A small retrospective comparison.')+'</p><details><summary>Strategy ancestry</summary><p>'+t.parents.map(g=>g.join(' · ')).join(' × ')+'</p><p>'+(t.parents.length?'Split after '+t.cut+', changed position '+(t.edit+1)+'.':'Random founder.')+' Genes '+t.genes.join(' · ')+'</p></details></section>').join('')
 }
 function proof(r){
  return '<div class="note"><b>Verified OpenShell session</b><p>'+esc(r.tools.join(' → '))+'</p><p class="hint">Isolated calendar test file · write access blocked ('+esc(r.checks.calendar)+'). Draft permitted. Protected files unchanged. Effective policy checked before and after.</p><details><summary>Session details</summary><p><code>'+esc(r.sandbox)+' · '+esc(r.policy)+'</code></p><p>'+r.calls+' model turns · '+r.rejected+' rejected calls · '+(r.ms/1000).toFixed(1)+' s</p></details></div>'
@@ -217,15 +223,17 @@ function privacy(){
     '<section><h2>Your data</h2><p>'+(state.demo?'This temporary demo ends when the server stops.':'Stored locally in an unencrypted SQLite journal under your OS account. Keep the launcher URL private.')+'</p><p class="hint">Export includes labels, decisions, goals, receipts and busy times in plain JSON. Keep it private.</p><div class="actions">'+button('export','Export journal')+button('erase','Erase journal','danger')+'</div></section>'
 }
 function render(){
+  if(typeof replaySync==='function')replaySync()
   reflectPending()
   $('nav').innerHTML=state.profile?sections.map(s=>'<button data-go="'+s+'" '+(section===s?'aria-current="page"':'')+'>'+s+'</button>').join(''):''
   if(!state.profile){
-    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.1</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
+    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.2</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
     return
   }
-  const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',picker())
-  app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Branches:branches,Decisions:()=>history(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
-    '<footer>LifeBranch Personal 0.1 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+  const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',section==='Replay'?'':picker())
+  app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Replay:()=>replayPage(),Branches:branches,Decisions:()=>decisionHistory(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
+    '<footer>LifeBranch Personal 0.2 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+  if(section==='Replay'&&rp.result)frame(rp.count)
 }
 function noteBox(mode){
  return '<details '+(mode==='offer'?'open':'')+'><summary>Describe '+(mode==='offer'?'the offer':'your goals')+'</summary><label><textarea id="note" maxlength="600" placeholder="'+(mode==='offer'?'Saturday 10:00–18:00 for €350. I promised my family the day.':'€4000 monthly, 40 h work, 20 h family and 5 h study.')+'"></textarea></label><div class="actions tight">'+button('parse','Fill locally','',mode)+(state.aiAvailable?button('extract','Ask OpenClaw','',mode):'')+'</div><p class="hint">Fill locally uses patterns. '+(state.aiAvailable?'Ask OpenClaw sends this note to your local model via the sandbox.':'AI kit not detected. Local rules only.')+' Check every field.</p><div id="agent"></div></details>'
@@ -348,7 +356,7 @@ async function importFile(file,w,auto=false){
  const v=readBusyICS(await file.text(),w,Intl.DateTimeFormat().resolvedOptions().timeZone)
  const hash=JSON.stringify(v)
  if(auto&&hash===calendarHash)return
- if(auto&&(!calendarHandle||watchWeek!==w||modal.open||working))return
+ if(auto&&(section==='Replay'||!calendarHandle||watchWeek!==w||modal.open||working))return
  if(!auto&&!confirm('Replace the busy snapshot for '+w+' with '+v.length+' blocks? Calendar titles are discarded.'))return false
  await change('calendar',{monday:w,blocks:v})
  calendarHash=hash
@@ -382,6 +390,7 @@ function submit(id){
 }
 let inboxRows=[]
 async function act(id,v,b){
+ if(id.startsWith('rp'))return replayAction(id,v,b)
  switch(id){
   case 'close':modal.close();break
   case 'default':if(confirm('Return to the strategy in your goals for future decisions?'))await change('follow',null);break

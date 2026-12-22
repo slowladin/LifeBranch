@@ -26,6 +26,8 @@ if __name__=='__main__':
     test_adapter()
     subprocess.run([sys.executable,'-I','-B','test_personal.py'],cwd=ROOT,check=True)
     subprocess.run(['node','test-personal-agent.cjs'],cwd=ROOT,check=True)
+    subprocess.run([sys.executable,'-I','-B','test_replay.py'],cwd=ROOT,check=True)
+    subprocess.run(['node','test-replay-calendar.cjs'],cwd=ROOT,check=True)
     for bad in ['[false,3,90,0]','[4,7,90,2]','[2,3,99,5]','[1,2,3,4] extra','{"numbers":[1,2,0,4],"note":42}']:
         rejection(lambda:council.parse(bad))
     run=json.loads((ROOT/'council-run.json').read_text())
