@@ -3,6 +3,7 @@
 export function constrain(body,available){
   const reflect=available.length===1 && available[0].name==='propose_lesson'
   const properties=reflect?available[0].parameters.properties:{
+    consideration:{type:'string',enum:['preserve family time','earn income','resolve uncertainty','check permissions','avoid risk','reschedule']},
     action:{type:'string',enum:available.map(t=>t.name)}}
   const guidance=reflect?'Select a trigger and an action.':
     available.map(t=>t.name+' = '+t.description).join('\n')

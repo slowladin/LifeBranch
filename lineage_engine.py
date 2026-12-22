@@ -165,7 +165,14 @@ def study(run,arm='full',pilot=False,seed=None):
         generations.append(pop)
         if gen==1 and pilot:
             reversed_rows=group(run,pop,lambda t,a:play(a['genome'],scenarios(gen,pilot),goal,t,reverse=True),'reverse-')
-        if gen!=(3 if pilot else 5):pop=next_gen(r,pop,goal,arm)
+        if gen!=(3 if pilot else 5):
+            following=next_gen(r,pop,goal,arm)
+            if arm=='numeric':
+                # Only weights may evolve. Keep each slot's original behavioral settings.
+                for child,current in zip(following,pop):
+                    child['genome']['traits']=deepcopy(current['genome']['traits'])
+                    child['sources'].update({k:current['id'] for k in TRAITS})
+            pop=following
     if pilot:return dict(generations=generations,reverse=reversed_rows)
     finalists=sorted(pop,key=lambda p:rank(p,goal),reverse=True)[:3]
     tests=group(run,finalists,lambda t,a:play(a['genome'],scenarios(5,exam=True),goal,t),'exam-')
