@@ -6,6 +6,20 @@ from lineage_engine import study, ARMS
 from lineage import verify, live
 from arena import canonical, digest, require, HERE
 
+def publish_once(file,content):
+    """Atomically publish a new file, or require an exact match to the prior one."""
+    import tempfile
+    if not file.exists():
+        with tempfile.NamedTemporaryFile(dir=file.parent,delete=False) as tmp:
+            tmp.write(content)
+        name=Path(tmp.name)
+        try:
+            if os.name=='nt':name.rename(file)
+            else:file.hardlink_to(name)
+        except FileExistsError:pass
+        finally:name.unlink(missing_ok=True)
+    require(file.read_bytes()==content,'existing '+file.name+' does not match the verified run')
+
 class Tape:
     def __init__(self,path,collect=False):
         self.path=Path(path)
@@ -29,18 +43,26 @@ class Tape:
         require(r['sandbox'] not in self.ids,'reused sandbox')
         self.ids.add(r['sandbox'])
         if self.index==len(self.entries):
-            with self.path.open('ab') as f:
-                f.write(json.dumps(e,separators=(',',':')).encode()+b'\n')
+            # A partial trailing record would make all prior work unusable.
+            # Sync a complete prefix, then replace only our own unchanged tape.
+            import tempfile
+            previous=self.path.read_bytes() if self.path.is_file() else b''
+            require([json.loads(l) for l in previous.splitlines()]==self.entries,'checkpoint changed')
+            require(not previous or previous.endswith(b'\n'),'invalid checkpoint terminator')
+            with tempfile.NamedTemporaryFile(dir=self.path.parent,delete=False) as f:
+                f.write(previous+json.dumps(e,separators=(',',':')).encode()+b'\n')
                 f.flush()
                 os.fsync(f.fileno())
+            try:os.replace(f.name,self.path)
+            finally:Path(f.name).unlink(missing_ok=True)
             self.entries.append(e)
             print(self.index+1,outcome,r['trace'][-1]['rule'] if outcome=='propose_lesson' else '',r['ms'],flush=True)
         self.index+=1
         return outcome,[t['name'] for t in r['trace']],r['trace'][-1]['rule'] if outcome=='propose_lesson' else None
 
-def replay(path,arm,pilot=False,collect=False):
+def replay(path,arm,pilot=False,collect=False,owner=None):
     tape=Tape(path,collect)
-    result=study(tape,arm,pilot)
+    result=study(tape,arm,pilot,owner=owner)
     require(tape.index==len(tape.entries),'extra sessions')
     return result
 

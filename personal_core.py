@@ -189,6 +189,8 @@ class Life:
         self.events=events
         self.p=None
         self.genes=dict(START)
+        self.lineages={}
+        self.lineageBirths={}
         self.paths={n:Ledger() for n in ['Reality',*START]}
         self.calendar={}
         self.history=[]
@@ -198,6 +200,7 @@ class Life:
         self.reviews=[]
         self.follow=None
         self.previous=None
+        self.previousFollow=None
         self.last_train=0
         self.preferences=None
         for row in events:self.apply(row)
@@ -221,6 +224,20 @@ class Life:
             self.preferences=validate(v,self.p) if v is not None else None
         elif kind=='calendar':
             self.calendar.update(calendar_days(v))
+        elif kind=='lineage':
+            import copy
+            from lineage_engine import validate
+            name=v['name']
+            check(type(name)==str and re.fullmatch(r'Agent G[1-5]-[1-6]',name)
+                  and name not in self.genes and set(v)=={'name','genome','cohort'},'Invalid agent.')
+            g=validate(v['genome'])
+            from lineage_archive import COHORTS
+            check(type(v['cohort'])==str and COHORTS.get(v['cohort'],{}).get(name[6:])==
+                  hashlib.sha256(canon(g).encode()).hexdigest(),'Changed agent snapshot.')
+            self.lineages[name]=copy.deepcopy(g)
+            self.lineageBirths[name]=len(self.history)
+            self.paths[name]=copy.deepcopy(self.paths['Reality'])
+            self.genes[name]=tuple(g['weights'])
         elif kind=='trial':
             # Born from Reality now, never from a hypothetical bank balance.
             import copy
@@ -232,6 +249,7 @@ class Life:
             check((v is None and self.follow is not None) or
                   (type(v)==str and v in self.genes and v!=self.follow),'Select another branch.')
             self.previous=self.active()
+            self.previousFollow=self.follow
             self.follow=v
             self.switches.append(dict(before=self.previous,after=self.active(),at=len(self.history),stamp=row['stamp']))
         elif kind=='decision':
@@ -251,8 +269,20 @@ class Life:
                 if yes:state.take(o)
             self.history.append(dict(v,adviser=self.active(),advice=advice,stamp=row['stamp'],
                                      limits=x['limits'],before=x['skip'],after=x['accept'],goals=self.p))
+            if self.reviews:
+                # This key never goes to the model. A receipt belongs to exactly
+                # one offer, owner context and decision position in the journal.
+                key=self.review_key(o,len(self.history)-1)
+                for review in reversed(self.reviews):
+                    if review.get('offerKey')==key:
+                        self.history[-1]['opinion']=review['draft']['choice']
+                        break
         elif kind=='review':self.reviews.append(v)
         else:raise ValueError('Unknown event.')
+    def review_key(self,o,count=None):
+        context=[o,self.active(),len(self.history) if count is None else count,
+                 self.p,self.preferences,self.calendar.get(o['date'],[])]
+        return hashlib.sha256(canon(context).encode()).hexdigest()
     def preview(self,o):
         offer(o)
         x=options(self.paths['Reality'],self.p,o,self.calendar)
@@ -266,7 +296,9 @@ class Life:
         p=self.p
         if not p:return dict(profile=None,defaults=DEFAULT)
         real=self.paths['Reality']
-        return dict(profile=p,defaults=DEFAULT,active=self.active(),previous=self.previous,follow=self.follow,preferences=self.preferences,
+        return dict(profile=p,defaults=DEFAULT,active=self.active(),previous=self.previous,
+                    previousFollow=self.previousFollow,follow=self.follow,preferences=self.preferences,lineages=self.lineages,
+                    lineageBirths=self.lineageBirths,
                     paths={n:dict(metrics=s.metrics(p,day),moves=s.moves,genes=self.genes.get(n))
                            for n,s in self.paths.items()},history=self.history,trials=self.trials,
                     reviews=self.reviews[-15:],switches=self.switches,eligible=len(self.examples),

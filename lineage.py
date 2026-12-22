@@ -42,7 +42,7 @@ def verify(r,p):
         else:require(rule is None,'unexpected rule')
         if name in END:
             require(last==calls and r['failure'] is None,'end state')
-            data[DRAFT]=canonical(dict(sorted((rule or {'choice':name}).items())))
+            data[DRAFT]=canonical({'choice':name})
             if rule:
                 import json
                 data[DRAFT]=json.dumps(dict(when=rule['when'],prefer=rule['prefer']),separators=(',',':')).encode()

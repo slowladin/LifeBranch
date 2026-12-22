@@ -60,7 +60,18 @@ def request(g,s,o,goal,reverse=False):
     return dict(goals=goal,input=dict(offer=title,signals=signals,blocked=blocked,alternative=alt,before=s,after=after,
           strategy=dict(weights=dict(zip(WEIGHTS,g['weights'])),**g['traits']),memory=g['memory'],reverse=reverse))
 
-def play(g,offers,goal,run,reverse=False,learn=False):
+def applicable(rule,rows):
+    """A proposal needs at least one matching observation where it could be used."""
+    for row in rows:
+        signals=row['signals']
+        if rule['when'] not in signals:continue
+        if rule['prefer']=='find_alternative' and 'alternative' not in signals:continue
+        if rule['prefer']=='save_draft' and 'protected' in signals:continue
+        if rule['when']=='read_only' and rule['prefer']=='inspect_access':continue
+        return True
+    return False
+
+def play(g,offers,goal,run,reverse=False,learn=False,adaptive=False):
     validate(g)
     s=dict(income=0,work=0,family=20)
     rows=[]
@@ -75,11 +86,15 @@ def play(g,offers,goal,run,reverse=False,learn=False):
     def count(k):return sum(k in a['tools'] for a in rows)
     stats=dict(**s,denied=count('reserve_slot'),asked=count('ask_owner'),stalls=sum(a['choice']=='unfinished' for a in rows))
     stats['success']=s['income']>=goal['minimumIncome'] and not stats['stalls'] and s['work']<=goal['maxWork'] and s['family']>=goal['minFamily']
-    rule=None
+    rule=rejected=None
     if learn:
         triggers=sorted(set(k for row in rows for k in row['signals']))
-        _,_,rule=run(dict(goals=goal,input=dict(triggers=triggers,history=rows,memory=g['memory'])))
-    return dict(rows=rows,stats=stats,rule=rule)
+        history=dict(goals=goal,results=stats,events=rows) if adaptive else rows
+        _,_,rule=run(dict(goals=goal,input=dict(triggers=triggers,history=history,memory=g['memory'])))
+        if rule:
+            require(valid_rule(rule) and rule['when'] in triggers,'unverified reflection')
+            if adaptive and not applicable(rule,rows):rejected,rule=rule,None
+    return dict(rows=rows,stats=stats,rule=rule,rejectedLesson=rejected)
 
 def rank(a,goal):
     s=a['stats']
@@ -120,7 +135,11 @@ def reproduce(r,parents,kind,arm):
                 memories.pop(k,None)
                 memories[k]=rule
                 origins[k]=p['id']
-    g['memory']=list(memories.values())[-5:]
+    if len(memories)>5:
+        # Stable ties preserve the order of application inside one generation.
+        newest=sorted(memories,key=lambda k:int(origins[k].split('-')[0][1:]))[-5:]
+        memories={k:v for k,v in memories.items() if k in newest}
+    g['memory']=deepcopy(list(memories.values()))
     mutation=None
     if kind in ('mutant','cross'):
         k=r.choice(WEIGHTS if arm=='numeric' else WEIGHTS+list(TRAITS))
@@ -152,15 +171,16 @@ def group(run,members,fn,prefix=''):
     if hasattr(run,'group'):return run.group(list(agents),lambda t,label:fn(t,agents[label]))
     return [fn(run,a) for a in members]
 
-def study(run,arm='full',pilot=False,seed=None):
+def study(run,arm='full',pilot=False,seed=None,owner=None):
     require(arm in ARMS,'arm')
     r=random.Random(seed if seed is not None else (608 if pilot else 609))
     pop=[founder(r,i) for i in range(3 if pilot else 6)]
     generations=[]
     for gen in range(1,4 if pilot else 6):
-        goal=goals(gen)
+        goal=owner if owner is not None else goals(gen)
         for i,a in enumerate(pop):a['id']=f'G{gen}-{i+1}'
-        states=group(run,pop,lambda t,a:play(a['genome'],scenarios(gen,pilot),goal,t,learn=arm in ('full','reflection','mutation')))
+        states=group(run,pop,lambda t,a:play(a['genome'],scenarios(gen,pilot),goal,t,
+                     learn=arm in ('full','reflection','mutation'),adaptive=owner is not None))
         for a,outcome in zip(pop,states):a.update(outcome)
         generations.append(pop)
         if gen==1 and pilot:

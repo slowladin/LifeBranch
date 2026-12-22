@@ -2,7 +2,13 @@
 
 Evolve an agent’s decision rules while its permissions stay fixed. Set the priorities, compare generations of scheduling strategies and choose which adviser to follow. Replay shows where their decisions diverge.
 
-**New · [LifeBranch Personal 0.3](PERSONAL.md)** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, open **Replay** and try the fictional month. Replay up to 93 days of calendar events or journal decisions, compare alternative choices and follow an adviser. **My priorities** ranks feasible strategies by your chosen objective and tie-breaker. Select a point on the Pareto frontier to inspect its decisions or follow that strategy. Back up your journal before upgrading. Select **Learn from me** for agreement or **Help me change** for a goal-based trial. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
+**Personal 0.6** · [Getting started](PERSONAL.md) · [Study protocol and reproduction](LINEAGE.md) · [Offline viewer file](docs/lineage.html)
+
+Run `python -I -B personal.py --demo` and choose **Evolution**. Five generations of embedded OpenClaw agents made tool choices inside Windows MXC. Inspect what a child inherited, compare the leader with the other finalists, follow a checked agent and ask it about a new offer. Open the downloaded docs/lineage.html in a browser to explore recorded sessions without a server. Real model calls require the separate Windows AI kit.
+
+Both the controlled and random-search training leaders missed the income target on the exam. Two other finalists in each group passed. The experiment demonstrates multigeneration inheritance. It cannot establish a general advantage for crossover or inherited advice.
+
+**Personal Replay** — run `python -I -B personal.py` or double-click **LifeBranch-Personal.cmd**. Choose **Try a fictional week**, open **Replay** and try the fictional month. Replay up to 93 days of calendar events or journal decisions, compare alternative choices and follow an adviser. **My priorities** ranks feasible strategies by your chosen objective and tie-breaker. Select a point on the Pareto frontier to inspect its decisions or follow that strategy. Back up your journal before upgrading. Select **Learn from me** for agreement or **Help me change** for a goal-based trial. The local planner and SQLite journal work without a model. Optional OpenClaw sessions use an installed Windows OpenShell kit. The public browser demo and film below document earlier experiments.
 
 **Earlier experiments** · [Watch the film](https://slowladin.github.io/LifeBranch/inside.html#film) · [Compare two permissions](https://slowladin.github.io/LifeBranch/inside.html) · [Try your own goals](https://slowladin.github.io/LifeBranch/#blueprint)
 

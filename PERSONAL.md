@@ -1,4 +1,4 @@
-# LifeBranch Personal 0.5
+# LifeBranch Personal 0.6
 
 **LifeBranch — Controlled Agent Evolution**
 
@@ -12,7 +12,16 @@ Set the priorities that guide selection. Let scheduling strategies evolve under 
 
 The first visit offers an empty blueprint and a temporary example. **Exit demo** discards the in-memory example. Starting explicitly with --demo keeps the entire session temporary. To switch to a persistent journal in that case, stop and start without --demo.
 
-**Upgrading from 0.1 through 0.4** — stop the earlier launcher and make a backup of personal.sqlite3 first. Personal 0.5 reads existing journals. Older versions do not recognize the new preferences event. Restore the pre-upgrade backup before a downgrade. Never run two versions on a shared journal.
+**Upgrading through 0.5** — stop the previous launcher and back up personal.sqlite3 first. Personal 0.6 reads existing journals. Older releases cannot read the new lineage event. Keep your backup for downgrades and run one version per journal.
+
+## Follow an OpenClaw descendant
+
+1. Choose **Evolution → Play generations**. Each column represents one synthetic week. Select a node, inspect its two possible parents, inherited experience and tool calls, or pin it to compare with a second node. Generation three changes the owner's priorities. Open **Would you keep the training leader?** for the test results.
+2. To compare the fifth generation on your own terms, open **Replay → My priorities**. Choose an example or enter decisions, review the limits and select **See results → Compare generation five**. The cohort has its own frontier, distinct from the larger Replay search. Inspect the overall leader too. A tied score can conceal different behavior.
+3. Use **Follow** and confirm. Personal adds a checked snapshot from the recorded population to your journal. A strategy starts at your actual balance with your existing commitments. The earlier moves are a shared prefix. It receives no real bookings or new permissions. To restore the preceding selection use **Branches → Back to …**. Saved preferences are separate from draft priorities. The input rows in Replay remain in this tab after following a descendant.
+4. On **Today**, compare an offer. The local calculation and historical paths use six weights. With an installed Windows AI kit, **Ask OpenClaw** uses the descendant's weights, traits and conditional memory in a new OpenShell session. It receives numeric outcomes, category, limits, currency and signals without an adviser vote, title, slot or calendar file. The file opened by the reservation tool is a disposable read-only test file. A draft means a suggestion to accept, a decline means pass and an owner question means clarify. No booking or message is sent. **Save receipt** keeps the numeric context and a local key linking that opinion to the matching decision, separate from the local rule. The optional booking demonstration below uses a different, explicit approval workflow.
+
+The browser exhibit is recorded. Open docs/lineage.html in the source distribution or Explore-generations.html in the Windows folder to inspect it offline. The Personal app loads the same recorded selection and supports switching. For fresh synthetic populations and the exact study protocol see [LINEAGE.md](LINEAGE.md). The optional owner experiment uses extra fees per fictional week, while the app uses your monthly income. No background training occurs.
 
 ## From replay to a real tool call on fictional data
 

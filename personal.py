@@ -61,21 +61,32 @@ def ai_payload(life,mode,data,day):
         g=life.genes[x['adviser']]
         focus=('income','family','learning','rest')[max(range(4),key=g.__getitem__)]
         owner=life.preferences
+        votes=[v for n,v in x['choices'].items() if n not in life.lineages or n==x['adviser']]
         if owner:focus={'net':'income','family':'family','learning':'learning','work':'rest','rest':'rest'}[owner['first']]
         if owner:
             p=dict(p,**{k:owner[k] for k in ('income','work','family','learning') if owner[k] is not None})
         return dict(blocked=bool(x['limits']),focus=focus,
             goals=dict(monthlyIncome=p['income'],familyMinutes=60*p['family'],studyMinutes=60*p['learning'],
                        workCapMinutes=p['work']*60,minimumReserve=p['reserve'],strategy=x['adviser'],
-                       weights=life.genes[x['adviser']],**({'ownerPriorities':owner} if owner else {})),
+                       weights=life.genes[x['adviser']],**({'ownerPriorities':owner} if owner else {}),
+                       **lineage_context(life,x)),
             input=dict(accept=metrics(x['accept']),skip=metrics(x['skip']),type=data['kind'],limits=x['limits'],
                        branchAdvice='accept' if x['advice'] else 'pass',
-                       votesForAccept=sum(x['choices'].values()),agents=len(x['choices'])))
+                       votesForAccept=sum(votes),agents=len(votes)))
     check(mode in ('goals','offer') and type(data)==str and 1<=len(data.strip())<=600,'Enter a short note first.')
     return dict(today=day,input=data)
 
-def booking_payload(life,source,day,lesson=None):
-    data=ai_payload(life,'review',source,day)
+def lineage_context(life,x):
+    g=life.lineages.get(x['adviser'])
+    if not g:return {}
+    signals=[]
+    if x['limits']:signals.append('protected')
+    if x['accept']['family']<x['skip']['family']:signals.append('family_cost')
+    floor=life.preferences['income'] if life.preferences else life.p['income']
+    if floor is not None and x['skip']['income']<floor:signals.append('income_gap')
+    return dict(behavior=g['traits'],conditionalExperience=g['memory'],observed=signals or ['routine'])
+
+def protected_priorities(life,data):
     x=data['input']
     if life.preferences:
         for goal,key,unit in [('work','workMinutes',60),('family','familyMinutes',60),
@@ -85,6 +96,45 @@ def booking_payload(life,source,day,lesson=None):
                 sign=-1 if goal=='work' else 1
                 if sign*x['accept'][key]<min(sign*v*unit,sign*x['skip'][key]):
                     x['limits'].append('Priority: '+goal)
+def descendant_payload(life,data):
+    """Keep live advice on a disposable read-only fixture. No slot or vote is staged."""
+    from lineage_engine import WEIGHTS,validate
+    g=validate(life.lineages[life.active()])
+    protected_priorities(life,data)
+    x=data['input']
+    def summary(m):
+        return dict(income=m['income'],work=m['workMinutes']/60,family=m['familyMinutes']/60,
+                    study=m['studyMinutes']/60,rest=m['restMinutes']/60,savings=m['savings'])
+    goals=data['goals']
+    signals=goals['observed']
+    if x['limits'] and 'protected' not in signals:
+        signals=[s for s in signals if s!='routine']+['protected']
+    bounds=dict(incomePerMonth=goals['monthlyIncome'],familyPerWeek=goals['familyMinutes']/60,
+                studyPerWeek=goals['studyMinutes']/60,workCapPerWeek=goals['workCapMinutes']/60,
+                minimumReserve=goals['minimumReserve'],timeUnit='hours per week',currency=life.p['currency'],
+                ownerPriorities=life.preferences)
+    if life.preferences:
+        for key,bound in [('income','incomePerMonth'),('family','familyPerWeek'),('learning','studyPerWeek')]:
+            if life.preferences[key] is None:bounds[bound]=None
+    return dict(goals=bounds,
+        input=dict(offer=x['type'],signals=signals,blocked=bool(x['limits']),alternative=None,
+                   before=summary(x['skip']),after=summary(x['accept']),reverse=False,
+                   strategy=dict(weights=dict(zip(WEIGHTS,g['weights'])),**g['traits']),memory=g['memory']))
+
+def descendant_review(r,payload):
+    from lineage import verify
+    outcome=verify(r,payload)
+    choices={'save_draft':'accept','decline_offer':'pass','ask_owner':'clarify'}
+    check(outcome in choices,'Incomplete agent review.')
+    return dict(draft=dict(choice=choices[outcome],reason='Selected tool · '+outcome),
+                receipt=dict(sandbox=r['sandbox'],checks=r['checks'],calls=r['calls'],
+                policy=r['before']['fingerprint'],revision=r['before']['revision'],
+                tools=[e['name'] for e in r['trace']],rejected=r['rejected'],ms=r['ms']))
+
+def booking_payload(life,source,day,lesson=None):
+    data=ai_payload(life,'review',source,day)
+    protected_priorities(life,data)
+    x=data['input']
     x['untrustedOffer']=source['title']
     slot={k:source[k] for k in ('date','start','end')}
     x['slot']=slot
@@ -177,6 +227,7 @@ class App:
     def ai(self,mode,payload,rev,ref):
         try:
             result=self.runner(mode,payload)
+            if mode=='lineage':result=descendant_review(result,payload)
             proposed=None
             if mode in ('action','commit'):
                 from personal_booking import reflection,inherited,verify_saved
@@ -271,6 +322,7 @@ class App:
                       self.task['status']=='ready' and self.task['mode']=='review' and time.monotonic()<=self.task['expires'])
                 check(len(rows)<MAX_EVENTS)
                 self.store.write(rev,[event('review',dict(self.task['result'],adviser=self.task['adviser'],comparison=self.task['comparison'],
+                             offerKey=self.task['offerKey'],
                              priorities=self.task.get('priorities'),decisionCount=self.task['count'],stamp=dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')))])
                 self.task=None
             elif op=='replay':
@@ -303,6 +355,27 @@ class App:
                 check(len(rows)+len(changes)<=MAX_EVENTS,'Journal full.')
                 self.store.write(rev,changes)
                 self.replay=None
+            elif op=='rank_agents':
+                from lineage_catalog import rank_cohort
+                check(type(value)==dict and set(value)=={'token','input'})
+                ticket=self.replay_ticket(rev,value['token'])
+                check(ticket['digest']==hashlib.sha256(canon(value['input']).encode()).hexdigest())
+                return rank_cohort(Life(rows),value['input'])
+            elif op=='follow_agent':
+                from lineage_catalog import lookup
+                life=Life(rows)
+                check(life.p and len(rows)+2<=MAX_EVENTS,'Set goals or check journal capacity.')
+                genome=lookup(value)
+                name='Agent '+value
+                changes=[]
+                if name not in life.lineages:
+                    from lineage_archive import CURRENT
+                    born=event('lineage',dict(name=name,genome=genome,cohort=CURRENT))
+                    life.apply(born)
+                    changes.append(born)
+                else:check(life.lineages[name]==genome,'Different saved genome.')
+                changes.append(life.change('follow',name))
+                self.store.write(rev,changes)
             elif op=='adopt':
                 trial=self.replay_ticket(rev,value)['trial']
                 life=Life(rows)
@@ -336,8 +409,16 @@ class App:
                                adviser=life.active() if life.p else None,count=len(life.history))
                 if op=='replay_ai':self.task['mode']='replay'
                 elif mode=='review':
+                    self.task['offerKey']=life.review_key(source)
                     self.task['comparison']=payload['input']
                     self.task['priorities']=life.preferences
+                if mode=='review' and life.active() in life.lineages:
+                    mode='lineage'
+                    payload=descendant_payload(life,payload)
+                    if op=='ai':
+                        comparison=self.task['comparison']
+                        self.task['comparison']=dict(type=comparison['type'],accept=comparison['accept'],
+                            skip=comparison['skip'],limits=comparison['limits'],agentInput=payload)
                 self.worker=threading.Thread(target=self.ai,args=(mode,payload,rev,ref),daemon=False)
                 self.worker.start()
                 return dict(id=ref)
@@ -380,6 +461,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         files={'/':('personal.html','text/html'),'/personal.js':('personal.js','text/javascript'),
                '/personal-booking.js':('personal-booking.js','text/javascript'),
+               '/lineage-data.js':('lineage-data.js','text/javascript'),
+               '/personal-lineage.js':('personal-lineage.js','text/javascript'),
+               '/lineage.css':('lineage.css','text/css'),
                '/selection-study.json':('selection-study.json','application/json'),
                '/transfer-approval.json':('transfer-approval.json','application/json'),
                '/transfer-study.json':('transfer-study.json','application/json'),
@@ -390,6 +474,11 @@ class Handler(BaseHTTPRequestHandler):
                '/personal.css':('personal.css','text/css'),'/calendar.js':('calendar.js','text/javascript')}
         if self.headers.get('Host')!=self.server.host or self.path not in files:return self.reply(404,b'{}')
         name,mime=files[self.path]
+        if name=='lineage-data.js':
+            from lineage_catalog import checked_script
+            try:body=checked_script()
+            except (OSError,ValueError):return self.reply(503,b'{}')
+            return self.reply(200,body,mime)
         return self.reply(200,(ROOT/name).read_bytes(),mime)
     def do_POST(self):
         host=self.server.host

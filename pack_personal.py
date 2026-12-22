@@ -19,6 +19,8 @@ if __name__=='__main__':
               '--log-level','WARN','--distpath',str(dest),'--workpath',str(temp/'out'),'--specpath',str(temp)]
         for f in ('personal.html','personal.css','personal.js','personal-replay.js','personal-frontier.js','calendar.js','personal-agent.mjs','booking.mjs','personal-booking.js','booking-study.json','booking-approval.json','transfer-study.json','selection-study.json','transfer-approval.json'):
             args+=['--add-data',str(src/f)+';.']
+        for f in ('lineage-data.js','lineage.css','personal-lineage.js','lineage.mjs','lineage_format.mjs'):
+            args+=['--add-data',str(src/f)+';.']
         subprocess.run(args+[str(src/'personal.py')],check=True,cwd=src)
         out=dest/'LifeBranch-Personal'
         shutil.copytree(tree,out/'_internal'/'mxc-runtime')
@@ -26,5 +28,7 @@ if __name__=='__main__':
         shutil.copyfile(src/'With-AI.cmd',out/'With-AI.cmd')
         (out/'Demo-AI.cmd').write_text('@echo off\ncall "%~dp0With-AI.cmd" --demo\n',encoding='ascii')
         (out/'Demo.cmd').write_text('@echo off\ncd /d "%~dp0"\nLifeBranch-Personal.exe --demo\n',encoding='ascii')
-        if (src/'PERSONAL.md').exists():shutil.copyfile(src/'PERSONAL.md',out/'PERSONAL.md')
+        for doc in ('PERSONAL.md','LINEAGE.md'):
+            shutil.copyfile(src/doc,out/doc)
+        shutil.copyfile(src/'docs'/'lineage.html',out/'Explore-generations.html')
         print('Built',out)

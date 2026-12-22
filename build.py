@@ -55,6 +55,7 @@ sharing="""<title>LifeBranch — One life. Many paths.</title>
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 36'%3E%3Crect width='34' height='36' rx='8' fill='%230071e3'/%3E%3Cpath d='M17 29V19C17 14 26 14 26 7M17 24C17 18 8 18 8 10' fill='none' stroke='white' stroke-linecap='round' stroke-width='4'/%3E%3C/svg%3E">"""
 footer="""<footer style="width:min(1060px,91%);margin:24px auto;text-align:center;font-size:14px">
+<a style="color:var(--blue)" href="lineage.html">Explore five OpenClaw generations</a> ·
 <a style="color:var(--blue)" href="https://github.com/slowladin/LifeBranch">Source on GitHub</a>
  &nbsp;·&nbsp; <a style="color:var(--blue)" href="https://github.com/slowladin/LifeBranch/archive/refs/heads/main.zip">Download ZIP</a>
 </footer>"""

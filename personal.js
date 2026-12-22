@@ -151,7 +151,7 @@ function pathTree(replay=null){
     '<p>One starting point. Record your first choice to see where the strategies disagree.</p>')+
     (replay?'':'<p class="hint">Paths share a line while choices match. Dotted guides label identical paths. Select a name to compare it with Reality or change your lead adviser.</p></section>')
 }
-function adviser(name){
+function adviser(name,restore=false){
   const path=state.paths[name],real=state.paths.Reality
   const first=path.moves.findIndex((v,i)=>v!==real.moves[i]),h=state.history[first]
   const desc=descriptions[name]||trialDescription(name)
@@ -161,11 +161,12 @@ function adviser(name){
    comparison(real.metrics,path.metrics,'Reality',name)+
    (h?'<p><b>First split</b> · '+esc(h.offer.title)+' on '+showDate(h.offer.date)+'. You chose '+pick(h.take)+'. '+name+' chose '+pick(!h.take)+'.</p>':'<p>No disagreement with your recorded decisions yet.</p>')+
    '<div class="note">'+(isLead?'Your current lead adviser.':'<b>Follow '+name+' from now on?</b><p>It will advise on new offers using your actual calendar and balance. History, goals and permissions stay the same. You decide what to accept.</p>')+'</div>'+
-   '<div class="actions">'+(isLead?'':button('confirmFollow','Follow '+name,'primary',name))+button('close',isLead?'Done':'Cancel')+'</div>')
+   (restore?'<p class="hint">This restores automatic selection from your current goal.</p>':'')+
+   '<div class="actions">'+(isLead?'':button(restore?'defaultBack':'confirmFollow','Follow '+name,'primary',name))+button('close',isLead?'Done':'Cancel')+'</div>')
 }
 function branches(){
   return pathTree()+'<section><h2>Choose your adviser</h2>'+
-    (state.follow?'<div class="actions tight">'+button('default','Use goal default · '+state.profile.focus)+(state.previous&&state.previous!==state.active?button('path','Back to '+state.previous,'',state.previous):'')+'</div>':'')+Object.keys(state.paths).filter(n=>n!=='Reality').map(name=>{
+    (state.follow?'<div class="actions tight">'+button('default','Use goal default · '+state.profile.focus)+(state.previous&&state.previous!==state.active?button(state.previousFollow===null?'restoreGoal':'path','Back to '+(state.previousFollow||state.profile.focus),'',state.previousFollow||state.profile.focus):'')+'</div>':'')+Object.keys(state.paths).filter(n=>n!=='Reality').map(name=>{
     const p=state.paths[name],m=p.metrics
     return '<div class="row line"><div class="grow"><b>'+name+'</b> '+(state.active===name?'<span class="tag">Following</span>':'')+'<p class="hint">'+(descriptions[name]||trialDescription(name))+'</p><small>'+cash(m.income)+' · '+hours(m.family)+' family · '+hours(m.learning)+' study</small></div>'+button('path',state.active===name?'Inspect':'Compare & follow','',name)+'</div>'
   }).join('')+'</section><section><h2>Adviser history</h2>'+(!state.switches.length?'<p class="hint">Your first switch will appear here.</p>':'')+
@@ -176,23 +177,27 @@ function decisionHistory(limit){
   return '<section><div class="row"><h2>Recent decisions</h2>'+button('new','Compare an offer','link')+'</div>'+
    (rows.length?rows.slice().reverse().slice(0,limit).map((v,i)=>{
       const o=v.offer
-      return '<div class="row line"><div class="grow"><b>'+esc(o.title)+'</b><p class="hint">'+showDate(o.date)+' · '+clock(o.start)+'–'+clock(o.end)+' · '+cash(o.fee)+'</p><small>'+v.adviser+' advised '+pick(v.advice)+'</small></div>'+button('detail',v.take?'Accepted':'Passed','',rows.length-1-i)+'</div>'
+      return '<div class="row line"><div class="grow"><b>'+esc(o.title)+'</b><p class="hint">'+showDate(o.date)+' · '+clock(o.start)+'–'+clock(o.end)+' · '+cash(o.fee)+'</p><small>'+decisionAdvice(v)+'</small></div>'+button('detail',v.take?'Accepted':'Passed','',rows.length-1-i)+'</div>'
    }).join(''):'<p class="hint">Nothing recorded. Compare an invitation before deciding.</p>')+'</section>'
+}
+function decisionAdvice(v){
+ return esc(v.adviser)+' · local rule '+pick(v.advice)+(v.opinion?' · saved OpenClaw opinion '+esc(v.opinion):'')
 }
 function detail(i){
   const v=state.history[i]
-  openBox(v.offer.title,'<p>'+showDate(v.offer.date)+' · '+clock(v.offer.start)+'–'+clock(v.offer.end)+'</p><p>You chose '+pick(v.take)+'. '+v.adviser+' recommended '+pick(v.advice)+'.</p>'+
+  openBox(v.offer.title,'<p>'+showDate(v.offer.date)+' · '+clock(v.offer.start)+'–'+clock(v.offer.end)+'</p><p>You chose '+pick(v.take)+'. '+decisionAdvice(v)+'.</p>'+
   '<p class="hint">At the time of this decision, your target was '+cash(v.goals.income)+' and '+v.goals.family+' h with family.</p>'+
   comparison(v.before,v.after,'Pass',v.limits.length?'Blocked':'Accept',v.goals)+v.limits.map(k=>'<p class="warn">'+esc(k)+'</p>').join('')+
   Object.entries(state.paths).filter(([n])=>n!=='Reality').map(([n,p])=>{
     const t=state.trials.find(t=>t.name===n)
-    return '<div class="line row">'+n+' <b>'+(t&&i<t.born?'Not born yet':pick(p.moves[i]))+'</b></div>'
+    const born=state.lineageBirths[n]??t?.born??0
+    return '<div class="line row">'+n+' <b>'+(i<born?'Not born yet':pick(p.moves[i]))+'</b></div>'
   }).join(''))
 }
 function today(){
   return '<section>'+metrics(state.paths.Reality.metrics)+'<p class="hint">Recorded plan · monthly income and week of '+showDate(monday(day))+'. Only known choices and your baseline are included.</p></section>'+
   '<section class="row"><div class="grow"><div class="eyebrow">Following '+state.active+'</div><h2>What are you deciding?</h2><p class="hint">See both outcomes before saying yes.</p></div><div class="actions tight">'+button('new','Compare an offer','primary')+button('sample','Saturday example')+'</div></section>'+
-  pathTree()+bookingCard()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
+  pathTree()+lineageTeaser()+bookingCard()+'<section class="row"><div class="grow"><h2>What if you could replay last month?</h2><p class="hint">Revisit your calendar and try a different adviser.</p></div><button data-go="Replay">Open Replay</button></section>'+(state.eligible>=6&&state.newCount>=6?'<section class="row"><div class="grow"><h3>Ready for a new strategy?</h3><p class="hint">'+state.newCount+' new choices. Compare a trial before you follow it.</p></div>'+button('goEvolve','Review evolution')+'</section>':'')+decisionHistory(3)
 }
 function goals(){
  const p=state.profile
@@ -202,7 +207,7 @@ function goals(){
    '<section><h2>Goal history</h2>'+state.goals.slice().reverse().map(({profile:g,stamp})=>'<div class="line">'+esc(new Date(stamp).toLocaleString())+' · '+cash(g.income)+' · '+g.work+' h work cap · '+g.family+' h family · '+g.learning+' h study</div>').join('')+'</section>'
 }
 function evolution(){
-  return '<section><h2>Learn from your choices</h2><p>Compare 2,048 rules over 16 generations. We fit your accept and pass choices, then check against your most recent decisions. This measures agreement, not future success.</p>'+
+  return lineagePage()+'<section><h2>Learn from your choices</h2><p>Compare 2,048 rules over 16 generations. We fit your accept and pass choices, then check against your most recent decisions. This measures agreement, not future success.</p>'+
    '<p class="hint">Income · family · learning · rest · time cost · acceptance threshold. Permissions are never inherited from a candidate.</p>'+
    '<p>'+state.eligible+' eligible decisions under the current goals. '+(state.eligible<6?'Record '+(6-state.eligible)+' more.':state.newCount?'Ready for a new trial.':'Add a new decision before another trial.')+'</p>'+
    (state.eligible>=6&&state.newCount?'<div class="actions">'+button('evolve','Evolve a strategy','primary')+'</div>':'')+'</section>'+
@@ -230,16 +235,17 @@ function privacy(){
     '<section><h2>Your data</h2><p>'+(state.demo?'This temporary demo ends when the server stops.':'Stored locally in an unencrypted SQLite journal under your OS account. Keep the launcher URL private.')+'</p><p class="hint">Export includes labels, decisions, goals, receipts and busy times in plain JSON. Keep it private.</p><div class="actions">'+button('export','Export journal')+button('erase','Erase journal','danger')+'</div></section>'
 }
 function render(){
+ if(typeof lgStop==='function'&&section!=='Evolution'){lgStop();lgStage=5}
   if(typeof replaySync==='function')replaySync()
   reflectPending()
   $('nav').innerHTML=state.profile?sections.map(s=>'<button data-go="'+s+'" '+(section===s?'aria-current="page"':'')+'>'+s+'</button>').join(''):''
   if(!state.profile){
-    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.5</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
+    app.innerHTML='<div class="onboard"><div class="eyebrow">LifeBranch Personal · 0.6</div><h1>What kind of life do you want to live?</h1><p class="lead">Compare everyday decisions against the life you want. Pick a strategy to follow. Keep the final say.</p><div class="actions">'+button('edit','Set my goals','primary')+(state.inbox?'':button('example','Try a fictional week'))+(state.canLeave?button('leave','Exit demo'):'')+'</div><p class="hint">Your journal stays on this computer. The fictional week uses a separate temporary journal. Exit the demo to return to your own data.</p></div>'
     return
   }
   const top=heading(section==='Today'?'Your week':section,(state.demo?'Fictional demo · ':'')+'Following '+state.active+' · '+state.history.length+' recorded choices',section==='Replay'?'':picker())
   app.innerHTML=(state.canLeave?'<div class="row note">Temporary example'+button('leave','Exit demo')+'</div>':'')+top+({Today:today,Replay:()=>replayPage(),Branches:branches,Decisions:()=>decisionHistory(state.history.length),Goals:goals,Evolution:evolution,Privacy:privacy}[section]())+
-    '<footer>LifeBranch Personal 0.5 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
+    '<footer>LifeBranch Personal 0.6 · Local planning rules'+(state.demo?' · Temporary journal':' · Saved on this computer')+'<br>Alternative paths replay known offers. They are estimates, not predictions.</footer>'
   if(section==='Replay'&&rp.result)frame(rp.count)
 }
 function noteBox(mode){
@@ -327,7 +333,7 @@ function preview(){
   '<p class="hint">Both options start from Reality. No future offers are assumed.</p>'+
   '<details><summary>Other advisers on the same facts</summary>'+Object.entries(x.choices).map(([name,v])=>'<div class="line row">'+name+' <b>'+pick(v)+'</b>'+(name!==x.adviser?button('switchOffer','Follow '+name,'link',name):'')+'</div>').join('')+'</details>'+
   '<div class="actions">'+(state.aiAvailable?button('review','Ask OpenClaw','dark'):'')+(state.demo&&state.aiAvailable?button('bkOffer','Try sandbox reservation'):'')+button('revise','Edit offer','link')+'</div>'+
-  '<p class="hint">'+(state.aiAvailable?'Ask OpenClaw shares the comparison, limits, votes and strategy. No title or calendar file.'+(state.demo?' A sandbox reservation also shares the offer title, date and time with local Ollama.':'')+'':'Local rules only. OpenClaw requires the Windows AI kit.')+'</p><div id="agent"></div>'+
+  '<p class="hint">'+(state.aiAvailable?(state.lineages?.[x.adviser]?'This agent uses its inherited strategy and lessons with the numeric comparison. No vote, title, slot or calendar file.':'Ask OpenClaw shares the comparison, limits, votes and strategy. No title or calendar file.')+(state.demo?' A sandbox reservation also shares the offer title, date and time with local Ollama.':''):'Local rules only. OpenClaw requires the Windows AI kit.')+'</p><div id="agent"></div>'+
   '<div class="actions">'+(x.limits.length?'':button('accept','Record acceptance','primary'))+button('pass','Record pass')+'</div><p class="hint">Recording never sends a reply or books a calendar.</p>')
 }
 async function runAI(mode){
@@ -397,6 +403,7 @@ function submit(id){
 }
 let inboxRows=[]
 async function act(id,v,b){
+ if(id.startsWith('lg'))return lineageAction(id,v)
  if(id.startsWith('bk'))return bookingAction(id,v)
  if(id.startsWith('rp'))return replayAction(id,v,b)
  switch(id){
@@ -432,6 +439,8 @@ async function act(id,v,b){
     toast('Choice recorded. Nothing was sent.');break
   }
   case 'path':adviser(v);break
+  case 'restoreGoal':adviser(state.profile.focus,true);break
+  case 'defaultBack':await change('follow',null);break
   case 'confirmFollow':await change('follow',v);toast('Following '+v+' for new decisions.');break
   case 'history':modal.close();section='Decisions';render();break
   case 'detail':detail(Number(v));break

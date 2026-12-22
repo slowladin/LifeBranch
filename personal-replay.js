@@ -3,6 +3,7 @@
 let rp=null,playback
 const modeName=m=>m==='priorities'?'My priorities':m==='learn'?'Learn from me':'Help me change'
 function trialDescription(name){
+ if(state.lineages?.[name])return 'Inherited strategy · '+state.lineages[name].memory.length+' conditional lessons for OpenClaw.'
  const t=state.trials.find(x=>x.name===name)
  return t?.mode?t.source+' · '+modeName(t.mode)+(t.unknown?' · amounts incomplete':''):'Fitted to your past choices.'
 }
@@ -234,7 +235,7 @@ function frame(count){
       (rp.result.unknown?' · fees incomplete':' · '+signed(chosen.net-real.net,cash))
    $('rpCaption').insertAdjacentHTML('beforeend','<small>So far vs Reality · '+esc(summary)+'</small>')
  }
- $('rpReport').innerHTML=count===n?report():''
+ $('rpReport').innerHTML=count===n?report()+(rp.mode==='priorities'?lineageReplay():''):''
 
 }
 function pause(){
@@ -282,7 +283,7 @@ function replayDetail(i){
  const missing=rp.events.slice(0,i+1).some(v=>v.fee===null)
  openBox(r.title,'<p>'+showDate(r.date)+' · '+clock(r.start)+'–'+clock(r.end)+' · '+r.kind+'</p><p>You chose '+pick(r.take)+'. '+name+' chose '+pick(x.take)+'.</p>'+
  '<p>'+(x.limits.length?'Protected by '+esc(x.limits.join(', '))+'.':'This choice cleared the hard limits. The strategy weighed '+hours(r.end-r.start)+' of '+r.kind+(r.fee===null?' at an unknown fee':' for '+cash(r.fee))+' against '+hours(r.lost)+' of displaced family time and its other priorities.')+'</p>'+
- (state.aiAvailable&&!missing?'<div class="actions">'+button('rpAsk','Ask OpenClaw','dark',i)+'</div><p class="hint">Review this branch at this decision. Sends only the numerical comparison, category, votes from strategies on this same branch state and the selected strategy to the local sandbox. No calendar or private labels. A second opinion leaves the simulation unchanged.</p><div id="rpAI"></div>':
+ (state.aiAvailable&&!missing?'<div class="actions">'+button('rpAsk','Ask OpenClaw','dark',i)+'</div><p class="hint">Local review uses the numeric comparison, goals and category. '+(state.lineages?.[name]?'The descendant gets its behavior and conditional lessons without a vote.':'The adviser gets the strategy and votes on this branch.')+' Calendar files and private labels stay out of the sandbox. The simulation stays unchanged.</p><div id="rpAI"></div>':
  '<p class="hint">'+(missing?'Confirm amounts up to this decision for a model review.':'Optional local AI kit unavailable.')+'</p>'))
 }
 async function replayAsk(i,b){
