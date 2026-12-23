@@ -101,6 +101,8 @@ for slot,data in [('__STUDY__',recorded('journey-results.json')),('__CONFIRM__',
 if sharing not in site or footer not in site:
     raise ValueError('Missing metadata or source link in Pages build')
 from pages_view import landing
+import subprocess
+subprocess.run([sys.executable,'-I','-B',str(public.parent/'audition'/'render.py'),'--build'],check=True)
 (public/'simulator.html').write_bytes(site.encode())
 (public/'index.html').write_bytes(landing((public/'lineage.html').read_text(encoding='utf8')).encode())
 print('Recomputed 7 baseline ledgers, 12 baseline experiment and 12 council ledgers and 15,000 stress pairs. Built LifeBranch.html.')

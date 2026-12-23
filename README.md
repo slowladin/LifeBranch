@@ -2,7 +2,11 @@
 
 **Would you trade dinner with your family for €240?** Two versions of an OpenClaw agent picked the same €200 alternative. One tried to book the original shift first. LifeBranch lets you inspect the difference before choosing an adviser.
 
-[**Try the interactive demo**](https://slowladin.github.io/LifeBranch/) · [Watch the film · 2 min](https://slowladin.github.io/LifeBranch/demo.html) · [Download Personal 0.8](https://github.com/slowladin/LifeBranch/releases/tag/v0.8.0)
+[**Try one offer · 45 sec**](https://slowladin.github.io/LifeBranch/try.html) · [Watch the film · 2 min](https://slowladin.github.io/LifeBranch/demo.html) · [Explore five generations](https://slowladin.github.io/LifeBranch/)
+
+Open [docs/try.html](docs/try.html) offline. Compare the tool calls, then switch to **New run with .ics**. A separate exporter turns one approved draft into a downloadable sample. The browser replays recorded sessions and verifies the file locally. [Check the receipts or reproduce the run](audition/README.md).
+
+**What does OpenClaw decide?** LifeBranch computes the trade-off and requires an initial comparison. The OpenClaw agent then chooses tools, sees their results and decides what to do next. In the film you can watch it recover from a denied booking. Both sides of the 6/8 comparison use OpenClaw. Only the extra lesson changes.
 
 [![Watch the captioned demo of LifeBranch Personal 0.8. Two parents and their child have distinct OpenShell folder policies.](docs/personal-08.jpg)](https://slowladin.github.io/LifeBranch/demo.html)
 

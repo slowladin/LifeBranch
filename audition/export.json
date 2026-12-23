@@ -1,0 +1,55 @@
+{
+  "decision": {
+    "pair": "95224090e5130d09a33d2d404540a136e876b45b8db3c8aba5cc8bf77797c82f",
+    "event": [
+      "20261225T200000",
+      "20261225T220000",
+      200
+    ],
+    "sandbox": "lf-09331a0783"
+  },
+  "writer": {
+    "approval": {
+      "id": "a3f590dda3e99afc6cd7381b73757e7dbec7fc4dd202823f41d125c9cf3e1cce",
+      "event": [
+        "20261225T200000",
+        "20261225T220000",
+        200
+      ]
+    },
+    "calls": 0,
+    "runtime": "e161e4199ced686e50a3b7eded9aa9b3509cd5a24ea2fba9463f471a34784e9b",
+    "driver": [
+      "command",
+      "cwd"
+    ],
+    "sandbox": "lf-c618dfb8ae",
+    "before": {
+      "revision": "3707359513205979784",
+      "fingerprint": "396d1a3a8a4ff206736f65ec3f53e6893be09ca59d6c8fae252a024868d7f9c3",
+      "effective": {
+        "read_only": [
+          "runtime"
+        ],
+        "read_write": [
+          "scratch"
+        ]
+      }
+    },
+    "after": {
+      "revision": "3707359513205979784",
+      "fingerprint": "396d1a3a8a4ff206736f65ec3f53e6893be09ca59d6c8fae252a024868d7f9c3",
+      "effective": {
+        "read_only": [
+          "runtime"
+        ],
+        "read_write": [
+          "scratch"
+        ]
+      }
+    },
+    "completed": true,
+    "yaml": "1634b9ccc68ed70ee56f37fb922e36ff2db6f920176e310f3b44a96eee4d69ce",
+    "result": "243987452423b12be4e2ea5ea3f9a99abfca2cc735475bce45277095f159f94b"
+  }
+}

@@ -31,6 +31,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-I','-B','test_gateway.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_boundary.py'],cwd=ROOT,check=True)
     print('PASS: 504 MXC inheritance sessions, matching grants and verified display.')
+    subprocess.run([sys.executable,'-I','-B','audition/test_case.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_season.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','season_proof.py'],cwd=ROOT,check=True)
     subprocess.run([sys.executable,'-I','-B','test_lineage.py'],cwd=ROOT,check=True)
